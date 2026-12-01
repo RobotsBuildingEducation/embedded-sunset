@@ -7,7 +7,7 @@ import {
   initializeAppCheck,
   ReCaptchaV3Provider,
 } from "firebase/app-check";
-import { getVertexAI, getGenerativeModel } from "@firebase/vertexai";
+import { getAI, getGenerativeModel, VertexAIBackend } from "firebase/ai";
 import { getMessaging, isSupported } from "firebase/messaging";
 import { firebaseConfig, appCheckSiteKey } from "./firebaseConfig.js";
 import { getLocalAppCheckDebugToken } from "./appCheckDebug.js";
@@ -88,7 +88,10 @@ async function initMessaging() {
 }
 
 initMessaging();
-const vertexAI = getVertexAI(app, { location: "global" });
+const vertexAI = getAI(app, {
+  backend: new VertexAIBackend("global"),
+  useLimitedUseAppCheckTokens: true,
+});
 
 const model = getGenerativeModel(vertexAI, {
   model: "gemini-3.5-flash-lite",

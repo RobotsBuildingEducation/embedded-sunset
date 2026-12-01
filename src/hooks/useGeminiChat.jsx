@@ -12,7 +12,7 @@ import {
   knowledgeLedgerModalModel,
   gradingModel,
 } from "../database/firebaseResources";
-import { Schema } from "firebase/vertexai";
+import { Schema } from "firebase/ai";
 
 export const useGeminiChat = () => {
   const [messages, setMessages] = useState([]);
