@@ -1191,7 +1191,7 @@ const CloudTransition = ({
                   <Box w="100%" mx="auto" mb={6}>
                     <Text fontSize="sm" mb={1} color={labelColor}>
                       {balanceProgress === 0 ? "0" : balanceProgress - 1}{" "}
-                      Bitcoin sats
+                      ₿
                     </Text>
                     <WaveBar
                       value={balanceProgress === 0 ? "0" : balanceProgress - 1}
