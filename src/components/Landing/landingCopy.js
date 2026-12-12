@@ -1,6 +1,5 @@
 const copy = {
   en: {
-    practiceLabel: "HOW YOU LEARN",
     practiceTitle: "Work through the code.",
     practiceIntro:
       "Trace what a program does. Fix what’s broken. Write your own answers. Each question gives you something specific to figure out.",
@@ -33,7 +32,6 @@ const copy = {
       streak: "Correct answers in this preview",
       goals: "Completed both sample questions",
     },
-    courseLabel: "THE COURSE",
     courseTitle: "From the basics to building apps.",
     courseIntro:
       "Start with the fundamentals, then put them to work in interfaces, databases, and your own project. Open a chapter to see the exercises.",
@@ -62,13 +60,11 @@ const copy = {
     },
     tutorial: "TUTORIAL",
     chapter: "CHAPTER",
-    projectLabel: "YOUR PROJECT",
     projectTitle: "Build an app as you learn.",
     projectIntro:
       "Bring an idea you want to make. At project checkpoints, the app generates code based on what you’ve learned so far. You can edit it, run it, and see what changes.",
     projectNote:
       "Start with a simple page. Add React components as you learn frontend development, then work with a database in the later chapters.",
-    projectExample: "EXAMPLE PROJECT / A READING LIST",
     projectStage: "Explore the stages",
     stages: [
       {
@@ -112,9 +108,7 @@ const copy = {
       "save-error": "Changes haven’t been saved. Try again.",
     },
     retrySave: "Try again",
-    whyLabel: "OUR APPROACH",
     whyTitle: "Why learn here?",
-    communityLabel: "THE PEOPLE BEHIND THE PROGRESS",
     communityTitle: "Create Scholarships With Learning",
     bitcoinGraphicLabel: "Bitcoin supporting education",
     communityIntro:
@@ -126,7 +120,6 @@ const copy = {
     countUnavailable: "Count currently unavailable",
     scholarships: "scholarships created",
     communityGoal: "Community question goal",
-    faqLabel: "FAQ",
     faqTitle: "Frequently Asked",
     faqs: [
       [
@@ -154,7 +147,6 @@ const copy = {
         "No. Bitcoin is an optional, experimental feature. We take care of the wallet and payment details. To try it, deposit about US$0.10 worth of Bitcoin by scanning the QR code with a Lightning-compatible app such as Cash App, where available. As you answer questions and make progress, small amounts from your funded wallet are sent to the recipient you choose. You can learn without making a deposit.",
       ],
     ],
-    startLabel: "START WITH THE TUTORIAL",
     startTitle: "Let’s start",
     startIntro: "All we need to get started is a user name.",
     username: "Your username",
@@ -166,7 +158,6 @@ const copy = {
       "That looks like a secret key. Use Sign In With Key instead.",
   },
   es: {
-    practiceLabel: "CÓMO APRENDES",
     practiceTitle: "Resuelve problemas con código.",
     practiceIntro:
       "Sigue lo que hace un programa. Corrige lo que falla. Escribe tus propias respuestas. Cada pregunta te da un problema concreto por resolver.",
@@ -199,7 +190,6 @@ const copy = {
       streak: "Respuestas correctas en esta vista previa",
       goals: "Completaste ambas preguntas de ejemplo",
     },
-    courseLabel: "EL CURSO",
     courseTitle: "De los fundamentos a crear apps.",
     courseIntro:
       "Empieza por los fundamentos y aplícalos en interfaces, bases de datos y tu propio proyecto. Abre un capítulo para ver los ejercicios.",
@@ -228,13 +218,11 @@ const copy = {
     },
     tutorial: "TUTORIAL",
     chapter: "CAPÍTULO",
-    projectLabel: "TU PROYECTO",
     projectTitle: "Crea una app mientras aprendes.",
     projectIntro:
       "Trae una idea que quieras crear. En los ejercicios de proyecto, la app genera código a partir de lo que has aprendido. Puedes editarlo, ejecutarlo y ver qué cambia.",
     projectNote:
       "Comienza con una página sencilla. Añade componentes de React al aprender frontend y trabaja con una base de datos en los últimos capítulos.",
-    projectExample: "PROYECTO DE EJEMPLO / UNA LISTA DE LECTURA",
     projectStage: "Explora las etapas",
     stages: [
       {
@@ -279,9 +267,7 @@ const copy = {
       "save-error": "Los cambios no se han guardado. Inténtalo de nuevo.",
     },
     retrySave: "Intentar de nuevo",
-    whyLabel: "NUESTRO ENFOQUE",
     whyTitle: "¿Por qué aprender aquí?",
-    communityLabel: "LAS PERSONAS DETRÁS DEL PROGRESO",
     communityTitle: "Crea becas al aprender",
     bitcoinGraphicLabel: "Bitcoin apoyando la educación",
     communityIntro:
@@ -293,7 +279,6 @@ const copy = {
     countUnavailable: "Total no disponible por ahora",
     scholarships: "en becas creadas",
     communityGoal: "Meta de preguntas de la comunidad",
-    faqLabel: "FAQ",
     faqTitle: "Preguntas frecuentes",
     faqs: [
       [
@@ -321,7 +306,6 @@ const copy = {
         "No. Bitcoin es una función opcional y experimental. Nosotros nos encargamos de la cartera y los detalles de los pagos. Para probarla, deposita aproximadamente US$0.10 en Bitcoin escaneando el código QR con una app compatible con Lightning, como Cash App donde esté disponible. Al responder preguntas y progresar, se envían pequeñas cantidades de tu cartera con fondos al destinatario que elijas. Puedes aprender sin hacer un depósito.",
       ],
     ],
-    startLabel: "EMPIEZA CON EL TUTORIAL",
     startTitle: "Empecemos",
     startIntro: "Solo necesitamos un nombre de usuario para empezar.",
     username: "Tu nombre de usuario",

@@ -24,13 +24,6 @@
   font-weight: 600;
   line-height: 1.4;
 }
-.lp-eyebrow {
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.13em;
-  color: var(--chakra-colors-appTextMuted);
-  margin-bottom: 20px;
-}
 .lp-intro {
   color: var(--chakra-colors-appTextMuted);
   font-size: 17px;
@@ -326,9 +319,6 @@ html[data-theme-mode="dark"] .lp-code,
   color: #f5f0e9;
   background: #192923;
 }
-.lp-project-section .lp-eyebrow {
-  color: #acc2b5;
-}
 .lp-project-heading {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -352,12 +342,6 @@ html[data-theme-mode="dark"] .lp-code,
   border-radius: 14px;
   overflow: hidden;
   background: #1e3028;
-}
-.lp-project-demo > .lp-eyebrow {
-  margin: 0;
-  padding: 19px 25px;
-  border-bottom: 1px solid #43574b;
-  font-size: 10px;
 }
 .lp-project-stages {
   display: grid;
@@ -930,10 +914,6 @@ html[data-theme-mode="dark"] .lp-form-error {
   }
   .lp-reading-list {
     padding-top: 18px;
-  }
-  .lp-project-demo > .lp-eyebrow {
-    font-size: 8px;
-    padding-inline: 17px;
   }
   .lp-community-stats {
     margin-top: 5px;

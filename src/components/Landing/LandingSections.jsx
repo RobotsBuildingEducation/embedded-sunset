@@ -504,7 +504,6 @@ function ProjectPreview({ copy }) {
     stage === 0 ? `<!-- ${excerptLabel} -->` : `// ${excerptLabel}`;
   return (
     <div className="lp-project-demo">
-      <p className="lp-eyebrow">{copy.projectExample}</p>
       <div
         className="lp-project-stages"
         role="group"
@@ -662,7 +661,6 @@ export default function LandingSections({
         aria-labelledby="landing-practice-title"
       >
         <div className="lp-practice-copy">
-          <p className="lp-eyebrow">{copy.practiceLabel}</p>
           <h2 id="landing-practice-title">{copy.practiceTitle}</h2>
           <p className="lp-intro">{copy.practiceIntro}</p>
           <ol className="lp-practice-steps">
@@ -694,7 +692,6 @@ export default function LandingSections({
       >
         <div className="lp-container lp-course lp-section">
           <div>
-            <p className="lp-eyebrow">{copy.courseLabel}</p>
             <h2 id="landing-course-title">{copy.courseTitle}</h2>
             <p className="lp-intro">{copy.courseIntro}</p>
           </div>
@@ -709,7 +706,6 @@ export default function LandingSections({
         <div className="lp-container lp-section">
           <div className="lp-project-heading">
             <div>
-              <p className="lp-eyebrow">{copy.projectLabel}</p>
               <h2 id="landing-project-title">{copy.projectTitle}</h2>
             </div>
             <div>
@@ -728,7 +724,6 @@ export default function LandingSections({
         aria-labelledby="landing-community-title"
       >
         <div>
-          <p className="lp-eyebrow">{copy.communityLabel}</p>
           <h2 id="landing-community-title">{copy.communityTitle}</h2>
           <p className="lp-intro">{copy.communityIntro}</p>
           <p className="lp-community-team">{copy.communityTeam}</p>
@@ -781,7 +776,6 @@ export default function LandingSections({
         aria-labelledby="landing-faq-title"
       >
         <div>
-          <p className="lp-eyebrow">{copy.faqLabel}</p>
           <h2 id="landing-faq-title">{copy.faqTitle}</h2>
         </div>
         <Accordion allowMultiple className="lp-faq-list">
@@ -807,7 +801,6 @@ export default function LandingSections({
       >
         <div className="lp-container lp-start">
           <div>
-            <p className="lp-eyebrow">{copy.startLabel}</p>
             <h2 id="landing-start-title">{copy.startTitle}</h2>
             <p className="lp-intro">{copy.startIntro}</p>
           </div>

@@ -16,7 +16,6 @@ export default function WhyLearnSection({ copy, userLanguage }) {
     <section className="lp-why-section" aria-labelledby="landing-why-title">
       <div className="lp-container lp-section">
         <div className="lp-why-heading">
-          <p className="lp-eyebrow">{copy.whyLabel}</p>
           <h2 id="landing-why-title">{copy.whyTitle}</h2>
         </div>
         <div className="lp-why-principles">
