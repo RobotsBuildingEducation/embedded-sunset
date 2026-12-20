@@ -164,6 +164,7 @@ export const steps = {
     }
   }, {
     group: "tutorial",
+    lab: "type",
     title: "Multiple Choice",
     description: "Choose one answer.",
     isMultipleChoice: true,
@@ -176,6 +177,7 @@ export const steps = {
     }
   }, {
     group: "tutorial",
+    lab: "declare",
     title: "Multiple Answer",
     description: "Choose every correct answer.",
     isMultipleAnswerChoice: true,
@@ -221,6 +223,7 @@ export const steps = {
     }
   }, {
     group: "tutorial",
+    gameKey: "total",
     title: "Find the Relevant Line",
     isRelevantLine: true,
     question: {
@@ -232,20 +235,20 @@ export const steps = {
     group: "tutorial",
     title: "Code Tracing",
     isCodeTracing: true,
-    showPreview: true,
+    traceKey: "add",
     question: {
       questionText: "Trace the code and determine its final output.",
-      previewCode: "function VariableAccumulatorPreview() {\n  const [step, setStep] = React.useState(0);\n  const steps = [\n    { label: 'Step 1: let count = 1;', val: 1, desc: 'Variable count created with initial value 1' },\n    { label: 'Step 2: count += 2;', val: 3, desc: 'Adds 2 to previous count (1 + 2 = 3)' },\n    { label: 'Step 3: console.log(count);', val: 3, desc: 'Prints final accumulated value 3 to console' }\n  ];\n  const cur = steps[step];\n  return (\n    <div style={{ fontFamily: 'system-ui, sans-serif', padding: '10px 12px', background: '#f8fafc', borderRadius: 8, border: '1px solid #cbd5e1', maxWidth: '100%', boxSizing: 'border-box' }}>\n      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8, flexWrap: 'wrap', gap: 6 }}>\n        <span style={{ fontSize: 12, fontWeight: 700, color: '#334155' }}>Live Variable State</span>\n        <span style={{ background: '#3b82f6', color: 'white', fontWeight: 800, padding: '3px 8px', borderRadius: 6, fontSize: 13 }}>count = {cur.val}</span>\n      </div>\n      <div style={{ padding: '8px 10px', background: 'white', borderRadius: 6, border: '1px solid #e2e8f0', marginBottom: 8 }}>\n        <div style={{ fontSize: 12, fontWeight: 700, color: '#0f172a', fontFamily: 'monospace' }}>{cur.label}</div>\n        <div style={{ fontSize: 11, color: '#64748b', marginTop: 2 }}>{cur.desc}</div>\n      </div>\n      <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>\n        <button onClick={() => setStep(s => Math.min(steps.length - 1, s + 1))} disabled={step === steps.length - 1} style={{ flex: '1 1 120px', minHeight: 34, padding: '4px 8px', borderRadius: 6, background: step === steps.length - 1 ? '#cbd5e1' : '#ec4899', color: 'white', border: 0, fontWeight: 700, fontSize: 11.5, cursor: step === steps.length - 1 ? 'default' : 'pointer' }}>Next Line \u2192</button>\n        <button onClick={() => setStep(0)} style={{ minHeight: 34, padding: '4px 10px', borderRadius: 6, background: '#f1f5f9', color: '#475569', border: '1px solid #cbd5e1', fontWeight: 600, fontSize: 11.5, cursor: 'pointer' }}>Reset</button>\n      </div>\n    </div>\n  );\n}",
       code: "let count = 1;\ncount += 2;\nconsole.log(count);",
       options: ["1", "2", "3", "undefined"],
       answer: "3"
     }
   }, {
     group: "tutorial",
+    gameKey: "constant",
     title: "Fill in the Code Blanks",
     isFillCodeBlanks: true,
     question: {
-      questionText: "Complete the missing parts of the code.",
+      questionText: "Declare age as a constant with a value of 25.",
       template: "{{keyword}} age = 25;",
       blanks: [{
         key: "keyword",
@@ -257,6 +260,7 @@ export const steps = {
     }
   }, {
     group: "tutorial",
+    gameKey: "list",
     title: "Code Completion",
     description: "Choose a complete code solution.",
     isCodeCompletion: true,
@@ -286,6 +290,7 @@ export const steps = {
     }
   }, {
     group: "tutorial",
+    gameKey: "variables",
     title: "Open Response",
     description: "Explain an idea in your own words.",
     isText: true,
@@ -294,6 +299,7 @@ export const steps = {
     }
   }, {
     group: "tutorial",
+    gameKey: "age",
     title: "Code Writing",
     description: "Create code from a requirement.",
     isCode: true,
@@ -306,6 +312,7 @@ export const steps = {
     }
   }, {
     group: "tutorial",
+    gameKey: "enter",
     title: "Terminal Practice",
     description: "Practice a command in context.",
     isCode: true,
@@ -315,6 +322,7 @@ export const steps = {
     }
   }, {
     group: "tutorial",
+    gameKey: "print",
     title: "Choose the Best Implementation",
     isBestImplementation: true,
     question: {
@@ -324,6 +332,7 @@ export const steps = {
     }
   }, {
     group: "tutorial",
+    gameKey: "score",
     title: "Fix the Bug",
     isFixBug: true,
     showPreview: true,
@@ -336,6 +345,7 @@ export const steps = {
     }
   }, {
     group: "tutorial",
+    gameKey: "repeat",
     title: "Refactoring Challenge",
     isRefactoringChallenge: true,
     question: {
@@ -382,6 +392,7 @@ export const steps = {
     }
   }, {
     group: "1",
+    gameKey: "header",
     title: "Anatomy of a Function Declaration",
     description: "Select the correct function header and parameter syntax.",
     isCodeCompletion: true,
@@ -393,6 +404,7 @@ export const steps = {
     }
   }, {
     group: "1",
+    gameKey: "returned",
     title: "Function Return Values vs Console Output",
     description: "Understand the critical difference between return values and console.log.",
     isMultipleChoice: true,
@@ -403,6 +415,7 @@ export const steps = {
     }
   }, {
     group: "1",
+    gameKey: "arrow",
     title: "Refactoring to Modern Arrow Functions",
     description: "Refactor a classic function declaration into a concise ES6 arrow function.",
     isRefactoringChallenge: true,
@@ -459,7 +472,7 @@ export const steps = {
     title: "Fixing an Off-By-One Comparison Bug",
     description: "Correct the condition so that users aged 21 or older can enter.",
     isFixBug: true,
-    showPreview: true,
+    mission: "gate",
     question: {
       questionText: "Fix the condition below so that users aged 21 or older are permitted:",
       previewCode: "function AgeBoundaryPreview() {\n  return <AgeBoundaryVisualization language=\"en\" />;\n}",
@@ -481,6 +494,7 @@ export const steps = {
     }
   }, {
     group: "1",
+    gameKey: "guard",
     title: "Guard Clauses and Early Returns",
     description: "Complete the guard clause comparison to halt invalid execution.",
     isFillCodeBlanks: true,
@@ -503,6 +517,7 @@ export const steps = {
     }
   }, {
     group: "1",
+    gameKey: "help",
     title: "Terminal Practice: Help Command",
     description: "Discover built-in shell assistance in a Bash terminal environment.",
     isCode: true,
@@ -521,16 +536,18 @@ export const steps = {
     }
   }, {
     group: "1",
+    lab: "iteration",
     title: "Sequence of Loop Execution",
     description: "Order the lifecycle stages of a standard for loop during execution.",
     isSelectOrder: true,
     question: {
       questionText: "Arrange the execution steps from for-loop setup through the end of its first successful iteration:",
-      options: ["1. Initialize counter variable once", "2. Evaluate loop condition", "3. Execute loop body code block", "4. Increment counter expression"],
-      answer: ["1. Initialize counter variable once", "2. Evaluate loop condition", "3. Execute loop body code block", "4. Increment counter expression"]
+      options: ["Initialize counter variable once", "Evaluate loop condition", "Execute loop body code block", "Increment counter expression"],
+      answer: ["Initialize counter variable once", "Evaluate loop condition", "Execute loop body code block", "Increment counter expression"]
     }
   }, {
     group: "1",
+    gameKey: "sumLoop",
     title: "Code Writing: Array Sum Accumulator",
     description: "Write a function that iterates through an array to compute its total sum.",
     isCode: true,
@@ -542,6 +559,7 @@ export const steps = {
     }
   }, {
     group: "1",
+    gameKey: "sumRoute",
     title: "Best Implementation: Summing Array Elements",
     description: "Select the cleanest and most idiomatic way to calculate the sum of numbers in JavaScript.",
     isBestImplementation: true,
@@ -555,7 +573,8 @@ export const steps = {
     title: "Code Tracing: Loop Counter Iteration",
     description: "Trace variable state through loop iterations.",
     isCodeTracing: true,
-    showPreview: true,
+    traceKey: "charge",
+    mission: "charge",
     question: {
       questionText: "What will be printed to the console after executing this loop?",
       previewCode: "function LoopTracePreview() {\n  return <LoopTraceVisualization language=\"en\" />;\n}",
@@ -565,6 +584,7 @@ export const steps = {
     }
   }, {
     group: "1",
+    lab: "counter",
     title: "Fixing an Infinite Loop Condition",
     description: "Fix the loop condition that causes an infinite loop.",
     isFixBug: true,
@@ -576,6 +596,7 @@ export const steps = {
     }
   }, {
     group: "1",
+    gameKey: "greeting",
     title: "Refactoring String Concatenation to Template Literals",
     description: "Modernize string concatenation with backticks and interpolation.",
     isRefactoringChallenge: true,
@@ -589,6 +610,7 @@ export const steps = {
     }
   }, {
     group: "1",
+    gameKey: "shift",
     title: "Locating Array Mutation Bug",
     description: "Find the line where an unexpected mutation occurs.",
     isRelevantLine: true,
@@ -601,6 +623,7 @@ export const steps = {
     }
   }, {
     group: "1",
+    gameKey: "mkdir",
     title: "Terminal Practice: Creating Directories",
     description: "Practice creating a project folder in a command-line environment.",
     isCode: true,
@@ -610,6 +633,7 @@ export const steps = {
     }
   }, {
     group: "1",
+    gameKey: "index",
     title: "Open Response: For Loops vs For...Of",
     description: "Explain the architectural trade-offs between indexed and iterable loops.",
     isText: true,
@@ -655,6 +679,7 @@ export const steps = {
     }
   }, {
     group: "2",
+    gameKey: "factory",
     title: "Code Writing: Object Factory Function",
     description: "Write a function that constructs and returns a structured user object.",
     isCode: true,
@@ -666,6 +691,7 @@ export const steps = {
     }
   }, {
     group: "2",
+    gameKey: "extract",
     title: "Refactoring to Object Destructuring",
     description: "Refactor verbose dot-notation property reads into clean object destructuring.",
     isRefactoringChallenge: true,
@@ -679,6 +705,7 @@ export const steps = {
     }
   }, {
     group: "2",
+    gameKey: "spread",
     title: "The Object Spread Operator (Immutability)",
     description: "Clone and update object properties without mutating the original object.",
     isFillCodeBlanks: true,
@@ -703,6 +730,7 @@ export const steps = {
     }
   }, {
     group: "2",
+    gameKey: "instance",
     title: "Fixing Class Constructor Property Assignment",
     description: "Correct the constructor property assignment to bind values to this.",
     isFixBug: true,
@@ -714,6 +742,7 @@ export const steps = {
     }
   }, {
     group: "2",
+    gameKey: "construct",
     title: "Class Instantiation with the new Keyword",
     description: "Understand the lifecycle of creating an object instance from a class blueprint.",
     isMultipleChoice: true,
@@ -736,6 +765,7 @@ export const steps = {
     }
   }, {
     group: "2",
+    gameKey: "detach",
     title: "Locating Detached Method Context Bug",
     description: "Identify the line where this becomes undefined when decoupling a method.",
     isRelevantLine: true,
@@ -748,6 +778,7 @@ export const steps = {
     }
   }, {
     group: "2",
+    gameKey: "active",
     title: "Best Implementation: Array of Objects Transformation",
     description: "Choose the cleanest way to extract an array of active usernames.",
     isBestImplementation: true,
@@ -782,10 +813,10 @@ export const steps = {
     title: "Code Tracing: Object Reference Mutation",
     description: "Trace variable references pointing to the same underlying object in memory.",
     isCodeTracing: true,
-    showPreview: true,
+    traceKey: "twins",
+    mission: "twins",
     question: {
       questionText: "What will be printed for userA.score after running this code?",
-      previewCode: "function ObjectReferencePreview() {\n  const [score, setScore] = React.useState(25);\n  return (\n    <div style={{ fontFamily: 'system-ui, sans-serif', padding: '10px 12px', background: '#f8fafc', borderRadius: 8, border: '1px solid #cbd5e1', maxWidth: '100%', boxSizing: 'border-box' }}>\n      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8, flexWrap: 'wrap', gap: 6 }}>\n        <span style={{ fontSize: 11.5, fontWeight: 700, color: '#334155' }}>Shared Object in Heap Memory</span>\n        <span style={{ background: '#8b5cf6', color: 'white', fontWeight: 800, padding: '2px 8px', borderRadius: 6, fontSize: 12 }}>score = {score}</span>\n      </div>\n      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 8 }}>\n        <div style={{ flex: '1 1 120px', padding: '6px 8px', background: 'white', borderRadius: 6, border: '1px solid #3b82f6', boxSizing: 'border-box' }}>\n          <div style={{ fontSize: 10, color: '#1d4ed8', fontWeight: 700 }}>userA \u2192 (Pointer)</div>\n          <div style={{ fontSize: 12, fontWeight: 800, color: '#0f172a' }}>score: {score}</div>\n        </div>\n        <div style={{ flex: '1 1 120px', padding: '6px 8px', background: 'white', borderRadius: 6, border: '1px solid #ec4899', boxSizing: 'border-box' }}>\n          <div style={{ fontSize: 10, color: '#be185d', fontWeight: 700 }}>userB = userA \u2192</div>\n          <div style={{ fontSize: 12, fontWeight: 800, color: '#0f172a' }}>score: {score}</div>\n        </div>\n      </div>\n      <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>\n        <span style={{ fontSize: 10.5, color: '#64748b', fontWeight: 600 }}>Mutate userB.score:</span>\n        <input type=\"range\" min=\"10\" max=\"50\" value={score} onChange={(e) => setScore(Number(e.target.value))} style={{ flex: '1 1 100px', minWidth: 100 }} />\n      </div>\n    </div>\n  );\n}",
       code: "let userA = { score: 10 };\nlet userB = userA;\nuserB.score = 25;\nconsole.log(userA.score);",
       options: ["25", "10", "undefined", "NaN"],
       answer: "25"
@@ -802,6 +833,7 @@ export const steps = {
     }
   }, {
     group: "2",
+    gameKey: "mutation",
     title: "Open Response: Immutability in JavaScript",
     description: "Explain why avoiding direct object mutation is critical in modern applications.",
     isText: true,
@@ -810,6 +842,7 @@ export const steps = {
     }
   }, {
     group: "2",
+    gameKey: "chain",
     title: "Optional Chaining for Safe Property Access",
     description: "Select the operator that safely reads deeply nested properties without crashing.",
     isCodeCompletion: true,
@@ -826,16 +859,16 @@ export const steps = {
     title: "Code Tracing: Object Methods and State",
     description: "Trace class instantiation and method execution to compute internal instance state.",
     isCodeTracing: true,
-    showPreview: true,
+    traceKey: "counter",
     question: {
       questionText: "Predict the final logged count value after calling increment(3):",
-      previewCode: "function ClassMethodStatePreview() {\n  const [count, setCount] = React.useState(5);\n  const [history, setHistory] = React.useState(['new Counter(5) \u2192 count = 5']);\n  const handleIncrement = (by) => {\n    setCount(prev => {\n      const next = prev + by;\n      setHistory(h => [...h.slice(-2), `increment(${by}) \u2192 count = ${next}`]);\n      return next;\n    });\n  };\n  return (\n    <div style={{ fontFamily: 'system-ui, sans-serif', padding: '10px 12px', background: '#f8fafc', borderRadius: 8, border: '1px solid #cbd5e1', maxWidth: '100%', boxSizing: 'border-box' }}>\n      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8, flexWrap: 'wrap', gap: 6 }}>\n        <span style={{ fontSize: 11.5, fontWeight: 700, color: '#334155' }}>c = new Counter(5)</span>\n        <span style={{ background: '#ec4899', color: 'white', fontWeight: 800, padding: '2px 8px', borderRadius: 6, fontSize: 12.5 }}>c.count = {count}</span>\n      </div>\n      <div style={{ display: 'flex', gap: 6, marginBottom: 8, flexWrap: 'wrap' }}>\n        <button onClick={() => handleIncrement(3)} style={{ flex: '1 1 100px', minHeight: 34, padding: '4px 6px', borderRadius: 5, background: '#3b82f6', color: 'white', border: 0, fontWeight: 700, fontSize: 11.5, cursor: 'pointer' }}>c.increment(3)</button>\n        <button onClick={() => handleIncrement(1)} style={{ flex: '1 1 100px', minHeight: 34, padding: '4px 6px', borderRadius: 5, background: '#10b981', color: 'white', border: 0, fontWeight: 700, fontSize: 11.5, cursor: 'pointer' }}>c.increment(1)</button>\n      </div>\n      <div style={{ padding: '6px 8px', background: '#0f172a', borderRadius: 6, color: '#38bdf8', fontSize: 11, fontFamily: 'monospace' }}>\n        {history.map((line, idx) => (\n          <div key={idx}>{line}</div>\n        ))}\n      </div>\n    </div>\n  );\n}",
       code: "class Counter {\n  constructor(start) {\n    this.count = start;\n  }\n  increment(by = 1) {\n    this.count += by;\n    return this.count;\n  }\n}\n\nconst c = new Counter(5);\nc.increment(3);\nconsole.log(c.count);",
       options: ["8", "5", "3", "undefined"],
       answer: "8"
     }
   }, {
     group: "2",
+    gameKey: "echo",
     title: "Terminal Practice: Echo Command",
     description: "Output string messages in the Bash terminal using echo.",
     isCode: true,
@@ -884,6 +917,7 @@ export const steps = {
     }
   }, {
     group: "3",
+    gameKey: "email",
     title: "HTML Attributes and Inputs",
     description: "Complete an input element with the correct type and placeholder.",
     isFillCodeBlanks: true,
@@ -908,6 +942,7 @@ export const steps = {
     }
   }, {
     group: "3",
+    gameKey: "button",
     title: "Best Implementation: Accessible Clickable Elements",
     description: "Select the accessible element for triggering interactive actions.",
     isBestImplementation: true,
@@ -920,6 +955,7 @@ export const steps = {
     }
   }, {
     group: "3",
+    gameKey: "alt",
     title: "Fixing Missing Image Alternative Text",
     description: "Add meaningful alternative text so an HTML image is accessible.",
     isFixBug: true,
@@ -931,6 +967,7 @@ export const steps = {
     }
   }, {
     group: "3",
+    gameKey: "article",
     title: "Assembling a Semantic HTML Card",
     description: "Fill in the missing semantic HTML tags to complete an interactive product card.",
     isFillCodeBlanks: true,
@@ -954,14 +991,15 @@ export const steps = {
   }, {
     showPreview: true,
     group: "3",
+    lab: "layers",
     title: "The CSS Box Model Layers",
     description: "Order the concentric layers of the CSS Box Model from innermost to outermost.",
     isSelectOrder: true,
     question: {
       previewCode: "function CSSBoxModelExplorer() {\n  const [activeLayer, setActiveLayer] = React.useState('padding');\n  const layers = {\n    margin: { color: '#fb923c', desc: 'Margin: Outermost transparent space around element' },\n    border: { color: '#fbbf24', desc: 'Border: Visible stroke surrounding padding & content' },\n    padding: { color: '#34d399', desc: 'Padding: Clear space between content and border' },\n    content: { color: '#60a5fa', desc: 'Content: The actual text, image, or child element' }\n  };\n  return (\n    <div style={{ padding: '6px 4px', fontFamily: 'system-ui, sans-serif' }}>\n      <div style={{ display: 'flex', gap: 4, marginBottom: 6 }}>\n        {Object.keys(layers).map(k => (\n          <button key={k} onClick={() => setActiveLayer(k)} style={{ flex: 1, border: 0, borderRadius: 5, padding: '3px 6px', fontSize: 10.5, fontWeight: 700, textTransform: 'capitalize', cursor: 'pointer', background: activeLayer === k ? layers[k].color : '#e2e8f0', color: activeLayer === k ? '#0f172a' : '#475569' }}>{k}</button>\n        ))}\n      </div>\n      <div style={{ background: '#f8fafc', border: `2px solid ${layers[activeLayer].color}`, borderRadius: 8, padding: '6px 10px', textAlign: 'center' }}>\n        <span style={{ fontSize: 11, fontWeight: 700, color: '#0f172a' }}>{activeLayer.toUpperCase()} LAYER</span>\n        <p style={{ margin: 0, fontSize: 10.5, color: '#64748b' }}>{layers[activeLayer].desc}</p>\n      </div>\n    </div>\n  );\n}",
       questionText: "Arrange the CSS Box Model layers from the inside out:",
-      options: ["1. Content area (text/image dimensions)", "2. Padding (space around content inside border)", "3. Border (line surrounding padding)", "4. Margin (space outside the border between elements)"],
-      answer: ["1. Content area (text/image dimensions)", "2. Padding (space around content inside border)", "3. Border (line surrounding padding)", "4. Margin (space outside the border between elements)"]
+      options: ["Content area (text/image dimensions)", "Padding (space around content inside border)", "Border (line surrounding padding)", "Margin (space outside the border between elements)"],
+      answer: ["Content area (text/image dimensions)", "Padding (space around content inside border)", "Border (line surrounding padding)", "Margin (space outside the border between elements)"]
     }
   }, {
     group: "3",
@@ -1002,6 +1040,7 @@ export const steps = {
     }
   }, {
     group: "3",
+    gameKey: "overflow",
     title: "CSS Layout Overflow and Sizing Rules",
     description: "Select all valid techniques for preventing unwanted horizontal page scrolling.",
     isMultipleAnswerChoice: true,
@@ -1012,6 +1051,7 @@ export const steps = {
     }
   }, {
     group: "3",
+    lab: "navbar",
     title: "Flexbox Navbar Alignment",
     description: "Arrange CSS flexbox properties to space out a navigation bar with centered items.",
     isParsonsProblem: true,
@@ -1024,6 +1064,7 @@ export const steps = {
     }
   }, {
     group: "3",
+    gameKey: "search",
     title: "Code Writing: Controlled Search Input",
     description: "Write a React functional component rendering a controlled text input.",
     isCode: true,
@@ -1037,6 +1078,7 @@ export const steps = {
     }
   }, {
     group: "3",
+    gameKey: "filter",
     title: "Live Search Filter Function",
     description: "Complete the array filter to match search queries case-insensitively.",
     isFillCodeBlanks: true,
@@ -1059,6 +1101,7 @@ export const steps = {
     }
   }, {
     group: "3",
+    gameKey: "controlled",
     title: "Refactoring to Controlled Component",
     description: "Refactor unmanaged DOM input reads to controlled React useState binding.",
     isRefactoringChallenge: true,
@@ -1070,6 +1113,7 @@ export const steps = {
     }
   }, {
     group: "3",
+    gameKey: "field",
     title: "Code Writing: Immutable Field Updater",
     description: "Write a helper function that immutably updates a form field in state.",
     isCode: true,
@@ -1081,6 +1125,7 @@ export const steps = {
     }
   }, {
     group: "3",
+    gameKey: "clear",
     title: "Resetting Input State After Submission",
     description: "Locate the line that clears the text input back to an empty string.",
     isRelevantLine: true,
@@ -1091,12 +1136,13 @@ export const steps = {
     }
   }, {
     group: "3",
+    gameKey: "login",
     title: "Ternary Conditional Rendering",
     description: "Render alternative components based on a boolean authentication flag.",
     isCodeCompletion: true,
     showPreview: true,
     question: {
-      questionText: "Which JSX expression renders Dashboard when isLoggedIn is true and LoginView otherwise?",
+      questionText: "Which ternary JSX expression renders Dashboard when isLoggedIn is true and LoginView otherwise?",
       previewCode: "function TernaryPreview() {\n  const [isLoggedIn, setIsLoggedIn] = React.useState(false);\n  return (\n    <div style={{ padding: '8px 4px', textAlign: 'center', fontFamily: 'system-ui, sans-serif', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10 }}>\n      <div style={{ textAlign: 'left' }}>\n        <strong style={{ color: isLoggedIn ? '#047857' : '#334155', fontSize: 13 }}>{isLoggedIn ? '\uD83D\uDC4B Dashboard Unlocked' : '\uD83D\uDD12 Log In to Continue'}</strong>\n        <p style={{ margin: 0, color: '#64748b', fontSize: 11 }}>{isLoggedIn ? 'Welcome back, developer!' : 'Ternary evaluates the condition.'}</p>\n      </div>\n      <button onClick={() => setIsLoggedIn(!isLoggedIn)} style={{ border: 0, borderRadius: 7, padding: '6px 12px', background: '#ec4899', color: 'white', cursor: 'pointer', fontWeight: 600, fontSize: 12, flexShrink: 0 }}>{isLoggedIn ? 'Log out' : 'Log in'}</button>\n    </div>\n  );\n}",
       options: ["{\n  isLoggedIn ? (\n    <Dashboard />\n  ) : (\n    <LoginView />\n  )\n}", "{\n  if (isLoggedIn) (\n    <Dashboard />\n  ) else (\n    <LoginView />\n  )\n}", "{\n  isLoggedIn && (\n    <Dashboard />\n  ) || (\n    <LoginView />\n  )\n}", "{\n  isLoggedIn ? (\n    <Dashboard />\n  ,\n    <LoginView />\n  )\n}"],
       answer: "{\n  isLoggedIn ? (\n    <Dashboard />\n  ) : (\n    <LoginView />\n  )\n}"
@@ -1126,6 +1172,7 @@ export const steps = {
     title: "Code Tracing: Empty State Evaluation",
     description: "Predict which element renders when the items list is empty.",
     isCodeTracing: true,
+    traceKey: "empty",
     question: {
       questionText: "Predict what will be rendered when items = []:",
       code: "function List({ items }) {\n  if (items.length === 0) {\n    return <p>No items found.</p>;\n  }\n  return (\n    <ul>\n      {items.map((i) => (\n        <li key={i}>{i}</li>\n      ))}\n    </ul>\n  );\n}",
@@ -1134,6 +1181,7 @@ export const steps = {
     }
   }, {
     group: "3",
+    gameKey: "tabs",
     title: "Best Implementation: Conditional Tab Switching",
     description: "Select the most declarative tab switching implementation.",
     isBestImplementation: true,
@@ -1146,6 +1194,7 @@ export const steps = {
     }
   }, {
     group: "3",
+    gameKey: "render",
     title: "Functional Components",
     description: "Begin the React phase by connecting JavaScript functions, props, and rendered JSX.",
     isMultipleChoice: true,
@@ -1156,6 +1205,7 @@ export const steps = {
     }
   }, {
     group: "3",
+    gameKey: "reconcile",
     title: "Open Response: Virtual DOM and Reconciliation",
     description: "Explain how React optimizes rendering using the Virtual DOM.",
     isText: true,
@@ -1167,6 +1217,7 @@ export const steps = {
     title: "Code Tracing: Component Re-rendering Count",
     description: "Trace component re-execution when state is updated.",
     isCodeTracing: true,
+    traceKey: "renders",
     question: {
       questionText: "In a production build without a StrictMode wrapper, how many total times will 'Render App' log if the button is clicked twice?",
       code: "function App() {\n  const [count, setCount] = React.useState(0);\n  console.log('Render App');\n  return (\n    <button onClick={() => setCount((c) => c + 1)}>\n      Click {count}\n    </button>\n  );\n}",
@@ -1175,6 +1226,7 @@ export const steps = {
     }
   }, {
     group: "3",
+    gameKey: "increment",
     title: "Fixing Direct State Mutation in Handler",
     description: "Fix the click handler to update count immutably using the state setter function.",
     isFixBug: true,
@@ -1186,6 +1238,7 @@ export const steps = {
     }
   }, {
     group: "3",
+    gameKey: "event",
     title: "Event Handling in React (Synthetic Events)",
     description: "Understand how React wraps native browser events in cross-browser SyntheticEvents.",
     isMultipleChoice: true,
@@ -1205,6 +1258,7 @@ export const steps = {
     }
   }, {
     group: "3",
+    gameKey: "props",
     title: "Open Response: Props vs State in React",
     description: "Explain the difference between props and state in component architecture.",
     isText: true,
@@ -1213,6 +1267,7 @@ export const steps = {
     }
   }, {
     group: "3",
+    gameKey: "key",
     title: "Identifying Missing Keys in List Rendering",
     description: "Locate the list mapping item that lacks a unique key prop.",
     isRelevantLine: true,
@@ -1226,6 +1281,7 @@ export const steps = {
     title: "Code Tracing: Props Down, Events Up",
     description: "Trace data flowing from a parent state into a child presentation component.",
     isCodeTracing: true,
+    traceKey: "props",
     question: {
       questionText: "Predict what text will display in the Child badge after clicking increment once:",
       code: "function Parent() {\n  const [val, setVal] = React.useState(10);\n  return (\n    <Child\n      current={val}\n      onAdd={() => setVal((v) => v + 5)}\n    />\n  );\n}\n\nfunction Child({ current, onAdd }) {\n  return (\n    <button onClick={onAdd}>\n      Count: {current}\n    </button>\n  );\n}",
@@ -1234,6 +1290,7 @@ export const steps = {
     }
   }, {
     group: "3",
+    gameKey: "ls",
     title: "Terminal Practice: Listing Files",
     description: "List directory contents in a Bash terminal.",
     isCode: true,
@@ -1270,19 +1327,21 @@ export const steps = {
       }
     }
   }, {
-    showPreview: true,
     group: "3",
     title: "Building Flexbox Card Layout",
-    description: "Order the CSS rules to structure a centered column card container.",
-    isSelectOrder: true,
+    description: "Use Flexbox to center the crate on both axes of the column.",
+    mission: "dock",
+    isFillCodeBlanks: true,
     question: {
-      previewCode: "function FlexboxCardGridLab() {\n  const [justify, setJustify] = React.useState('space-between');\n  return (\n    <div style={{ padding: '6px 4px', fontFamily: 'system-ui, sans-serif' }}>\n      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>\n        <span style={{ fontSize: 11, fontWeight: 700, color: '#334155' }}>justify-content:</span>\n        <div style={{ display: 'flex', gap: 4 }}>\n          {['space-between', 'center', 'flex-start'].map(j => (\n            <button key={j} onClick={() => setJustify(j)} style={{ border: 0, borderRadius: 5, padding: '3px 6px', fontSize: 10, cursor: 'pointer', background: justify === j ? '#ec4899' : '#e2e8f0', color: justify === j ? 'white' : '#334155', fontWeight: 600 }}>{j}</button>\n          ))}\n        </div>\n      </div>\n      <div style={{ display: 'flex', justifyContent: justify, gap: 6, background: '#0f172a', padding: '8px', borderRadius: 8 }}>\n        <div style={{ background: '#ec4899', color: 'white', padding: '6px 10px', borderRadius: 6, fontSize: 11, fontWeight: 700 }}>Card A</div>\n        <div style={{ background: '#38bdf8', color: '#0f172a', padding: '6px 10px', borderRadius: 6, fontSize: 11, fontWeight: 700 }}>Card B</div>\n      </div>\n    </div>\n  );\n}",
-      questionText: "Arrange the CSS rules to center card content vertically and horizontally in a column:",
-      options: ["1. display: flex;", "2. flex-direction: column;", "3. align-items: center;", "4. justify-content: center;"],
-      answer: ["1. display: flex;", "2. flex-direction: column;", "3. align-items: center;", "4. justify-content: center;"]
+      filename: "dock.css",
+      questionText: "Use Flexbox to center the crate on both axes of the column.",
+      template: ".dock {\n  display: flex;\n  flex-direction: column;\n  align-items: {{align}};\n  justify-content: {{justify}};\n}",
+      blanks: [{ key: "align", hint: "align-items" }, { key: "justify", hint: "justify-content" }],
+      answer: { align: "center", justify: "center" }
     }
   }, {
     group: "3",
+    gameKey: "lift",
     title: "Refactoring State to Common Ancestor (Lifting State)",
     description: "Lift state from child into parent so multiple sibling components share state.",
     isRefactoringChallenge: true,
@@ -1294,6 +1353,7 @@ export const steps = {
     }
   }, {
     group: "3",
+    gameKey: "effect",
     title: "Open Response: Side Effects and Lifecycle",
     description: "Explain what constitutes a side effect and why useEffect is required.",
     isText: true,
@@ -1307,8 +1367,8 @@ export const steps = {
     isSelectOrder: true,
     question: {
       questionText: "Arrange the chronological phases of a React component's lifecycle:",
-      options: ["1. Initial component render (Mount)", "2. Execute useEffect setup functions", "3. State or prop update triggers re-render", "4. Component unmounts and executes useEffect cleanup"],
-      answer: ["1. Initial component render (Mount)", "2. Execute useEffect setup functions", "3. State or prop update triggers re-render", "4. Component unmounts and executes useEffect cleanup"]
+      options: ["Initial component render (Mount)", "Execute useEffect setup functions", "State or prop update triggers re-render", "Component unmounts and executes useEffect cleanup"],
+      answer: ["Initial component render (Mount)", "Execute useEffect setup functions", "State or prop update triggers re-render", "Component unmounts and executes useEffect cleanup"]
     }
   }, {
     group: "3",
@@ -1317,11 +1377,12 @@ export const steps = {
     isSelectOrder: true,
     question: {
       questionText: "Arrange the steps to fetch data safely in useEffect:",
-      options: ["1. Set loading state to true", "2. Execute await fetch(endpoint)", "3. Parse response JSON and set data state", "4. Catch potential errors and set loading to false"],
-      answer: ["1. Set loading state to true", "2. Execute await fetch(endpoint)", "3. Parse response JSON and set data state", "4. Catch potential errors and set loading to false"]
+      options: ["Set loading state to true", "Execute await fetch(endpoint)", "Parse response JSON and set data state", "Catch potential errors and set loading to false"],
+      answer: ["Set loading state to true", "Execute await fetch(endpoint)", "Parse response JSON and set data state", "Catch potential errors and set loading to false"]
     }
   }, {
     group: "3",
+    gameKey: "prepend",
     title: "Best Implementation: Immutable Array Appends",
     description: "Select the clean React state update that appends a new item immutably.",
     isBestImplementation: true,
@@ -1332,6 +1393,7 @@ export const steps = {
     }
   }, {
     group: "3",
+    lab: "batch",
     title: "Avoiding Stale State in Queued Updates",
     description: "Choose the reliable state update form when the next value depends on the previous one.",
     isMultipleChoice: true,
@@ -1342,6 +1404,7 @@ export const steps = {
     }
   }, {
     group: "3",
+    gameKey: "hook",
     title: "Refactoring State to Custom Hooks",
     description: "Extract reusable fetch state logic into a useFetch custom hook.",
     isRefactoringChallenge: true,
@@ -1353,6 +1416,7 @@ export const steps = {
     }
   }, {
     group: "3",
+    gameKey: "once",
     title: "useEffect Dependency Array Configuration",
     description: "Fill in the missing dependency array to prevent infinite re-render loops.",
     isFillCodeBlanks: true,
@@ -1389,6 +1453,7 @@ export const steps = {
     }
   }, {
     group: "3",
+    gameKey: "dependency",
     title: "Preventing Infinite Render Loops in useEffect",
     description: "Locate the missing dependency array that triggers an infinite render cycle.",
     isRelevantLine: true,
@@ -1403,7 +1468,7 @@ export const steps = {
     description: "Identify the required naming prefix for React custom hooks.",
     isSingleLineText: true,
     question: {
-      questionText: "What two-letter prefix must every custom React hook name start with by convention (e.g. useWindowSize)?",
+      questionText: "What three-letter prefix must every custom React hook name start with by convention?",
       answer: "use"
     }
   }, {
@@ -1411,6 +1476,7 @@ export const steps = {
     title: "Code Tracing: Derived State vs Redundant State",
     description: "Trace computed values derived directly during render without extra setState calls.",
     isCodeTracing: true,
+    traceKey: "filter",
     question: {
       questionText: "Predict what will be printed for activeCount during render:",
       code: "const items = [\n  { id: 1, active: true },\n  { id: 2, active: false },\n  { id: 3, active: true }\n];\n\nconst activeCount = items\n  .filter((i) => i.active)\n  .length;\n\nconsole.log(activeCount);",
@@ -1420,6 +1486,7 @@ export const steps = {
   }, {
     showPreview: true,
     group: "3",
+    gameKey: "modal",
     title: "Component Composition with props.children",
     description: "Wrap arbitrary JSX components inside a reusable Modal layout.",
     isCodeCompletion: true,
@@ -1431,6 +1498,7 @@ export const steps = {
     }
   }, {
     group: "3",
+    gameKey: "abort",
     title: "Canceling a Request When a Component Unmounts",
     description: "Use AbortController to stop an in-flight request during effect cleanup.",
     isFixBug: true,
@@ -1442,6 +1510,7 @@ export const steps = {
     }
   }, {
     group: "3",
+    gameKey: "names",
     title: "Code Writing: Filtering and Mapping Pipeline",
     description: "Write a utility that filters active users and maps their names.",
     isCode: true,
@@ -1453,6 +1522,7 @@ export const steps = {
     }
   }, {
     group: "3",
+    gameKey: "timer",
     title: "Interval Timers and useEffect Cleanup",
     description: "Understand how returning a cleanup function from useEffect clears active timers and prevents memory leaks.",
     showPreview: true,
@@ -1475,6 +1545,7 @@ export const steps = {
   }, {
     showPreview: true,
     group: "4",
+    lab: "http",
     title: "HTTP Methods and RESTful Actions",
     description: "Match core HTTP verbs to standard CRUD database operations.",
     isMatchPairs: true,
@@ -1504,6 +1575,7 @@ export const steps = {
     }
   }, {
     group: "4",
+    lab: "status",
     title: "Short Answer: Not Found HTTP Status",
     description: "Identify the standard HTTP status code for missing resources.",
     isSingleLineText: true,
@@ -1513,6 +1585,7 @@ export const steps = {
     }
   }, {
     group: "4",
+    gameKey: "asyncIO",
     title: "Asynchronous JavaScript and the Event Loop",
     description: "Understand non-blocking I/O and how promises resolve in JavaScript.",
     isMultipleChoice: true,
@@ -1533,6 +1606,7 @@ export const steps = {
     }
   }, {
     group: "4",
+    gameKey: "health",
     title: "Code Writing: Health Check API Route",
     description: "Write an Express GET route returning a status JSON response.",
     isCode: true,
@@ -1544,6 +1618,7 @@ export const steps = {
     }
   }, {
     group: "4",
+    gameKey: "body",
     title: "Handling Request Bodies and JSON Payloads",
     description: "Extract incoming body data and return a 201 Created response.",
     isFillCodeBlanks: true,
@@ -1566,6 +1641,7 @@ export const steps = {
     }
   }, {
     group: "4",
+    gameKey: "resolve",
     title: "Fixing Unhandled Promise Rejection",
     description: "Add missing await to prevent sending unresolved promises in API response.",
     isFixBug: true,
@@ -1577,6 +1653,7 @@ export const steps = {
     }
   }, {
     group: "4",
+    gameKey: "async",
     title: "Refactoring Nested Callbacks to Async/Await",
     description: "Refactor deeply nested error-first callbacks into clean async/await.",
     isRefactoringChallenge: true,
@@ -1588,6 +1665,7 @@ export const steps = {
     }
   }, {
     group: "4",
+    gameKey: "schema",
     title: "Open Response: SQL vs NoSQL Architecture",
     description: "Compare relational tables and document stores for modern applications.",
     isText: true,
@@ -1597,6 +1675,7 @@ export const steps = {
   }, {
     showPreview: true,
     group: "4",
+    gameKey: "sql",
     title: "Best Implementation: Safe Database Queries",
     description: "Select the parameterized query implementation that prevents SQL injection.",
     isBestImplementation: true,
@@ -1608,17 +1687,19 @@ export const steps = {
     }
   }, {
     group: "4",
+    lab: "token",
     title: "JSON Web Token (JWT) Authentication Flow",
     description: "Order the standard lifecycle steps of token-based API authentication.",
     isSelectOrder: true,
     question: {
       questionText: "Arrange the chronological steps in a token-based authentication flow:",
-      options: ["1. Client sends login credentials to /auth/login", "2. Server validates credentials and signs a JWT", "3. Client stores token in memory or secure storage", "4. Client sends token in Authorization Bearer header for API requests"],
-      answer: ["1. Client sends login credentials to /auth/login", "2. Server validates credentials and signs a JWT", "3. Client stores token in memory or secure storage", "4. Client sends token in Authorization Bearer header for API requests"]
+      options: ["Client sends login credentials to /auth/login", "Server validates credentials and signs a JWT", "Client stores token in memory or secure storage", "Client sends token in Authorization Bearer header for API requests"],
+      answer: ["Client sends login credentials to /auth/login", "Server validates credentials and signs a JWT", "Client stores token in memory or secure storage", "Client sends token in Authorization Bearer header for API requests"]
     }
   }, {
     showPreview: true,
     group: "4",
+    gameKey: "relation",
     title: "Modeling Database Relationships",
     description: "Identify how parent-child records are linked in a relational model.",
     isCodeCompletion: true,
@@ -1630,6 +1711,7 @@ export const steps = {
     }
   }, {
     group: "4",
+    gameKey: "missing",
     title: "Fixing Broken Status Code in Error Response",
     description: "Correct the HTTP status code sent when a requested resource is not found.",
     isFixBug: true,
@@ -1641,6 +1723,7 @@ export const steps = {
     }
   }, {
     group: "4",
+    gameKey: "secret",
     title: "Environment Variables in JWT Signing",
     description: "Fill in the environment variable reference for JWT secret signing.",
     isFillCodeBlanks: true,
@@ -1657,6 +1740,7 @@ export const steps = {
     }
   }, {
     group: "4",
+    gameKey: "verify",
     title: "Best Implementation: Authentication Middleware",
     description: "Select the most robust Express authentication guard middleware.",
     isBestImplementation: true,
@@ -1687,6 +1771,7 @@ export const steps = {
     }
   }, {
     group: "4",
+    gameKey: "catch",
     title: "Error Handling in Async Route Handlers",
     description: "Identify the line where error handling catches rejected promises.",
     isRelevantLine: true,
@@ -1700,6 +1785,7 @@ export const steps = {
     title: "Code Tracing: Async / Await Execution Order",
     description: "Trace asynchronous microtasks vs synchronous logs in Node.js.",
     isCodeTracing: true,
+    traceKey: "queue",
     question: {
       questionText: "Predict the exact order of console logs printed when running this program:",
       code: "console.log('1');\n\nsetTimeout(() => {\n  console.log('2');\n}, 0);\n\nPromise.resolve().then(() => {\n  console.log('3');\n});\n\nconsole.log('4');",
@@ -1708,6 +1794,7 @@ export const steps = {
     }
   }, {
     group: "4",
+    gameKey: "curl",
     title: "Terminal Practice: Testing API Endpoints with Curl",
     description: "Execute a command to test a backend endpoint from the terminal.",
     isCode: true,
@@ -1717,6 +1804,7 @@ export const steps = {
     }
   }, {
     group: "4",
+    gameKey: "origin",
     title: "Locating the CORS Origin Configuration",
     description: "Locate the line that grants a specific frontend origin permission through CORS.",
     isRelevantLine: true,
@@ -1736,6 +1824,7 @@ export const steps = {
     }
   }, {
     group: "5",
+    gameKey: "platform",
     title: "Managed Serverless Platforms and Infrastructure Trade-offs",
     description: "Compare managed backend platforms with infrastructure you provision yourself.",
     isMultipleChoice: true,
@@ -1746,6 +1835,7 @@ export const steps = {
     }
   }, {
     group: "5",
+    gameKey: "config",
     title: "Code Writing: Environment Variable Loader",
     description: "Write a helper function to safely extract configuration from process.env.",
     isCode: true,
@@ -1766,6 +1856,7 @@ export const steps = {
     }
   }, {
     group: "5",
+    lab: "git",
     title: "Git Daily Development Lifecycle",
     description: "Arrange lines to create a clean commit and sync it with GitHub.",
     isParsonsProblem: true,
@@ -1776,6 +1867,7 @@ export const steps = {
     }
   }, {
     group: "5",
+    gameKey: "clone",
     title: "Terminal Practice: Cloning a GitHub Repository",
     description: "Clone a remote repository to your local computer in the terminal.",
     isCode: true,
@@ -1785,6 +1877,7 @@ export const steps = {
     }
   }, {
     group: "5",
+    gameKey: "project",
     title: "Fixing Missing Firebase Configuration Properties",
     description: "Correct the Firebase config object so that the projectId property is passed correctly.",
     isFixBug: true,
@@ -1796,6 +1889,7 @@ export const steps = {
     }
   }, {
     group: "5",
+    gameKey: "modular",
     title: "Refactoring to Modular Firebase v9 SDK",
     description: "Refactor legacy v8 namespaced Firebase calls into tree-shakeable modular functions.",
     isRefactoringChallenge: true,
@@ -1806,13 +1900,12 @@ export const steps = {
       tests: ["Uses signInWithPopup(auth, provider)", "Removes legacy namespaced syntax"]
     }
   }, {
-    showPreview: true,
     group: "5",
+    lab: "auth",
     title: "Subscribing to Auth State (onAuthStateChanged)",
     description: "Keep client state in sync with login/logout status across page reloads.",
     isFillCodeBlanks: true,
     question: {
-      previewCode: "function LiveAuthStateObserver() {\n  const [user, setUser] = React.useState({ email: 'dev@sunset.io', name: 'Alex' });\n\n  return (\n    <div style={{ padding: '6px 8px', fontFamily: 'system-ui, sans-serif' }}>\n      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '6px 10px', background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: 7 }}>\n        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>\n          <div style={{ width: 24, height: 24, borderRadius: '50%', background: user ? '#ec4899' : '#94a3b8', color: 'white', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 11, fontWeight: 700 }}>\n            {user ? user.name[0] : '?'}\n          </div>\n          <div>\n            <strong style={{ fontSize: 12, color: '#0f172a' }}>{user ? user.email : 'Signed Out'}</strong>\n            <p style={{ margin: 0, fontSize: 10.5, color: user ? '#10b981' : '#64748b' }}>{user ? 'onAuthStateChanged: Active' : 'No active session'}</p>\n          </div>\n        </div>\n        <button\n          onClick={() => setUser(user ? null : { email: 'dev@sunset.io', name: 'Alex' })}\n          style={{ background: user ? '#ef4444' : '#10b981', color: 'white', border: 0, borderRadius: 6, padding: '4px 10px', fontSize: 11, fontWeight: 700, cursor: 'pointer' }}\n        >\n          {user ? 'Sign Out' : 'Sign In'}\n        </button>\n      </div>\n    </div>\n  );\n}",
       questionText: "Complete the auth observer subscription:",
       template: "const unsubscribe = {{onAuthStateChanged}}(\n  auth,\n  (currentUser) => {\n    {{setUser}}(currentUser);\n  }\n);",
       blanks: [{
@@ -1830,31 +1923,30 @@ export const steps = {
       }
     }
   }, {
-    showPreview: true,
     group: "5",
+    lab: "stream",
     title: "Best Implementation: Real-Time Firestore Subscription",
     description: "Select the implementation that properly subscribes to real-time updates and unmounts cleanly.",
     isBestImplementation: true,
     question: {
-      previewCode: "function LiveFirestoreGuestbook() {\n  const [messages, setMessages] = React.useState([\n    { id: '1', text: 'Connecting to Firestore...' }\n  ]);\n  const [text, setText] = React.useState('');\n  const [isPosting, setIsPosting] = React.useState(false);\n\n  React.useEffect(() => {\n    try {\n      if (!database || typeof onSnapshot !== 'function') return;\n      const expCol = collection(database, 'experiments');\n      const unsubscribe = onSnapshot(expCol, (snapshot) => {\n        const list = [];\n        snapshot.forEach((d) => {\n          list.push({ id: d.id, ...d.data() });\n        });\n        list.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));\n        if (list.length > 0) {\n          setMessages(list.slice(0, 2));\n        }\n      }, (err) => console.log('Firestore snapshot fallback:', err.message));\n      return () => unsubscribe();\n    } catch (err) {\n      console.log('Live preview error:', err);\n    }\n  }, []);\n\n  const handlePost = async (e) => {\n    e.preventDefault();\n    if (!text.trim() || isPosting) return;\n    setIsPosting(true);\n    try {\n      if (database && typeof addDoc === 'function') {\n        await addDoc(collection(database, 'experiments'), {\n          text: text.trim(),\n          timestamp: Date.now()\n        });\n      } else {\n        setMessages(prev => [{ id: String(Date.now()), text: text.trim() }, ...prev.slice(0, 1)]);\n      }\n      setText('');\n    } catch (e) {\n      console.log('Error posting to experiments:', e);\n    } finally {\n      setIsPosting(false);\n    }\n  };\n\n  return (\n    <div style={{ padding: '6px 8px', fontFamily: 'system-ui, sans-serif' }}>\n      <form onSubmit={handlePost} style={{ display: 'flex', gap: 6, marginBottom: 6 }}>\n        <input\n          value={text}\n          onChange={(e) => setText(e.target.value)}\n          placeholder=\"Post live message to Firestore...\"\n          style={{ flex: 1, padding: '5px 8px', fontSize: 12, border: '1.5px solid #cbd5e1', borderRadius: 6, outline: 'none' }}\n        />\n        <button\n          type=\"submit\"\n          disabled={isPosting}\n          style={{ background: '#ec4899', color: 'white', border: 0, borderRadius: 6, padding: '5px 12px', fontSize: 11.5, fontWeight: 700, cursor: 'pointer' }}\n        >\n          {isPosting ? '...' : 'Post'}\n        </button>\n      </form>\n      <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>\n        {messages.map((m) => (\n          <div key={m.id} style={{ padding: '3px 8px', background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: 5, fontSize: 11, color: '#334155', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>\n            <span style={{ fontWeight: 500 }}>{m.text || 'Cloud entry'}</span>\n            <span style={{ fontSize: 9.5, color: '#10b981', fontWeight: 700 }}>LIVE \u2713</span>\n          </div>\n        ))}\n      </div>\n    </div>\n  );\n}",
       questionText: "Which React useEffect pattern subscribes to Firestore real-time snapshots and cleans up on unmount?",
       options: ["useEffect(() => {\n  const q = query(\n    collection(db, 'messages'),\n    orderBy('createdAt')\n  );\n\n  const unsubscribe = onSnapshot(\n    q,\n    (snapshot) => {\n      setMessages(\n        snapshot.docs.map((d) => ({\n          id: d.id,\n          ...d.data()\n        }))\n      );\n    }\n  );\n\n  return () => unsubscribe();\n}, []);", "useEffect(() => {\n  onSnapshot(\n    collection(db, 'messages'),\n    (s) => setMessages(s.docs)\n  );\n}, []);", "useEffect(() => {\n  const data = getDocs(\n    collection(db, 'messages')\n  );\n  setMessages(data);\n});", "useEffect(() => {\n  setInterval(\n    () => onSnapshot(db, setMessages),\n    1000\n  );\n}, []);"],
       answer: "useEffect(() => {\n  const q = query(\n    collection(db, 'messages'),\n    orderBy('createdAt')\n  );\n\n  const unsubscribe = onSnapshot(\n    q,\n    (snapshot) => {\n      setMessages(\n        snapshot.docs.map((d) => ({\n          id: d.id,\n          ...d.data()\n        }))\n      );\n    }\n  );\n\n  return () => unsubscribe();\n}, []);"
     }
   }, {
-    showPreview: true,
     group: "5",
+    lab: "rules",
     title: "Firestore Security Rules Configuration",
     description: "Enforce that users can only read and write their own documents.",
     isCodeCompletion: true,
     question: {
-      previewCode: "function FirestoreSecurityRulesGate() {\n  const [authUid, setAuthUid] = React.useState('alex_99');\n  const targetDocUid = 'alex_99';\n  const isAllowed = authUid === targetDocUid;\n\n  return (\n    <div style={{ padding: '6px 4px', fontFamily: 'system-ui, sans-serif' }}>\n      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>\n        <span style={{ fontSize: 11, color: '#475569', fontWeight: 700 }}>Auth State (request.auth.uid):</span>\n        <div style={{ display: 'flex', gap: 4 }}>\n          {['alex_99', null].map(u => (\n            <button key={String(u)} onClick={() => setAuthUid(u)} style={{ border: 0, borderRadius: 5, padding: '3px 6px', fontSize: 10.5, cursor: 'pointer', background: authUid === u ? '#0f172a' : '#e2e8f0', color: authUid === u ? 'white' : '#334155', fontWeight: 600 }}>{u ? 'user: alex_99' : 'Anonymous / Null'}</button>\n          ))}\n        </div>\n      </div>\n      <div style={{ background: isAllowed ? '#f0fdf4' : '#fef2f2', border: `1.5px solid ${isAllowed ? '#86efac' : '#fca5a5'}`, padding: '6px 10px', borderRadius: 7, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>\n        <span style={{ fontSize: 11, fontFamily: 'monospace', color: '#0f172a' }}>WRITE /users/{targetDocUid}</span>\n        <span style={{ fontSize: 10.5, fontWeight: 700, color: isAllowed ? '#15803d' : '#b91c1c' }}>\n          {isAllowed ? '\uD83D\uDFE2 ALLOWED (200 OK)' : '\uD83D\uDD34 DENIED (403 Permission Denied)'}\n        </span>\n      </div>\n    </div>\n  );\n}",
       questionText: "Which Firestore security rule ensures that authenticated users can only read and write their own profile document?",
-      options: ["match /users/{userId} {\n  allow read, write:\n    if request.auth != null &&\n       request.auth.uid == userId;\n}", "match /users/{userId} {\n  allow read, write: if true;\n}", "match /users/{userId} {\n  allow read, write:\n    if request.time > 0;\n}", "match /users/{userId} {\n  allow read: false;\n  allow write: false;\n}"],
+      options: ["match /users/{userId} {\n  allow read, write:\n    if request.auth != null &&\n       request.auth.uid == userId;\n}", "match /users/{userId} {\n  allow read, write: if true;\n}", "match /users/{userId} {\n  allow read, write:\n    if request.time > 0;\n}", "match /users/{userId} {\n  allow read: if false;\n  allow write: if false;\n}"],
       answer: "match /users/{userId} {\n  allow read, write:\n    if request.auth != null &&\n       request.auth.uid == userId;\n}"
     }
   }, {
     group: "5",
+    gameKey: "private",
     title: "Open Response: Frontend Security and Secrets",
     description: "Explain why server secrets must never be embedded in client-side bundles.",
     isText: true,
@@ -1863,6 +1955,7 @@ export const steps = {
     }
   }, {
     group: "5",
+    gameKey: "vite",
     title: "Best Implementation: Client Environment Variables",
     description: "Read public Firebase client configuration correctly in a Vite application.",
     isBestImplementation: true,
@@ -1873,11 +1966,12 @@ export const steps = {
     }
   }, {
     group: "5",
+    gameKey: "popup",
     title: "Locating Unhandled Auth Popup Error",
     description: "Identify the line where a popup error is logged when the user closes the login window.",
     isRelevantLine: true,
     question: {
-      questionText: "Select the line where the catch block intercepts user popup cancellation:",
+      questionText: "Select the line that logs the popup error inside the catch block:",
       code: "const handleLogin = async () => {\n  try {\n    await signInWithPopup(auth, provider);\n  } catch (error) {\n    console.warn('Login failed:', error.message);\n  }\n};",
       answer: 5
     }
@@ -1910,6 +2004,7 @@ export const steps = {
     }
   }, {
     group: "5",
+    lab: "cleanup",
     title: "Fixing Memory Leak in Firebase Auth Listener",
     description: "Return the unsubscribe callback from useEffect to stop listening on unmount.",
     isFixBug: true,
@@ -1921,6 +2016,7 @@ export const steps = {
     }
   }, {
     group: "5",
+    gameKey: "dev",
     title: "Terminal Practice: Starting Local Dev Server",
     description: "Start the local development server using npm run dev.",
     isCode: true,
@@ -1930,16 +2026,18 @@ export const steps = {
     }
   }, {
     group: "5",
+    lab: "deploy",
     title: "CI/CD Deployment Pipeline Stages",
     description: "Order the standard automated stages of Continuous Integration and Deployment.",
     isSelectOrder: true,
     question: {
       questionText: "Arrange the chronological order of automated CI/CD pipeline steps:",
-      options: ["1. Developer pushes commit to GitHub", "2. CI pipeline runs automated test suite", "3. Build tool compiles optimized production bundle", "4. CD pipeline deploys artifacts to global CDN hosting edge"],
-      answer: ["1. Developer pushes commit to GitHub", "2. CI pipeline runs automated test suite", "3. Build tool compiles optimized production bundle", "4. CD pipeline deploys artifacts to global CDN hosting edge"]
+      options: ["Developer pushes commit to GitHub", "CI pipeline runs automated test suite", "Build tool compiles optimized production bundle", "CD pipeline deploys artifacts to global CDN hosting edge"],
+      answer: ["Developer pushes commit to GitHub", "CI pipeline runs automated test suite", "Build tool compiles optimized production bundle", "CD pipeline deploys artifacts to global CDN hosting edge"]
     }
   }, {
     group: "5",
+    gameKey: "service",
     title: "Refactoring Firebase Calls to Dedicated Service Layer",
     description: "Extract inline database operations into an isolated reusable service function.",
     isRefactoringChallenge: true,
@@ -1964,6 +2062,7 @@ export const steps = {
     title: "Code Tracing: Full-Stack Auth and Query Sequence",
     description: "Trace client authentication checking before querying protected documents.",
     isCodeTracing: true,
+    traceKey: "owner",
     question: {
       questionText: "Predict the authorization result after checking authentication, verification, and document ownership:",
       code: "const user = { uid: 'u1', verified: true };\nconst documentOwnerId = 'u1';\nconst canEdit = Boolean(\n  user &&\n  user.verified &&\n  user.uid === documentOwnerId\n);\nconsole.log(canEdit ? 'Query allowed' : 'Query blocked');",
@@ -2137,6 +2236,7 @@ Stay focused and good luck with the rest!
     }
   }, {
     group: "tutorial",
+    lab: "type",
     title: "Opción Múltiple",
     description: "Elige una respuesta.",
     isMultipleChoice: true,
@@ -2149,6 +2249,7 @@ Stay focused and good luck with the rest!
     }
   }, {
     group: "tutorial",
+    lab: "declare",
     title: "Respuesta Múltiple",
     description: "Elige todas las respuestas correctas.",
     isMultipleAnswerChoice: true,
@@ -2194,6 +2295,7 @@ Stay focused and good luck with the rest!
     }
   }, {
     group: "tutorial",
+    gameKey: "total",
     title: "Encontrar la Línea Relevante",
     isRelevantLine: true,
     question: {
@@ -2205,20 +2307,20 @@ Stay focused and good luck with the rest!
     group: "tutorial",
     title: "Seguimiento de Código",
     isCodeTracing: true,
-    showPreview: true,
+    traceKey: "add",
     question: {
       questionText: "Sigue la ejecución del código y determina su resultado final.",
-      previewCode: "function VariableAccumulatorPreview() {\n  const [paso, setPaso] = React.useState(0);\n  const pasos = [\n    { etiqueta: 'Paso 1: let count = 1;', val: 1, desc: 'Variable count creada con valor inicial 1' },\n    { etiqueta: 'Paso 2: count += 2;', val: 3, desc: 'Suma 2 al valor anterior (1 + 2 = 3)' },\n    { etiqueta: 'Paso 3: console.log(count);', val: 3, desc: 'Imprime el valor acumulado 3 en consola' }\n  ];\n  const actual = pasos[paso];\n  return (\n    <div style={{ fontFamily: 'system-ui, sans-serif', padding: '10px 12px', background: '#f8fafc', borderRadius: 8, border: '1px solid #cbd5e1', maxWidth: '100%', boxSizing: 'border-box' }}>\n      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8, flexWrap: 'wrap', gap: 6 }}>\n        <span style={{ fontSize: 12, fontWeight: 700, color: '#334155' }}>Estado de Variable en Vivo</span>\n        <span style={{ background: '#3b82f6', color: 'white', fontWeight: 800, padding: '3px 8px', borderRadius: 6, fontSize: 13 }}>count = {actual.val}</span>\n      </div>\n      <div style={{ padding: '8px 10px', background: 'white', borderRadius: 6, border: '1px solid #e2e8f0', marginBottom: 8 }}>\n        <div style={{ fontSize: 12, fontWeight: 700, color: '#0f172a', fontFamily: 'monospace' }}>{actual.etiqueta}</div>\n        <div style={{ fontSize: 11, color: '#64748b', marginTop: 2 }}>{actual.desc}</div>\n      </div>\n      <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>\n        <button onClick={() => setPaso(s => Math.min(pasos.length - 1, s + 1))} disabled={paso === pasos.length - 1} style={{ flex: '1 1 120px', minHeight: 34, padding: '4px 8px', borderRadius: 6, background: paso === pasos.length - 1 ? '#cbd5e1' : '#ec4899', color: 'white', border: 0, fontWeight: 700, fontSize: 11.5, cursor: paso === pasos.length - 1 ? 'default' : 'pointer' }}>Siguiente L\xEDnea \u2192</button>\n        <button onClick={() => setPaso(0)} style={{ minHeight: 34, padding: '4px 10px', borderRadius: 6, background: '#f1f5f9', color: '#475569', border: '1px solid #cbd5e1', fontWeight: 600, fontSize: 11.5, cursor: 'pointer' }}>Reiniciar</button>\n      </div>\n    </div>\n  );\n}",
       code: "let count = 1;\ncount += 2;\nconsole.log(count);",
       options: ["1", "2", "3", "undefined"],
       answer: "3"
     }
   }, {
     group: "tutorial",
+    gameKey: "constant",
     title: "Completar el Código",
     isFillCodeBlanks: true,
     question: {
-      questionText: "Completa las partes faltantes del código.",
+      questionText: "Declara age como una constante con valor de 25.",
       template: "{{keyword}} age = 25;",
       blanks: [{
         key: "keyword",
@@ -2230,6 +2332,7 @@ Stay focused and good luck with the rest!
     }
   }, {
     group: "tutorial",
+    gameKey: "list",
     title: "Finalización de Código",
     description: "Elige una solución de código completa.",
     isCodeCompletion: true,
@@ -2259,6 +2362,7 @@ Stay focused and good luck with the rest!
     }
   }, {
     group: "tutorial",
+    gameKey: "variables",
     title: "Respuesta Abierta",
     description: "Explica una idea con tus propias palabras.",
     isText: true,
@@ -2267,6 +2371,7 @@ Stay focused and good luck with the rest!
     }
   }, {
     group: "tutorial",
+    gameKey: "age",
     title: "Escritura de Código",
     description: "Crea código a partir de un requisito.",
     isCode: true,
@@ -2279,6 +2384,7 @@ Stay focused and good luck with the rest!
     }
   }, {
     group: "tutorial",
+    gameKey: "enter",
     title: "Práctica de Terminal",
     description: "Practica un comando en contexto.",
     isCode: true,
@@ -2288,6 +2394,7 @@ Stay focused and good luck with the rest!
     }
   }, {
     group: "tutorial",
+    gameKey: "print",
     title: "Elegir la Mejor Implementación",
     isBestImplementation: true,
     question: {
@@ -2297,6 +2404,7 @@ Stay focused and good luck with the rest!
     }
   }, {
     group: "tutorial",
+    gameKey: "score",
     title: "Corregir el Error",
     isFixBug: true,
     showPreview: true,
@@ -2309,6 +2417,7 @@ Stay focused and good luck with the rest!
     }
   }, {
     group: "tutorial",
+    gameKey: "repeat",
     title: "Reto de Refactorización",
     isRefactoringChallenge: true,
     question: {
@@ -2355,6 +2464,7 @@ Stay focused and good luck with the rest!
     }
   }, {
     group: "1",
+    gameKey: "header",
     title: "Anatom\xEDa de una Declaraci\xF3n de Funci\xF3n",
     description: "Selecciona la sintaxis correcta para declarar una funci\xF3n con par\xE1metros.",
     isCodeCompletion: true,
@@ -2366,6 +2476,7 @@ Stay focused and good luck with the rest!
     }
   }, {
     group: "1",
+    gameKey: "returned",
     title: "Retorno de Función vs Salida de Consola",
     description: "Comprende la diferencia fundamental entre los valores de retorno y console.log.",
     isMultipleChoice: true,
@@ -2376,6 +2487,7 @@ Stay focused and good luck with the rest!
     }
   }, {
     group: "1",
+    gameKey: "arrow",
     title: "Refactorización a Funciones Flecha Modernas",
     description: "Refactoriza una declaración de función clásica a una función flecha concisa de ES6.",
     isRefactoringChallenge: true,
@@ -2432,7 +2544,7 @@ Stay focused and good luck with the rest!
     title: "Corrigiendo un Error de Límite en Comparación",
     description: "Corrige la condición para permitir el acceso a personas de 21 años o más.",
     isFixBug: true,
-    showPreview: true,
+    mission: "gate",
     question: {
       questionText: "Corrige la condición abajo para permitir el acceso a usuarios de 21 años o más:",
       previewCode: "function AgeBoundaryPreview() {\n  return <AgeBoundaryVisualization language=\"es\" />;\n}",
@@ -2454,6 +2566,7 @@ Stay focused and good luck with the rest!
     }
   }, {
     group: "1",
+    gameKey: "guard",
     title: "Cláusulas de Guarda y Retornos Tempranos",
     description: "Completa la condición de la cláusula de guarda para detener entradas inválidas.",
     isFillCodeBlanks: true,
@@ -2476,6 +2589,7 @@ Stay focused and good luck with the rest!
     }
   }, {
     group: "1",
+    gameKey: "help",
     title: "Práctica de Terminal: Comando Help",
     description: "Descubre la ayuda integrada en un entorno de terminal Bash.",
     isCode: true,
@@ -2494,16 +2608,18 @@ Stay focused and good luck with the rest!
     }
   }, {
     group: "1",
+    lab: "iteration",
     title: "Secuencia de Ejecución de Bucles",
     description: "Ordena las fases del ciclo de vida de un bucle for durante la ejecución.",
     isSelectOrder: true,
     question: {
       questionText: "Ordena los pasos desde la configuración del bucle for hasta el final de su primera iteración válida:",
-      options: ["1. Inicializar la variable contador una sola vez", "2. Evaluar la condición del bucle", "3. Ejecutar el bloque de código del cuerpo", "4. Incrementar la expresión del contador"],
-      answer: ["1. Inicializar la variable contador una sola vez", "2. Evaluar la condición del bucle", "3. Ejecutar el bloque de código del cuerpo", "4. Incrementar la expresión del contador"]
+      options: ["Inicializar la variable contador una sola vez", "Evaluar la condición del bucle", "Ejecutar el bloque de código del cuerpo", "Incrementar la expresión del contador"],
+      answer: ["Inicializar la variable contador una sola vez", "Evaluar la condición del bucle", "Ejecutar el bloque de código del cuerpo", "Incrementar la expresión del contador"]
     }
   }, {
     group: "1",
+    gameKey: "sumLoop",
     title: "Escritura de C\xF3digo: Acumulador de Suma",
     description: "Escribe una funci\xF3n que recorra un arreglo para calcular su suma total.",
     isCode: true,
@@ -2515,6 +2631,7 @@ Stay focused and good luck with the rest!
     }
   }, {
     group: "1",
+    gameKey: "sumRoute",
     title: "Mejor Implementación: Sumar Elementos de un Arreglo",
     description: "Selecciona la forma más limpia y declarativa de sumar números en JavaScript.",
     isBestImplementation: true,
@@ -2528,7 +2645,8 @@ Stay focused and good luck with the rest!
     title: "Seguimiento de Código: Contador en Bucles",
     description: "Rastrea el valor de la variable a través de las iteraciones.",
     isCodeTracing: true,
-    showPreview: true,
+    traceKey: "charge",
+    mission: "charge",
     question: {
       questionText: "¿Qué valor se imprimirá en la consola tras ejecutar este bucle?",
       previewCode: "function LoopTracePreview() {\n  return <LoopTraceVisualization language=\"es\" />;\n}",
@@ -2538,6 +2656,7 @@ Stay focused and good luck with the rest!
     }
   }, {
     group: "1",
+    lab: "counter",
     title: "Corrigiendo un Bucle Infinito",
     description: "Corrige el avance del contador para que el bucle termine adecuadamente.",
     isFixBug: true,
@@ -2549,6 +2668,7 @@ Stay focused and good luck with the rest!
     }
   }, {
     group: "1",
+    gameKey: "greeting",
     title: "Refactorizando Concatenación a Plantillas Literales",
     description: "Moderniza la unión de cadenas con comillas invertidas e interpolación.",
     isRefactoringChallenge: true,
@@ -2562,6 +2682,7 @@ Stay focused and good luck with the rest!
     }
   }, {
     group: "1",
+    gameKey: "shift",
     title: "Localizando Mutación de Arreglo",
     description: "Encuentra la línea donde ocurre la mutación no deseada.",
     isRelevantLine: true,
@@ -2574,6 +2695,7 @@ Stay focused and good luck with the rest!
     }
   }, {
     group: "1",
+    gameKey: "mkdir",
     title: "Práctica de Terminal: Creación de Directorios",
     description: "Practica la creación de una carpeta de proyecto en un entorno de línea de comandos.",
     isCode: true,
@@ -2583,6 +2705,7 @@ Stay focused and good luck with the rest!
     }
   }, {
     group: "1",
+    gameKey: "index",
     title: "Respuesta Abierta: Ciclo For vs For...Of",
     description: "Explica las diferencias arquitect\xF3nicas entre ciclos con \xEDndice e iterables.",
     isText: true,
@@ -2628,6 +2751,7 @@ Stay focused and good luck with the rest!
     }
   }, {
     group: "2",
+    gameKey: "factory",
     title: "Escritura de C\xF3digo: F\xE1brica de Objetos",
     description: "Escribe una funci\xF3n que construya y devuelva un objeto de usuario.",
     isCode: true,
@@ -2639,6 +2763,7 @@ Stay focused and good luck with the rest!
     }
   }, {
     group: "2",
+    gameKey: "extract",
     title: "Refactorización a Desestructuración de Objetos",
     description: "Refactoriza lecturas con notación de punto a desestructuración limpia de objetos.",
     isRefactoringChallenge: true,
@@ -2652,6 +2777,7 @@ Stay focused and good luck with the rest!
     }
   }, {
     group: "2",
+    gameKey: "spread",
     title: "El Operador Spread en Objetos (Inmutabilidad)",
     description: "Clona y actualiza propiedades sin mutar el objeto original.",
     isFillCodeBlanks: true,
@@ -2676,6 +2802,7 @@ Stay focused and good luck with the rest!
     }
   }, {
     group: "2",
+    gameKey: "instance",
     title: "Corrigiendo Asignación en el Constructor",
     description: "Corrige la asignación en el constructor para vincular los valores a this.",
     isFixBug: true,
@@ -2687,6 +2814,7 @@ Stay focused and good luck with the rest!
     }
   }, {
     group: "2",
+    gameKey: "construct",
     title: "Instanciación de Clases con new",
     description: "Comprende el ciclo de vida de crear una instancia a partir de una clase.",
     isMultipleChoice: true,
@@ -2709,6 +2837,7 @@ Stay focused and good luck with the rest!
     }
   }, {
     group: "2",
+    gameKey: "detach",
     title: "Localizando Pérdida de Contexto en Métodos",
     description: "Identifica la línea donde this se convierte en undefined al desacoplar el método.",
     isRelevantLine: true,
@@ -2721,6 +2850,7 @@ Stay focused and good luck with the rest!
     }
   }, {
     group: "2",
+    gameKey: "active",
     title: "Mejor Implementación: Transformación de Arreglos de Objetos",
     description: "Elige la forma más limpia de filtrar usuarios activos y extraer sus nombres.",
     isBestImplementation: true,
@@ -2755,10 +2885,10 @@ Stay focused and good luck with the rest!
     title: "Seguimiento de Código: Mutación por Referencia de Objetos",
     description: "Rastrea las referencias que apuntan al mismo objeto en memoria.",
     isCodeTracing: true,
-    showPreview: true,
+    traceKey: "twins",
+    mission: "twins",
     question: {
       questionText: "¿Qué se imprimirá para usuarioA.puntaje tras ejecutar este código?",
-      previewCode: "function ObjectReferencePreview() {\n  const [puntaje, setPuntaje] = React.useState(25);\n  return (\n    <div style={{ fontFamily: 'system-ui, sans-serif', padding: '10px 12px', background: '#f8fafc', borderRadius: 8, border: '1px solid #cbd5e1', maxWidth: '100%', boxSizing: 'border-box' }}>\n      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8, flexWrap: 'wrap', gap: 6 }}>\n        <span style={{ fontSize: 11.5, fontWeight: 700, color: '#334155' }}>Objeto Compartido en Memoria</span>\n        <span style={{ background: '#8b5cf6', color: 'white', fontWeight: 800, padding: '2px 8px', borderRadius: 6, fontSize: 12 }}>puntaje = {puntaje}</span>\n      </div>\n      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 8 }}>\n        <div style={{ flex: '1 1 120px', padding: '6px 8px', background: 'white', borderRadius: 6, border: '1px solid #3b82f6', boxSizing: 'border-box' }}>\n          <div style={{ fontSize: 10, color: '#1d4ed8', fontWeight: 700 }}>usuarioA \u2192 (Puntero)</div>\n          <div style={{ fontSize: 12, fontWeight: 800, color: '#0f172a' }}>puntaje: {puntaje}</div>\n        </div>\n        <div style={{ flex: '1 1 120px', padding: '6px 8px', background: 'white', borderRadius: 6, border: '1px solid #ec4899', boxSizing: 'border-box' }}>\n          <div style={{ fontSize: 10, color: '#be185d', fontWeight: 700 }}>usuarioB = usuarioA \u2192</div>\n          <div style={{ fontSize: 12, fontWeight: 800, color: '#0f172a' }}>puntaje: {puntaje}</div>\n        </div>\n      </div>\n      <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>\n        <span style={{ fontSize: 10.5, color: '#64748b', fontWeight: 600 }}>Mutar usuarioB.puntaje:</span>\n        <input type=\"range\" min=\"10\" max=\"50\" value={puntaje} onChange={(e) => setPuntaje(Number(e.target.value))} style={{ flex: '1 1 100px', minWidth: 100 }} />\n      </div>\n    </div>\n  );\n}",
       code: "let usuarioA = { puntaje: 10 };\nlet usuarioB = usuarioA;\nusuarioB.puntaje = 25;\nconsole.log(usuarioA.puntaje);",
       options: ["25", "10", "undefined", "NaN"],
       answer: "25"
@@ -2775,6 +2905,7 @@ Stay focused and good luck with the rest!
     }
   }, {
     group: "2",
+    gameKey: "mutation",
     title: "Respuesta Abierta: Inmutabilidad en JavaScript",
     description: "Explica por qu\xE9 evitar la mutaci\xF3n directa de objetos es cr\xEDtico.",
     isText: true,
@@ -2783,6 +2914,7 @@ Stay focused and good luck with the rest!
     }
   }, {
     group: "2",
+    gameKey: "chain",
     title: "Encadenamiento Opcional para Acceso Seguro a Propiedades",
     description: "Selecciona el operador que lee propiedades anidadas de forma segura.",
     isCodeCompletion: true,
@@ -2799,16 +2931,16 @@ Stay focused and good luck with the rest!
     title: "Seguimiento de Código: Métodos de Objeto y Estado",
     description: "Rastrea la instanciación de clases y métodos para calcular el estado interno.",
     isCodeTracing: true,
-    showPreview: true,
+    traceKey: "counter",
     question: {
       questionText: "Predice el valor final de count tras llamar a increment(3):",
-      previewCode: "function ClassMethodStatePreview() {\n  const [count, setCount] = React.useState(5);\n  const [historial, setHistorial] = React.useState(['new Contador(5) \u2192 count = 5']);\n  const handleIncrement = (en) => {\n    setCount(prev => {\n      const next = prev + en;\n      setHistorial(h => [...h.slice(-2), `increment(${en}) \u2192 count = ${next}`]);\n      return next;\n    });\n  };\n  return (\n    <div style={{ fontFamily: 'system-ui, sans-serif', padding: '10px 12px', background: '#f8fafc', borderRadius: 8, border: '1px solid #cbd5e1', maxWidth: '100%', boxSizing: 'border-box' }}>\n      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8, flexWrap: 'wrap', gap: 6 }}>\n        <span style={{ fontSize: 11.5, fontWeight: 700, color: '#334155' }}>c = new Contador(5)</span>\n        <span style={{ background: '#ec4899', color: 'white', fontWeight: 800, padding: '2px 8px', borderRadius: 6, fontSize: 12.5 }}>c.count = {count}</span>\n      </div>\n      <div style={{ display: 'flex', gap: 6, marginBottom: 8, flexWrap: 'wrap' }}>\n        <button onClick={() => handleIncrement(3)} style={{ flex: '1 1 100px', minHeight: 34, padding: '4px 6px', borderRadius: 5, background: '#3b82f6', color: 'white', border: 0, fontWeight: 700, fontSize: 11.5, cursor: 'pointer' }}>c.increment(3)</button>\n        <button onClick={() => handleIncrement(1)} style={{ flex: '1 1 100px', minHeight: 34, padding: '4px 6px', borderRadius: 5, background: '#10b981', color: 'white', border: 0, fontWeight: 700, fontSize: 11.5, cursor: 'pointer' }}>c.increment(1)</button>\n      </div>\n      <div style={{ padding: '6px 8px', background: '#0f172a', borderRadius: 6, color: '#38bdf8', fontSize: 11, fontFamily: 'monospace' }}>\n        {historial.map((linea, idx) => (\n          <div key={idx}>{linea}</div>\n        ))}\n      </div>\n    </div>\n  );\n}",
       code: "class Contador {\n  constructor(inicio) {\n    this.count = inicio;\n  }\n  increment(en = 1) {\n    this.count += en;\n    return this.count;\n  }\n}\n\nconst c = new Contador(5);\nc.increment(3);\nconsole.log(c.count);",
       options: ["8", "5", "3", "undefined"],
       answer: "8"
     }
   }, {
     group: "2",
+    gameKey: "echo",
     title: "Práctica de Terminal: Comando Echo",
     description: "Emite mensajes en el terminal Bash usando el comando echo.",
     isCode: true,
@@ -2857,6 +2989,7 @@ Stay focused and good luck with the rest!
     }
   }, {
     group: "3",
+    gameKey: "email",
     title: "Atributos y Entradas en HTML",
     description: "Completa un elemento input con el tipo y texto de marcador de posición correctos.",
     isFillCodeBlanks: true,
@@ -2881,6 +3014,7 @@ Stay focused and good luck with the rest!
     }
   }, {
     group: "3",
+    gameKey: "button",
     title: "Mejor Implementación: Elementos Interactivos Accesibles",
     description: "Selecciona el elemento accesible para activar acciones interactivas.",
     isBestImplementation: true,
@@ -2893,6 +3027,7 @@ Stay focused and good luck with the rest!
     }
   }, {
     group: "3",
+    gameKey: "alt",
     title: "Corrigiendo Texto Alternativo Faltante",
     description: "Agrega texto alternativo significativo para que una imagen HTML sea accesible.",
     isFixBug: true,
@@ -2904,6 +3039,7 @@ Stay focused and good luck with the rest!
     }
   }, {
     group: "3",
+    gameKey: "article",
     title: "Estructura de una Tarjeta HTML Semántica",
     description: "Completa las etiquetas sem\xE1nticas de HTML para crear una tarjeta de producto interactiva.",
     isFillCodeBlanks: true,
@@ -2927,14 +3063,15 @@ Stay focused and good luck with the rest!
   }, {
     showPreview: true,
     group: "3",
+    lab: "layers",
     title: "Capas del Modelo de Caja en CSS",
     description: "Ordena las capas concéntricas del modelo de caja desde el interior hacia el exterior.",
     isSelectOrder: true,
     question: {
       previewCode: "function ExploradorModeloCajaCSS() {\n  const [capaActiva, setCapaActiva] = React.useState('padding');\n  const capas = {\n    margin: { color: '#fb923c', desc: 'Margin: Espacio exterior transparente alrededor del elemento' },\n    border: { color: '#fbbf24', desc: 'Border: Borde visible que rodea el relleno y contenido' },\n    padding: { color: '#34d399', desc: 'Padding: Espacio interior entre el contenido y el borde' },\n    content: { color: '#60a5fa', desc: 'Content: El texto, imagen o elemento hijo real' }\n  };\n  return (\n    <div style={{ padding: '6px 4px', fontFamily: 'system-ui, sans-serif' }}>\n      <div style={{ display: 'flex', gap: 4, marginBottom: 6 }}>\n        {Object.keys(capas).map(k => (\n          <button key={k} onClick={() => setCapaActiva(k)} style={{ flex: 1, border: 0, borderRadius: 5, padding: '3px 6px', fontSize: 10.5, fontWeight: 700, textTransform: 'capitalize', cursor: 'pointer', background: capaActiva === k ? capas[k].color : '#e2e8f0', color: capaActiva === k ? '#0f172a' : '#475569' }}>{k}</button>\n        ))}\n      </div>\n      <div style={{ background: '#f8fafc', border: `2px solid ${capas[capaActiva].color}`, borderRadius: 8, padding: '6px 10px', textAlign: 'center' }}>\n        <span style={{ fontSize: 11, fontWeight: 700, color: '#0f172a' }}>CAPA {capaActiva.toUpperCase()}</span>\n        <p style={{ margin: 0, fontSize: 10.5, color: '#64748b' }}>{capas[capaActiva].desc}</p>\n      </div>\n    </div>\n  );\n}",
       questionText: "Ordena las capas del modelo de caja en CSS de adentro hacia afuera:",
-      options: ["1. Área de contenido (dimensiones de texto o imagen)", "2. Padding (espacio alrededor del contenido dentro del borde)", "3. Border (línea que rodea el padding)", "4. Margin (espacio exterior fuera del borde entre elementos)"],
-      answer: ["1. Área de contenido (dimensiones de texto o imagen)", "2. Padding (espacio alrededor del contenido dentro del borde)", "3. Border (línea que rodea el padding)", "4. Margin (espacio exterior fuera del borde entre elementos)"]
+      options: ["Área de contenido (dimensiones de texto o imagen)", "Padding (espacio alrededor del contenido dentro del borde)", "Border (línea que rodea el padding)", "Margin (espacio exterior fuera del borde entre elementos)"],
+      answer: ["Área de contenido (dimensiones de texto o imagen)", "Padding (espacio alrededor del contenido dentro del borde)", "Border (línea que rodea el padding)", "Margin (espacio exterior fuera del borde entre elementos)"]
     }
   }, {
     group: "3",
@@ -2975,6 +3112,7 @@ Stay focused and good luck with the rest!
     }
   }, {
     group: "3",
+    gameKey: "overflow",
     title: "Reglas de Desbordamiento y Tama\xF1o en CSS",
     description: "Selecciona todas las t\xE9cnicas v\xE1lidas para evitar desbordamientos horizontales.",
     isMultipleAnswerChoice: true,
@@ -2985,6 +3123,7 @@ Stay focused and good luck with the rest!
     }
   }, {
     group: "3",
+    lab: "navbar",
     title: "Alineación de Barra de Navegación con Flexbox",
     description: "Ordena las reglas de flexbox para crear una barra de navegación horizontal espaciada.",
     isParsonsProblem: true,
@@ -2997,6 +3136,7 @@ Stay focused and good luck with the rest!
     }
   }, {
     group: "3",
+    gameKey: "search",
     title: "Escritura de C\xF3digo: Input Controlado en React",
     description: "Escribe un componente funcional de React que renderice un input controlado.",
     isCode: true,
@@ -3010,6 +3150,7 @@ Stay focused and good luck with the rest!
     }
   }, {
     group: "3",
+    gameKey: "filter",
     title: "Función de Búsqueda en Vivo",
     description: "Completa el filtro para buscar productos por título sin distinción de mayúsculas.",
     isFillCodeBlanks: true,
@@ -3032,6 +3173,7 @@ Stay focused and good luck with the rest!
     }
   }, {
     group: "3",
+    gameKey: "controlled",
     title: "Refactorizando a Componente Controlado",
     description: "Refactoriza lecturas directas del DOM a vinculación controlada con useState.",
     isRefactoringChallenge: true,
@@ -3043,6 +3185,7 @@ Stay focused and good luck with the rest!
     }
   }, {
     group: "3",
+    gameKey: "field",
     title: "Escritura de C\xF3digo: Actualizador Inmutable de Estado",
     description: "Escribe una funci\xF3n auxiliar para actualizar campos de formulario de forma inmutable.",
     isCode: true,
@@ -3054,6 +3197,7 @@ Stay focused and good luck with the rest!
     }
   }, {
     group: "3",
+    gameKey: "clear",
     title: "Restablecimiento del Estado del Input tras el Envío",
     description: "Localiza la línea que limpia el campo de texto a una cadena vacía.",
     isRelevantLine: true,
@@ -3064,12 +3208,13 @@ Stay focused and good luck with the rest!
     }
   }, {
     group: "3",
+    gameKey: "login",
     title: "Renderizado Condicional Ternario",
     description: "Renderiza componentes alternativos según una bandera booleana de autenticación.",
     isCodeCompletion: true,
     showPreview: true,
     question: {
-      questionText: "¿Qué expresión JSX renderiza Dashboard cuando estaConectado es verdadero y LoginView en caso contrario?",
+      questionText: "¿Qué expresión ternaria JSX renderiza Dashboard cuando estaConectado es verdadero y LoginView en caso contrario?",
       previewCode: "function TernaryPreview() {\n  const [estaConectado, setEstaConectado] = React.useState(false);\n  return (\n    <div style={{ padding: '8px 4px', textAlign: 'center', fontFamily: 'system-ui, sans-serif', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10 }}>\n      <div style={{ textAlign: 'left' }}>\n        <strong style={{ color: estaConectado ? '#047857' : '#334155', fontSize: 13 }}>{estaConectado ? '\uD83D\uDC4B Panel Desbloqueado' : '\uD83D\uDD12 Inicia Sesi\xF3n'}</strong>\n        <p style={{ margin: 0, color: '#64748b', fontSize: 11 }}>{estaConectado ? '\xA1Bienvenido de nuevo!' : 'El ternario eval\xFAa la condici\xF3n.'}</p>\n      </div>\n      <button onClick={() => setEstaConectado(!estaConectado)} style={{ border: 0, borderRadius: 7, padding: '6px 12px', background: '#ec4899', color: 'white', cursor: 'pointer', fontWeight: 600, fontSize: 12, flexShrink: 0 }}>{estaConectado ? 'Salir' : 'Entrar'}</button>\n    </div>\n  );\n}",
       options: ["{estaConectado ? <Dashboard /> : <LoginView />}", "{if (estaConectado) <Dashboard /> else <LoginView />}", "{estaConectado && <Dashboard /> || <LoginView />}", "{estaConectado ? <Dashboard /> , <LoginView />}"],
       answer: "{estaConectado ? <Dashboard /> : <LoginView />}"
@@ -3099,6 +3244,7 @@ Stay focused and good luck with the rest!
     title: "Seguimiento de Código: Evaluación de Estado Vacío",
     description: "Predice qué elemento se renderiza cuando la lista de elementos está vacía.",
     isCodeTracing: true,
+    traceKey: "empty",
     question: {
       questionText: "Predice qué se mostrará cuando items = []:",
       code: "function Lista({ items }) {\n  if (items.length === 0) {\n    return <p>No se encontraron elementos.</p>;\n  }\n  return <ul>{items.map(i => <li key={i}>{i}</li>)}</ul>;\n}",
@@ -3107,6 +3253,7 @@ Stay focused and good luck with the rest!
     }
   }, {
     group: "3",
+    gameKey: "tabs",
     title: "Mejor Implementación: Cambio Declarativo de Pestañas",
     description: "Selecciona la implementación más declarativa para alternar vistas.",
     isBestImplementation: true,
@@ -3119,6 +3266,7 @@ Stay focused and good luck with the rest!
     }
   }, {
     group: "3",
+    gameKey: "render",
     title: "Inicio de la Fase React: Componentes Funcionales",
     description: "Inicia la fase de React conectando funciones de JavaScript, props y JSX renderizado.",
     isMultipleChoice: true,
@@ -3129,6 +3277,7 @@ Stay focused and good luck with the rest!
     }
   }, {
     group: "3",
+    gameKey: "reconcile",
     title: "Respuesta Abierta: Virtual DOM y Reconciliaci\xF3n",
     description: "Explica c\xF3mo React optimiza el renderizado usando el Virtual DOM.",
     isText: true,
@@ -3140,6 +3289,7 @@ Stay focused and good luck with the rest!
     title: "Seguimiento de Código: Re-renderizado de Componentes",
     description: "Rastrea la reejecución de un componente cuando se actualiza el estado.",
     isCodeTracing: true,
+    traceKey: "renders",
     question: {
       questionText: "En una compilación de producción sin un contenedor StrictMode, ¿cuántas veces se imprimirá 'Render App' si el botón se presiona dos veces?",
       code: "function App() {\n  const [count, setCount] = React.useState(0);\n  console.log('Render App');\n  return <button onClick={() => setCount(c => c + 1)}>Click {count}</button>;\n}",
@@ -3148,6 +3298,7 @@ Stay focused and good luck with the rest!
     }
   }, {
     group: "3",
+    gameKey: "increment",
     title: "Corrigiendo Mutación Directa de Estado en Controlador",
     description: "Corrige el controlador para actualizar el contador de forma inmutable usando setCount.",
     isFixBug: true,
@@ -3159,6 +3310,7 @@ Stay focused and good luck with the rest!
     }
   }, {
     group: "3",
+    gameKey: "event",
     title: "Eventos Sintéticos en React",
     description: "Comprende cómo React envuelve eventos nativos en SyntheticEvents compatibles.",
     isMultipleChoice: true,
@@ -3178,6 +3330,7 @@ Stay focused and good luck with the rest!
     }
   }, {
     group: "3",
+    gameKey: "props",
     title: "Respuesta Abierta: Props vs Estado en React",
     description: "Explica la diferencia entre props y estado en la arquitectura de componentes.",
     isText: true,
@@ -3186,6 +3339,7 @@ Stay focused and good luck with the rest!
     }
   }, {
     group: "3",
+    gameKey: "key",
     title: "Identificando Claves Faltantes en Listas",
     description: "Localiza el elemento mapeado que carece de la propiedad única key.",
     isRelevantLine: true,
@@ -3199,6 +3353,7 @@ Stay focused and good luck with the rest!
     title: "Seguimiento de Código: Props Hacia Abajo, Eventos Hacia Arriba",
     description: "Rastrea el flujo de datos desde el estado del padre hacia un componente hijo.",
     isCodeTracing: true,
+    traceKey: "props",
     question: {
       questionText: "Predice qué texto se mostrará en el botón hijo tras hacer clic una vez:",
       code: "function Padre() {\n  const [val, setVal] = React.useState(10);\n  return <Hijo actual={val} onSumar={() => setVal(v => v + 5)} />;\n}\nfunction Hijo({ actual, onSumar }) {\n  return <button onClick={onSumar}>Total: {actual}</button>;\n}",
@@ -3207,6 +3362,7 @@ Stay focused and good luck with the rest!
     }
   }, {
     group: "3",
+    gameKey: "ls",
     title: "Práctica de Terminal: Listar Archivos",
     description: "Lista el contenido del directorio en un terminal Bash.",
     isCode: true,
@@ -3243,19 +3399,21 @@ Stay focused and good luck with the rest!
       }
     }
   }, {
-    showPreview: true,
     group: "3",
     title: "Construyendo Diseños con Flexbox",
-    description: "Ordena las reglas de CSS para centrar vertical y horizontalmente el contenido de una tarjeta.",
-    isSelectOrder: true,
+    description: "Centra la caja en ambos ejes de la columna con Flexbox.",
+    mission: "dock",
+    isFillCodeBlanks: true,
     question: {
-      previewCode: "function LaboratorioTarjetasFlexbox() {\n  const [alineacion, setAlineacion] = React.useState('space-between');\n  return (\n    <div style={{ padding: '6px 4px', fontFamily: 'system-ui, sans-serif' }}>\n      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>\n        <span style={{ fontSize: 11, fontWeight: 700, color: '#334155' }}>justify-content:</span>\n        <div style={{ display: 'flex', gap: 4 }}>\n          {['space-between', 'center', 'flex-start'].map(j => (\n            <button key={j} onClick={() => setAlineacion(j)} style={{ border: 0, borderRadius: 5, padding: '3px 6px', fontSize: 10, cursor: 'pointer', background: alineacion === j ? '#ec4899' : '#e2e8f0', color: alineacion === j ? 'white' : '#334155', fontWeight: 600 }}>{j}</button>\n          ))}\n        </div>\n      </div>\n      <div style={{ display: 'flex', justifyContent: alineacion, gap: 6, background: '#0f172a', padding: '8px', borderRadius: 8 }}>\n        <div style={{ background: '#ec4899', color: 'white', padding: '6px 10px', borderRadius: 6, fontSize: 11, fontWeight: 700 }}>Tarjeta A</div>\n        <div style={{ background: '#38bdf8', color: '#0f172a', padding: '6px 10px', borderRadius: 6, fontSize: 11, fontWeight: 700 }}>Tarjeta B</div>\n      </div>\n    </div>\n  );\n}",
-      questionText: "Ordena las reglas de CSS para centrar el contenido de la tarjeta en una columna:",
-      options: ["1. display: flex;", "2. flex-direction: column;", "3. align-items: center;", "4. justify-content: center;"],
-      answer: ["1. display: flex;", "2. flex-direction: column;", "3. align-items: center;", "4. justify-content: center;"]
+      filename: "dock.css",
+      questionText: "Centra la caja en ambos ejes de la columna con Flexbox.",
+      template: ".dock {\n  display: flex;\n  flex-direction: column;\n  align-items: {{align}};\n  justify-content: {{justify}};\n}",
+      blanks: [{ key: "align", hint: "align-items" }, { key: "justify", hint: "justify-content" }],
+      answer: { align: "center", justify: "center" }
     }
   }, {
     group: "3",
+    gameKey: "lift",
     title: "Elevando Estado al Ancestro Común",
     description: "Eleva el estado del hijo al padre para que múltiples componentes compartan datos.",
     isRefactoringChallenge: true,
@@ -3267,6 +3425,7 @@ Stay focused and good luck with the rest!
     }
   }, {
     group: "3",
+    gameKey: "effect",
     title: "Respuesta Abierta: Efectos Secundarios y useEffect",
     description: "Explica qu\xE9 es un efecto secundario y por qu\xE9 se requiere useEffect.",
     isText: true,
@@ -3280,8 +3439,8 @@ Stay focused and good luck with the rest!
     isSelectOrder: true,
     question: {
       questionText: "Ordena cronológicamente las fases del ciclo de vida de un componente en React:",
-      options: ["1. Renderizado inicial del componente (Montaje)", "2. Ejecución de funciones de configuración en useEffect", "3. Actualización de estado o prop provoca re-renderizado", "4. El componente se desmonta y ejecuta la limpieza de useEffect"],
-      answer: ["1. Renderizado inicial del componente (Montaje)", "2. Ejecución de funciones de configuración en useEffect", "3. Actualización de estado o prop provoca re-renderizado", "4. El componente se desmonta y ejecuta la limpieza de useEffect"]
+      options: ["Renderizado inicial del componente (Montaje)", "Ejecución de funciones de configuración en useEffect", "Actualización de estado o prop provoca re-renderizado", "El componente se desmonta y ejecuta la limpieza de useEffect"],
+      answer: ["Renderizado inicial del componente (Montaje)", "Ejecución de funciones de configuración en useEffect", "Actualización de estado o prop provoca re-renderizado", "El componente se desmonta y ejecuta la limpieza de useEffect"]
     }
   }, {
     group: "3",
@@ -3290,11 +3449,12 @@ Stay focused and good luck with the rest!
     isSelectOrder: true,
     question: {
       questionText: "Ordena los pasos para obtener datos de forma segura en useEffect:",
-      options: ["1. Establecer el estado de carga en verdadero", "2. Ejecutar await fetch(endpoint)", "3. Parsear el JSON de respuesta y actualizar el estado de datos", "4. Capturar posibles errores y establecer la carga en falso"],
-      answer: ["1. Establecer el estado de carga en verdadero", "2. Ejecutar await fetch(endpoint)", "3. Parsear el JSON de respuesta y actualizar el estado de datos", "4. Capturar posibles errores y establecer la carga en falso"]
+      options: ["Establecer el estado de carga en verdadero", "Ejecutar await fetch(endpoint)", "Parsear el JSON de respuesta y actualizar el estado de datos", "Capturar posibles errores y establecer la carga en falso"],
+      answer: ["Establecer el estado de carga en verdadero", "Ejecutar await fetch(endpoint)", "Parsear el JSON de respuesta y actualizar el estado de datos", "Capturar posibles errores y establecer la carga en falso"]
     }
   }, {
     group: "3",
+    gameKey: "prepend",
     title: "Mejor Implementación: Inserciones Inmutables en Arreglos",
     description: "Selecciona la actualización de estado que añade un nuevo elemento sin mutar.",
     isBestImplementation: true,
@@ -3305,6 +3465,7 @@ Stay focused and good luck with the rest!
     }
   }, {
     group: "3",
+    lab: "batch",
     title: "Evitar Estado Obsoleto en Actualizaciones en Cola",
     description: "Elige la forma confiable de actualizar estado cuando el siguiente valor depende del anterior.",
     isMultipleChoice: true,
@@ -3315,6 +3476,7 @@ Stay focused and good luck with the rest!
     }
   }, {
     group: "3",
+    gameKey: "hook",
     title: "Refactorizando Estado a Custom Hooks",
     description: "Extrae la lógica de obtención de datos a un hook personalizado useFetch.",
     isRefactoringChallenge: true,
@@ -3326,6 +3488,7 @@ Stay focused and good luck with the rest!
     }
   }, {
     group: "3",
+    gameKey: "once",
     title: "Configuraci\xF3n del Arreglo de Dependencias en useEffect",
     description: "Completa el arreglo de dependencias para evitar ciclos infinitos de re-renderizado.",
     isFillCodeBlanks: true,
@@ -3362,6 +3525,7 @@ Stay focused and good luck with the rest!
     }
   }, {
     group: "3",
+    gameKey: "dependency",
     title: "Previniendo Bucles Infinitos de Renderizado en useEffect",
     description: "Localiza la falta de arreglo de dependencias que desencadena un bucle infinito.",
     isRelevantLine: true,
@@ -3376,7 +3540,7 @@ Stay focused and good luck with the rest!
     description: "Identifica el prefijo obligatorio para hooks personalizados en React.",
     isSingleLineText: true,
     question: {
-      questionText: "\xBFCon qu\xE9 prefijo de dos letras debe comenzar el nombre de cualquier hook personalizado en React por convenci\xF3n (ej. useWindowSize)?",
+      questionText: "\xBFCon qu\xE9 prefijo de tres letras debe comenzar el nombre de cualquier hook personalizado en React por convenci\xF3n?",
       answer: "use"
     }
   }, {
@@ -3384,6 +3548,7 @@ Stay focused and good luck with the rest!
     title: "Seguimiento de Código: Estado Derivado vs Redundante",
     description: "Rastrea valores computados directamente durante el render sin llamadas adicionales a setState.",
     isCodeTracing: true,
+    traceKey: "filter",
     question: {
       questionText: "Predice qué se imprimirá para totalActivos durante el renderizado:",
       code: "const items = [\n  { id: 1, activo: true },\n  { id: 2, activo: false },\n  { id: 3, activo: true }\n];\nconst totalActivos = items.filter(i => i.activo).length;\nconsole.log(totalActivos);",
@@ -3393,6 +3558,7 @@ Stay focused and good luck with the rest!
   }, {
     showPreview: true,
     group: "3",
+    gameKey: "modal",
     title: "Composición de Componentes con props.children",
     description: "Envuelve componentes JSX arbitrarios dentro de un diseño Modal reutilizable.",
     isCodeCompletion: true,
@@ -3404,6 +3570,7 @@ Stay focused and good luck with the rest!
     }
   }, {
     group: "3",
+    gameKey: "abort",
     title: "Cancelar una Solicitud al Desmontar el Componente",
     description: "Usa AbortController para detener una solicitud en curso durante la limpieza del efecto.",
     isFixBug: true,
@@ -3415,6 +3582,7 @@ Stay focused and good luck with the rest!
     }
   }, {
     group: "3",
+    gameKey: "names",
     title: "Escritura de C\xF3digo: Filtrado y Transformaci\xF3n de Datos",
     description: "Escribe una funci\xF3n que filtre usuarios activos y obtenga sus nombres.",
     isCode: true,
@@ -3426,6 +3594,7 @@ Stay focused and good luck with the rest!
     }
   }, {
     group: "3",
+    gameKey: "timer",
     title: "Temporizadores de Intervalo y Limpieza en useEffect",
     description: "Comprende cómo devolver una función de limpieza desde useEffect para cancelar temporizadores y evitar fugas de memoria.",
     showPreview: true,
@@ -3448,6 +3617,7 @@ Stay focused and good luck with the rest!
   }, {
     showPreview: true,
     group: "4",
+    lab: "http",
     title: "Métodos HTTP y Acciones REST",
     description: "Relaciona los verbos HTTP principales con las operaciones CRUD de base de datos.",
     isMatchPairs: true,
@@ -3477,6 +3647,7 @@ Stay focused and good luck with the rest!
     }
   }, {
     group: "4",
+    lab: "status",
     title: "Respuesta Corta: C\xF3digo de Estado HTTP No Encontrado",
     description: "Identifica el c\xF3digo de estado HTTP est\xE1ndar para recursos no encontrados.",
     isSingleLineText: true,
@@ -3486,6 +3657,7 @@ Stay focused and good luck with the rest!
     }
   }, {
     group: "4",
+    gameKey: "asyncIO",
     title: "JavaScript Asíncrono y el Event Loop",
     description: "Comprende la E/S sin bloqueo y cómo se resuelven las promesas en JavaScript.",
     isMultipleChoice: true,
@@ -3506,6 +3678,7 @@ Stay focused and good luck with the rest!
     }
   }, {
     group: "4",
+    gameKey: "health",
     title: "Escritura de C\xF3digo: Ruta API de Verificaci\xF3n de Estado",
     description: "Escribe una ruta GET en Express que responda con JSON de estado.",
     isCode: true,
@@ -3517,6 +3690,7 @@ Stay focused and good luck with the rest!
     }
   }, {
     group: "4",
+    gameKey: "body",
     title: "Manejo del Cuerpo de Solicitudes y Cargas JSON",
     description: "Extrae los datos entrantes y responde con el estado 201 Created.",
     isFillCodeBlanks: true,
@@ -3539,6 +3713,7 @@ Stay focused and good luck with the rest!
     }
   }, {
     group: "4",
+    gameKey: "resolve",
     title: "Corrigiendo Promesa No Esperada en Ruta Asíncrona",
     description: "Agrega el await faltante para no enviar promesas sin resolver en la respuesta.",
     isFixBug: true,
@@ -3550,6 +3725,7 @@ Stay focused and good luck with the rest!
     }
   }, {
     group: "4",
+    gameKey: "async",
     title: "Refactorizando Callbacks Anidados a Async/Await",
     description: "Refactoriza callbacks a una función asíncrona moderna con async/await.",
     isRefactoringChallenge: true,
@@ -3561,6 +3737,7 @@ Stay focused and good luck with the rest!
     }
   }, {
     group: "4",
+    gameKey: "schema",
     title: "Respuesta Abierta: Arquitectura SQL vs NoSQL",
     description: "Compara tablas relacionales y bases de datos documentales.",
     isText: true,
@@ -3570,6 +3747,7 @@ Stay focused and good luck with the rest!
   }, {
     showPreview: true,
     group: "4",
+    gameKey: "sql",
     title: "Mejor Implementación: Consultas Seguras a Base de Datos",
     description: "Selecciona la consulta parametrizada que previene inyecciones SQL.",
     isBestImplementation: true,
@@ -3581,17 +3759,19 @@ Stay focused and good luck with the rest!
     }
   }, {
     group: "4",
+    lab: "token",
     title: "Flujo de Autenticación con JSON Web Tokens (JWT)",
     description: "Ordena los pasos del ciclo de vida de autenticación basada en tokens.",
     isSelectOrder: true,
     question: {
       questionText: "Ordena los pasos cronológicos en un flujo de autenticación basado en tokens:",
-      options: ["1. El cliente envía las credenciales a /auth/login", "2. El servidor valida las credenciales y firma un JWT", "3. El cliente almacena el token en memoria o almacenamiento seguro", "4. El cliente envía el token en el encabezado Authorization Bearer en las solicitudes API"],
-      answer: ["1. El cliente envía las credenciales a /auth/login", "2. El servidor valida las credenciales y firma un JWT", "3. El cliente almacena el token en memoria o almacenamiento seguro", "4. El cliente envía el token en el encabezado Authorization Bearer en las solicitudes API"]
+      options: ["El cliente envía las credenciales a /auth/login", "El servidor valida las credenciales y firma un JWT", "El cliente almacena el token en memoria o almacenamiento seguro", "El cliente envía el token en el encabezado Authorization Bearer en las solicitudes API"],
+      answer: ["El cliente envía las credenciales a /auth/login", "El servidor valida las credenciales y firma un JWT", "El cliente almacena el token en memoria o almacenamiento seguro", "El cliente envía el token en el encabezado Authorization Bearer en las solicitudes API"]
     }
   }, {
     showPreview: true,
     group: "4",
+    gameKey: "relation",
     title: "Modelado de Relaciones en Bases de Datos",
     description: "Identifica cómo se vinculan los registros padre e hijo en un modelo relacional.",
     isCodeCompletion: true,
@@ -3603,6 +3783,7 @@ Stay focused and good luck with the rest!
     }
   }, {
     group: "4",
+    gameKey: "missing",
     title: "Corrigiendo Código de Estado en Respuesta de Error",
     description: "Corrige el código HTTP para devolver 404 cuando un usuario no existe.",
     isFixBug: true,
@@ -3614,6 +3795,7 @@ Stay focused and good luck with the rest!
     }
   }, {
     group: "4",
+    gameKey: "secret",
     title: "Variables de Entorno en la Firma de JWT",
     description: "Completa la referencia a la variable de entorno para firmar el token JWT.",
     isFillCodeBlanks: true,
@@ -3630,6 +3812,7 @@ Stay focused and good luck with the rest!
     }
   }, {
     group: "4",
+    gameKey: "verify",
     title: "Mejor Implementación: Middleware de Autenticación",
     description: "Selecciona el middleware de verificación de tokens más robusto en Express.",
     isBestImplementation: true,
@@ -3660,6 +3843,7 @@ Stay focused and good luck with the rest!
     }
   }, {
     group: "4",
+    gameKey: "catch",
     title: "Manejo de Errores en Rutas Asíncronas",
     description: "Identifica la línea donde el bloque catch intercepta errores de base de datos.",
     isRelevantLine: true,
@@ -3673,6 +3857,7 @@ Stay focused and good luck with the rest!
     title: "Seguimiento de Código: Orden de Ejecución Asíncrona",
     description: "Rastrea microtareas asíncronas vs salidas síncronas en Node.js.",
     isCodeTracing: true,
+    traceKey: "queue",
     question: {
       questionText: "Predice el orden exacto de los mensajes registrados en consola al ejecutar este programa:",
       code: "console.log('1');\nsetTimeout(() => console.log('2'), 0);\nPromise.resolve().then(() => console.log('3'));\nconsole.log('4');",
@@ -3681,6 +3866,7 @@ Stay focused and good luck with the rest!
     }
   }, {
     group: "4",
+    gameKey: "curl",
     title: "Práctica de Terminal: Pruebas de Endpoints con Curl",
     description: "Ejecuta un comando para probar un endpoint desde la terminal.",
     isCode: true,
@@ -3690,6 +3876,7 @@ Stay focused and good luck with the rest!
     }
   }, {
     group: "4",
+    gameKey: "origin",
     title: "Localizando Configuración de CORS",
     description: "Localiza la línea donde se configura el permiso de origen en CORS.",
     isRelevantLine: true,
@@ -3709,6 +3896,7 @@ Stay focused and good luck with the rest!
     }
   }, {
     group: "5",
+    gameKey: "platform",
     title: "Plataformas Serverless Gestionadas y sus Compromisos",
     description: "Compara plataformas backend gestionadas con infraestructura aprovisionada por tu equipo.",
     isMultipleChoice: true,
@@ -3719,6 +3907,7 @@ Stay focused and good luck with the rest!
     }
   }, {
     group: "5",
+    gameKey: "config",
     title: "Escritura de C\xF3digo: Cargador de Variables de Entorno",
     description: "Escribe una funci\xF3n auxiliar para extraer configuraci\xF3n de process.env con valores por defecto.",
     isCode: true,
@@ -3739,6 +3928,7 @@ Stay focused and good luck with the rest!
     }
   }, {
     group: "5",
+    lab: "git",
     title: "Ciclo Diario de Desarrollo con Git",
     description: "Ordena las líneas para crear un commit y sincronizarlo con GitHub.",
     isParsonsProblem: true,
@@ -3749,6 +3939,7 @@ Stay focused and good luck with the rest!
     }
   }, {
     group: "5",
+    gameKey: "clone",
     title: "Práctica de Terminal: Clonar un Repositorio de GitHub",
     description: "Clona un repositorio remoto en tu computadora desde la terminal.",
     isCode: true,
@@ -3758,6 +3949,7 @@ Stay focused and good luck with the rest!
     }
   }, {
     group: "5",
+    gameKey: "project",
     title: "Corrigiendo Configuración de Firebase Incompleta",
     description: "Corrige el objeto de configuración de Firebase para incluir projectId.",
     isFixBug: true,
@@ -3769,6 +3961,7 @@ Stay focused and good luck with the rest!
     }
   }, {
     group: "5",
+    gameKey: "modular",
     title: "Refactorizando a SDK Modular de Firebase v9",
     description: "Refactoriza llamadas heredadas de Firebase v8 a funciones modulares de v9.",
     isRefactoringChallenge: true,
@@ -3779,13 +3972,12 @@ Stay focused and good luck with the rest!
       tests: ["Utiliza signInWithPopup(auth, provider)", "Elimina la sintaxis de espacio de nombres heredada"]
     }
   }, {
-    showPreview: true,
     group: "5",
+    lab: "auth",
     title: "Suscripción al Estado de Autenticación (onAuthStateChanged)",
     description: "Mantén el estado del cliente sincronizado con el inicio/cierre de sesión.",
     isFillCodeBlanks: true,
     question: {
-      previewCode: "function ObservadorEstadoAutenticacionEnVivo() {\n  const [usuario, setUsuario] = React.useState({ correo: 'dev@sunset.io', nombre: 'Alex' });\n\n  return (\n    <div style={{ padding: '6px 8px', fontFamily: 'system-ui, sans-serif' }}>\n      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '6px 10px', background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: 7 }}>\n        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>\n          <div style={{ width: 24, height: 24, borderRadius: '50%', background: usuario ? '#ec4899' : '#94a3b8', color: 'white', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 11, fontWeight: 700 }}>\n            {usuario ? usuario.nombre[0] : '?'}\n          </div>\n          <div>\n            <strong style={{ fontSize: 12, color: '#0f172a' }}>{usuario ? usuario.correo : 'Sesi\xF3n cerrada'}</strong>\n            <p style={{ margin: 0, fontSize: 10.5, color: usuario ? '#10b981' : '#64748b' }}>{usuario ? 'onAuthStateChanged: Activo' : 'Sin sesi\xF3n activa'}</p>\n          </div>\n        </div>\n        <button\n          onClick={() => setUsuario(usuario ? null : { correo: 'dev@sunset.io', nombre: 'Alex' })}\n          style={{ background: usuario ? '#ef4444' : '#10b981', color: 'white', border: 0, borderRadius: 6, padding: '4px 10px', fontSize: 11, fontWeight: 700, cursor: 'pointer' }}\n        >\n          {usuario ? 'Cerrar sesi\xF3n' : 'Iniciar sesi\xF3n'}\n        </button>\n      </div>\n    </div>\n  );\n}",
       questionText: "Completa la suscripción al observador de autenticación:",
       template: "const cancelar = {{onAuthStateChanged}}(\n  auth,\n  (usuarioActual) => {\n    {{setUsuario}}(usuarioActual);\n  }\n);",
       blanks: [{
@@ -3803,31 +3995,30 @@ Stay focused and good luck with the rest!
       }
     }
   }, {
-    showPreview: true,
     group: "5",
+    lab: "stream",
     title: "Mejor Implementación: Suscripción en Tiempo Real a Firestore",
     description: "Selecciona la implementación que se suscribe a Firestore y se limpia en el desmontaje.",
     isBestImplementation: true,
     question: {
-      previewCode: "function LibroVisitasFirestoreEnVivo() {\n  const [mensajes, setMensajes] = React.useState([\n    { id: '1', text: 'Conectando a Firestore...' }\n  ]);\n  const [texto, setTexto] = React.useState('');\n  const [publicando, setPublicando] = React.useState(false);\n\n  React.useEffect(() => {\n    try {\n      if (!database || typeof onSnapshot !== 'function') return;\n      const expCol = collection(database, 'experiments');\n      const cancelar = onSnapshot(expCol, (snapshot) => {\n        const lista = [];\n        snapshot.forEach((d) => {\n          lista.push({ id: d.id, ...d.data() });\n        });\n        lista.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));\n        if (lista.length > 0) {\n          setMensajes(lista.slice(0, 2));\n        }\n      }, (err) => console.log('Firestore snapshot fallback:', err.message));\n      return () => cancelar();\n    } catch (err) {\n      console.log('Error en vista previa:', err);\n    }\n  }, []);\n\n  const enviar = async (e) => {\n    e.preventDefault();\n    if (!texto.trim() || publicando) return;\n    setPublicando(true);\n    try {\n      if (database && typeof addDoc === 'function') {\n        await addDoc(collection(database, 'experiments'), {\n          text: texto.trim(),\n          timestamp: Date.now()\n        });\n      } else {\n        setMensajes(prev => [{ id: String(Date.now()), text: texto.trim() }, ...prev.slice(0, 1)]);\n      }\n      setTexto('');\n    } catch (e) {\n      console.log('Error enviando a experiments:', e);\n    } finally {\n      setPublicando(false);\n    }\n  };\n\n  return (\n    <div style={{ padding: '6px 8px', fontFamily: 'system-ui, sans-serif' }}>\n      <form onSubmit={enviar} style={{ display: 'flex', gap: 6, marginBottom: 6 }}>\n        <input\n          value={texto}\n          onChange={(e) => setTexto(e.target.value)}\n          placeholder=\"Enviar mensaje en vivo a Firestore...\"\n          style={{ flex: 1, padding: '5px 8px', fontSize: 12, border: '1.5px solid #cbd5e1', borderRadius: 6, outline: 'none' }}\n        />\n        <button\n          type=\"submit\"\n          disabled={publicando}\n          style={{ background: '#ec4899', color: 'white', border: 0, borderRadius: 6, padding: '5px 12px', fontSize: 11.5, fontWeight: 700, cursor: 'pointer' }}\n        >\n          {publicando ? '...' : 'Enviar'}\n        </button>\n      </form>\n      <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>\n        {mensajes.map((m) => (\n          <div key={m.id} style={{ padding: '3px 8px', background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: 5, fontSize: 11, color: '#334155', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>\n            <span style={{ fontWeight: 500 }}>{m.text || 'Entrada en la nube'}</span>\n            <span style={{ fontSize: 9.5, color: '#10b981', fontWeight: 700 }}>EN VIVO \u2713</span>\n          </div>\n        ))}\n      </div>\n    </div>\n  );\n}",
       questionText: "¿Qué patrón de useEffect se suscribe a Firestore en tiempo real y cancela la suscripción al desmontar?",
       options: ["useEffect(() => {\n  const q = query(\n    collection(db, 'messages'),\n    orderBy('createdAt')\n  );\n\n  const unsubscribe = onSnapshot(\n    q,\n    (snapshot) => {\n      setMessages(\n        snapshot.docs.map((d) => ({\n          id: d.id,\n          ...d.data()\n        }))\n      );\n    }\n  );\n\n  return () => unsubscribe();\n}, []);", "useEffect(() => {\n  onSnapshot(\n    collection(db, 'messages'),\n    (s) => setMessages(s.docs)\n  );\n}, []);", "useEffect(() => {\n  const data = getDocs(\n    collection(db, 'messages')\n  );\n  setMessages(data);\n});", "useEffect(() => {\n  setInterval(\n    () => onSnapshot(db, setMessages),\n    1000\n  );\n}, []);"],
       answer: "useEffect(() => {\n  const q = query(\n    collection(db, 'messages'),\n    orderBy('createdAt')\n  );\n\n  const unsubscribe = onSnapshot(\n    q,\n    (snapshot) => {\n      setMessages(\n        snapshot.docs.map((d) => ({\n          id: d.id,\n          ...d.data()\n        }))\n      );\n    }\n  );\n\n  return () => unsubscribe();\n}, []);"
     }
   }, {
-    showPreview: true,
     group: "5",
+    lab: "rules",
     title: "Reglas de Seguridad en Cloud Firestore",
     description: "Garantiza que los usuarios autenticados solo puedan leer y escribir su propio perfil.",
     isCodeCompletion: true,
     question: {
-      previewCode: "function CompuertaReglasSeguridadFirestore() {\n  const [authUid, setAuthUid] = React.useState('alex_99');\n  const targetDocUid = 'alex_99';\n  const estaPermitido = authUid === targetDocUid;\n\n  return (\n    <div style={{ padding: '6px 4px', fontFamily: 'system-ui, sans-serif' }}>\n      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>\n        <span style={{ fontSize: 11, color: '#475569', fontWeight: 700 }}>Estado Auth (request.auth.uid):</span>\n        <div style={{ display: 'flex', gap: 4 }}>\n          {['alex_99', null].map(u => (\n            <button key={String(u)} onClick={() => setAuthUid(u)} style={{ border: 0, borderRadius: 5, padding: '3px 6px', fontSize: 10.5, cursor: 'pointer', background: authUid === u ? '#0f172a' : '#e2e8f0', color: authUid === u ? 'white' : '#334155', fontWeight: 600 }}>{u ? 'user: alex_99' : 'An\xF3nimo / Null'}</button>\n          ))}\n        </div>\n      </div>\n      <div style={{ background: estaPermitido ? '#f0fdf4' : '#fef2f2', border: `1.5px solid ${estaPermitido ? '#86efac' : '#fca5a5'}`, padding: '6px 10px', borderRadius: 7, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>\n        <span style={{ fontSize: 11, fontFamily: 'monospace', color: '#0f172a' }}>WRITE /users/{targetDocUid}</span>\n        <span style={{ fontSize: 10.5, fontWeight: 700, color: estaPermitido ? '#15803d' : '#b91c1c' }}>\n          {estaPermitido ? '\uD83D\uDFE2 PERMITIDO (200 OK)' : '\uD83D\uDD34 DENEGADO (403 Permiso Denegado)'}\n        </span>\n      </div>\n    </div>\n  );\n}",
       questionText: "¿Qué regla de seguridad garantiza que los usuarios autenticados solo lean y escriban su propio documento de perfil?",
-      options: ["match /usuarios/{usuarioId} {\n  allow read, write: if request.auth != null && request.auth.uid == usuarioId;\n}", "match /usuarios/{usuarioId} {\n  allow read, write: if true;\n}", "match /usuarios/{usuarioId} {\n  allow read, write: if request.time > 0;\n}", "match /usuarios/{usuarioId} {\n  allow read: false; allow write: false;\n}"],
+      options: ["match /usuarios/{usuarioId} {\n  allow read, write: if request.auth != null && request.auth.uid == usuarioId;\n}", "match /usuarios/{usuarioId} {\n  allow read, write: if true;\n}", "match /usuarios/{usuarioId} {\n  allow read, write: if request.time > 0;\n}", "match /usuarios/{usuarioId} {\n  allow read: if false; allow write: if false;\n}"],
       answer: "match /usuarios/{usuarioId} {\n  allow read, write: if request.auth != null && request.auth.uid == usuarioId;\n}"
     }
   }, {
     group: "5",
+    gameKey: "private",
     title: "Respuesta Abierta: Seguridad de Secretos en el Frontend",
     description: "Explica por qu\xE9 los secretos del servidor nunca deben incluirse en el c\xF3digo cliente.",
     isText: true,
@@ -3836,6 +4027,7 @@ Stay focused and good luck with the rest!
     }
   }, {
     group: "5",
+    gameKey: "vite",
     title: "Mejor Implementación: Variables de Entorno en el Cliente",
     description: "Lee correctamente la configuración pública de Firebase en una aplicación Vite.",
     isBestImplementation: true,
@@ -3846,11 +4038,12 @@ Stay focused and good luck with the rest!
     }
   }, {
     group: "5",
+    gameKey: "popup",
     title: "Localizando Error de Cancelación de Inicio de Sesión",
     description: "Identifica la línea donde el bloque catch intercepta cuando el usuario cierra la ventana de login.",
     isRelevantLine: true,
     question: {
-      questionText: "Selecciona la línea donde el bloque catch maneja la cancelación del popup:",
+      questionText: "Selecciona la línea que registra el error de la ventana emergente dentro del bloque catch.",
       code: "const handleLogin = async () => {\n  try {\n    await signInWithPopup(auth, provider);\n  } catch (error) {\n    console.warn('Inicio de sesión cancelado:', error.message);\n  }\n};",
       answer: 5
     }
@@ -3883,6 +4076,7 @@ Stay focused and good luck with the rest!
     }
   }, {
     group: "5",
+    lab: "cleanup",
     title: "Corrigiendo Fuga de Memoria en Escuchador de Auth",
     description: "Devuelve la función de limpieza desde useEffect para detener el listener al desmontar.",
     isFixBug: true,
@@ -3894,6 +4088,7 @@ Stay focused and good luck with the rest!
     }
   }, {
     group: "5",
+    gameKey: "dev",
     title: "Práctica de Terminal: Iniciar Servidor de Desarrollo Local",
     description: "Inicia el servidor local de desarrollo utilizando npm run dev.",
     isCode: true,
@@ -3903,16 +4098,18 @@ Stay focused and good luck with the rest!
     }
   }, {
     group: "5",
+    lab: "deploy",
     title: "Fases del Pipeline de Despliegue CI/CD",
     description: "Ordena las fases automatizadas estándar de Integración y Despliegue Continuos.",
     isSelectOrder: true,
     question: {
       questionText: "Ordena cronológicamente las fases de un pipeline CI/CD automatizado:",
-      options: ["1. El desarrollador sube un commit a GitHub", "2. El pipeline de CI ejecuta la suite de pruebas automatizadas", "3. La herramienta de compilación genera el paquete optimizado de producción", "4. El pipeline de CD despliega los artefactos en el CDN global"],
-      answer: ["1. El desarrollador sube un commit a GitHub", "2. El pipeline de CI ejecuta la suite de pruebas automatizadas", "3. La herramienta de compilación genera el paquete optimizado de producción", "4. El pipeline de CD despliega los artefactos en el CDN global"]
+      options: ["El desarrollador sube un commit a GitHub", "El pipeline de CI ejecuta la suite de pruebas automatizadas", "La herramienta de compilación genera el paquete optimizado de producción", "El pipeline de CD despliega los artefactos en el CDN global"],
+      answer: ["El desarrollador sube un commit a GitHub", "El pipeline de CI ejecuta la suite de pruebas automatizadas", "La herramienta de compilación genera el paquete optimizado de producción", "El pipeline de CD despliega los artefactos en el CDN global"]
     }
   }, {
     group: "5",
+    gameKey: "service",
     title: "Refactorizando Llamadas de Firebase a Capa de Servicios",
     description: "Extrae operaciones de base de datos en una función de servicio reutilizable.",
     isRefactoringChallenge: true,
@@ -3937,6 +4134,7 @@ Stay focused and good luck with the rest!
     title: "Seguimiento de Código: Flujo Completo de Auth y Consultas",
     description: "Rastrea la verificación de sesión antes de consultar documentos protegidos.",
     isCodeTracing: true,
+    traceKey: "owner",
     question: {
       questionText: "Predice el resultado de autorización después de comprobar autenticación, verificación y propiedad del documento:",
       code: "const usuario = { uid: 'u1', verificado: true };\nconst propietarioDocumento = 'u1';\nconst puedeEditar = Boolean(\n  usuario &&\n  usuario.verificado &&\n  usuario.uid === propietarioDocumento\n);\nconsole.log(puedeEditar ? 'Consulta permitida' : 'Consulta bloqueada');",

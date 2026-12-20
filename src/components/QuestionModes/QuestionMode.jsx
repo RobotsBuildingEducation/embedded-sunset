@@ -17,6 +17,8 @@ import {
   useColorModeValue,
 } from "@chakra-ui/react";
 import { CheckIcon, ChevronDownIcon, ChevronUpIcon } from "@chakra-ui/icons";
+import { useCodeLines } from "./useCodeLines.jsx";
+import TracePlayer from "./TracePlayer.jsx";
 import { CodeEditor } from "../CodeEditor/CodeEditor";
 import LiveReactEditorModal from "../LiveCodeEditor/LiveCodeEditor";
 import { getQuestionType, scrambleArray } from "../../utility/questionTypes";
@@ -67,7 +69,9 @@ export const CodeWindowHeader = ({ title = "script.js" }) => (
   </HStack>
 );
 
-export const CodePanel = ({ code, selectedLines = [], onLineClick }) => {
+export const CodePanel = ({ code, selectedLines = [], onLineClick, activeLine }) => {
+  const jsx = /<[A-Za-z][^>]*>/.test(code);
+  const lines = useCodeLines(String(code || ""), jsx ? "jsx" : "javascript");
   const panelBg = useColorModeValue("#1e1e2e", "#0f172a");
   const lineHover = useColorModeValue("whiteAlpha.200", "whiteAlpha.200");
   return (
@@ -83,35 +87,37 @@ export const CodePanel = ({ code, selectedLines = [], onLineClick }) => {
       fontFamily="'Fira Code', 'JetBrains Mono', 'Menlo', 'Consolas', monospace"
       fontSize={{ base: "xs", md: "sm" }}
     >
-      <CodeWindowHeader title="preview.js" />
-      <Box py={3} overflowX="auto">
-        {String(code || "")
-          .split("\n")
-          .map((line, index) => {
+      <CodeWindowHeader title={jsx ? "App.jsx" : "preview.js"} />
+      <Box py={3} overflowX="auto" className="course-source">
+        {lines.map((line, index) => {
             const lineNumber = index + 1;
             const selected = selectedLines.includes(lineNumber);
             return (
               <Box
                 as={onLineClick ? "button" : "div"}
                 type={onLineClick ? "button" : undefined}
-                key={`${lineNumber}-${line}`}
+                key={lineNumber}
                 display="grid"
                 gridTemplateColumns="44px minmax(0, 1fr)"
                 width="100%"
                 textAlign="left"
-                bg={selected ? "pink.700" : "transparent"}
+                bg={activeLine === lineNumber ? "#4c3f57" : selected ? "pink.700" : "transparent"}
+                boxShadow={activeLine === lineNumber ? "inset 3px 0 #ffce65" : undefined}
                 _hover={
                   onLineClick ? { bg: selected ? "pink.700" : lineHover } : {}
                 }
                 onClick={onLineClick ? () => onLineClick(lineNumber) : undefined}
                 aria-pressed={onLineClick ? selected : undefined}
                 lineHeight="1.8"
+                minH={onLineClick ? "44px" : undefined}
+                alignItems="center"
+                borderBottom={onLineClick ? "1px solid #ffffff1c" : undefined}
                 px={1}
                 transition="background 0.15s ease"
               >
                 <Text
                   as="span"
-                  color="gray.500"
+                  color={activeLine === lineNumber ? "#ffce65" : "gray.400"}
                   textAlign="right"
                   pr={3}
                   userSelect="none"
@@ -128,7 +134,7 @@ export const CodePanel = ({ code, selectedLines = [], onLineClick }) => {
                   pr={4}
                   color="gray.100"
                 >
-                  {line || " "}
+                  {line.length ? line : " "}
                 </Text>
               </Box>
             );
@@ -137,6 +143,26 @@ export const CodePanel = ({ code, selectedLines = [], onLineClick }) => {
     </Box>
   );
 };
+
+export function OptionalExample({ es, code }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <details className="ca-example" onToggle={event => setOpen(event.currentTarget.open)}>
+      <summary>{es ? "Explorar un ejemplo opcional" : "Explore an optional example"}</summary>
+      {open && (
+        <Box width="100%" borderRadius="2xl" overflow="hidden" bg="white" p={3}>
+          <LiveReactEditorModal
+            code={code}
+            mode="preview"
+            autoRun
+            hideRunButton
+            previewHeight="auto"
+          />
+        </Box>
+      )}
+    </details>
+  );
+}
 
 const isCodeSnippet = (text) => {
   const str = String(text || "").trim();
@@ -187,6 +213,7 @@ const OptionCards = ({ options, value, onChange, code = false }) => (
             bg: isSelected ? "appSurfaceElevated" : "appSurfaceHover",
           }}
           transition="all 0.15s ease"
+          aria-pressed={isSelected}
           onClick={() => onChange(option)}
         >
           {isCode ? (
@@ -678,28 +705,13 @@ export default function QuestionMode({ step, value, onChange, userLanguage }) {
   return (
     <VStack spacing={5} width="100%" maxWidth="600px" align="stretch">
       {shouldRenderPreview && (
-        <Box
-          width="100%"
-          borderRadius="2xl"
-          borderWidth="1px"
-          borderColor="appBorder"
-          overflow="hidden"
-          bg="white"
-          boxShadow="sm"
-          p={{ base: 2, md: 3 }}
-        >
-          <LiveReactEditorModal
-            code={previewSource}
-            mode="preview"
-            autoRun={true}
-            hideRunButton={true}
-            previewHeight="auto"
-          />
-        </Box>
+        <OptionalExample es={locale === "es"} code={previewSource} />
       )}
       {type === "codeTracing" && (
         <>
-          <CodePanel code={question.code} />
+          <TracePlayer traceKey={step.traceKey} language={locale} prediction={value}>
+            {(activeLine) => <CodePanel code={question.code} activeLine={activeLine} />}
+          </TracePlayer>
           {question.options?.length ? (
             <OptionCards
               options={question.options}

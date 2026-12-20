@@ -1,8 +1,9 @@
 import { getQuestionType, isNewQuestionType } from "./questionTypes.js";
 
 export const buildObjectiveGradingPrompt = (step, answer, userLanguage) => {
-  const code = step.question.code
-    ? `\nCode: ${JSON.stringify(step.question.code)}`
+  const source = step.question.code ?? step.question.starterCode ?? step.question.template;
+  const code = source
+    ? `\nCode: ${JSON.stringify(source)}`
     : "";
   if (isNewQuestionType(step)) {
     return `The learner is completing a ${getQuestionType(step)} exercise.
@@ -11,7 +12,7 @@ Expected answer, when the exercise has one: ${JSON.stringify(step.question.answe
 Success checks, when the exercise uses a rubric: ${JSON.stringify(step.question.tests || [])}
 Submitted answer: ${JSON.stringify(answer)}
 
-For code tracing, fill-in-the-blanks, Parsons, matching, relevant-line, best-implementation, and fix-the-bug questions with an expected answer, grade by comparing the submitted and expected values. Parsons order matters. Matching keys and values must all match. Relevant-line order does not matter. For refactoring challenges, judge whether the submitted code satisfies every success check while preserving valid, readable code. Return only JSON using { "isCorrect": boolean, "feedback": string, "grade": string }. Do not reveal the complete solution. If correct, grade 100. The learner is speaking ${userLanguage === "es" ? "Spanish" : "English"}.`;
+For code tracing, fill-in-the-blanks, Parsons, matching, relevant-line, and best-implementation questions with an expected answer, grade by comparing the submitted and expected values. For bug fixes, accept any correct solution that preserves the intended behavior and satisfies every success check. The reference is one example. For Parsons problems require correct execution order, allowing independent CSS declarations in any order within their rule. Matching keys and values must all match. Relevant-line order does not matter. For refactoring challenges, judge whether the submitted code satisfies every success check while preserving valid, readable code. Return only JSON using { "isCorrect": boolean, "feedback": string, "grade": string }. Do not reveal the complete solution. If correct, grade 100. The learner is speaking ${userLanguage === "es" ? "Spanish" : "English"}.`;
   }
 
   return `The user is answering the following question ${JSON.stringify(step.question.questionText)}.${code}

@@ -7,9 +7,11 @@ const ConversationReview = ({
   onSubmit,
   step,
   onBuildReady,
+  game,
 }) => {
   return (
     <PreConversation
+      game={game}
       steps={steps}
       step={step}
       userLanguage={userLanguage}

@@ -1,0 +1,301 @@
+/* ==========================================================================
+   The school skin for the app's own controls. While a lesson plays in the
+   school, <html> carries .sk-school and the classic action bar, its menu and
+   every modal or drawer it opens take the school's look. Their buttons,
+   order and behavior stay exactly as in the classic view.
+
+   The rules, so things stay easy to read:
+   - One outline, on the outer surface only (ink on paper in light mode, a
+     soft line in dark mode). Controls inside are filled, not outlined.
+   - Fills step in tone: surface, then a raised fill for controls, then a
+     stronger fill on hover. The primary button is the only bright fill.
+   - The school's typeface (Rubik) for short labels, buttons and titles;
+     the app's own type for anything you read in sentences.
+   Hooks: [data-action-bar], [data-bar], [data-activity-menu-card] and
+   Chakra's modal classes.
+   ========================================================================== */
+
+html.sk-school {
+  --skn-font: "Rubik", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --skn-text: #2a2433;
+  --skn-text-soft: rgba(42, 36, 51, 0.66);
+  --skn-surface: #fffdf7;
+  --skn-fill: #f1ebdc;
+  --skn-fill-strong: #e8dfca;
+  --skn-line: rgba(42, 36, 51, 0.86);
+  --skn-line-w: 2px;
+  --skn-shadow: 4px 4px 0 rgba(42, 36, 51, 0.9);
+  --skn-yellow: #ffd84d;
+  --skn-yellow-edge: #c49b17;
+  --skn-green: #7ed957;
+  --skn-green-edge: #3f9a2b;
+  --skn-button-text: #241f2c;
+  --skn-good: #eaf8e2;
+  --skn-bad: #fdeef0;
+  --skn-gold: #fff3cc;
+  --skn-wobble: 16px 21px 17px 22px / 21px 16px 22px 17px;
+  --skn-wobble-small: 12px 15px 13px 16px / 15px 12px 16px 13px;
+}
+
+html.sk-school[data-theme="dark"] {
+  --skn-text: #eef4ff;
+  --skn-text-soft: rgba(238, 244, 255, 0.68);
+  --skn-surface: #14284b;
+  --skn-fill: #1e3762;
+  --skn-fill-strong: #284676;
+  --skn-line: rgba(186, 210, 255, 0.18);
+  --skn-line-w: 1px;
+  --skn-shadow: 0 14px 34px rgba(2, 8, 24, 0.55), 3px 3px 0 rgba(3, 10, 26, 0.85);
+  --skn-yellow: #f5c93e;
+  --skn-yellow-edge: #a37f12;
+  --skn-green: #5ccf78;
+  --skn-green-edge: #2c8445;
+  --skn-good: #15373a;
+  --skn-bad: #3a1d33;
+  --skn-gold: #3a3016;
+}
+
+/* -------------------------------------------------------- the action bar */
+
+html.sk-school [data-action-bar] {
+  background: var(--skn-surface) !important;
+  border: var(--skn-line-w) solid var(--skn-line) !important;
+  border-radius: var(--skn-wobble) !important;
+  box-shadow: var(--skn-shadow) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  color: var(--skn-text);
+}
+
+html.sk-school [data-action-bar][data-state="correct"] {
+  background: var(--skn-good) !important;
+}
+
+html.sk-school [data-action-bar][data-state="incorrect"] {
+  background: var(--skn-bad) !important;
+}
+
+html.sk-school [data-action-bar][data-state="unlock"] {
+  background: var(--skn-gold) !important;
+}
+
+/* Buttons and badges use the school's typeface; the tutor's sentences stay
+   in the app's type. */
+html.sk-school [data-action-bar] :is(button, [data-bar="badge"]) :is(p, span, div) {
+  font-family: var(--skn-font);
+}
+
+html.sk-school [data-action-bar] [data-bar]:is([data-bar="primary"], [data-bar="next"]) {
+  background: var(--skn-yellow) !important;
+  color: var(--skn-button-text) !important;
+  border: 0 !important;
+  border-radius: 14px 18px 15px 19px / 18px 14px 19px 15px !important;
+  box-shadow: 0 4px 0 var(--skn-yellow-edge) !important;
+  font-family: var(--skn-font) !important;
+  font-size: 17px !important;
+  font-weight: 600 !important;
+  transition: transform 0.12s ease, box-shadow 0.12s ease !important;
+}
+
+html.sk-school [data-action-bar] [data-bar][data-bar="next"] {
+  background: var(--skn-green) !important;
+  box-shadow: 0 4px 0 var(--skn-green-edge) !important;
+}
+
+html.sk-school [data-action-bar] [data-bar]:is([data-bar="primary"], [data-bar="next"]):hover:not(:disabled) {
+  transform: translateY(-1px);
+  filter: brightness(1.04);
+}
+
+html.sk-school [data-action-bar] [data-bar][data-bar="primary"]:active:not(:disabled) {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 var(--skn-yellow-edge) !important;
+}
+
+html.sk-school [data-action-bar] [data-bar][data-bar="next"]:active:not(:disabled) {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 var(--skn-green-edge) !important;
+}
+
+/* A disabled Answer reads as "not yet", not as a dim yellow. */
+html.sk-school [data-action-bar] [data-bar][data-bar="primary"]:disabled {
+  opacity: 1 !important;
+  background: var(--skn-fill) !important;
+  color: var(--skn-text-soft) !important;
+  box-shadow: none !important;
+}
+
+html.sk-school [data-action-bar] [data-bar="icon"] {
+  color: var(--skn-text) !important;
+  background: var(--skn-fill) !important;
+  border: 0 !important;
+  border-radius: 48% 52% 46% 54% / 52% 46% 54% 48% !important;
+  box-shadow: none !important;
+  transition: transform 0.12s ease !important;
+}
+
+html.sk-school [data-action-bar] [data-bar="icon"]:hover {
+  background: var(--skn-fill-strong) !important;
+}
+
+html.sk-school [data-action-bar] [data-bar="icon"]:active {
+  transform: scale(0.95);
+}
+
+html.sk-school [data-action-bar] [data-bar="badge"] {
+  background: var(--skn-fill) !important;
+  border: 0 !important;
+  border-radius: 10px 13px 11px 14px / 13px 10px 14px 11px !important;
+  box-shadow: none !important;
+}
+
+html.sk-school [data-action-bar] [data-bar="badge"] p {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--skn-text);
+}
+
+html.sk-school [data-action-bar] [data-bar="bubble"] {
+  background: var(--skn-fill) !important;
+  border: 0 !important;
+  border-radius: 16px 20px 18px 4px / 18px 16px 20px 4px !important;
+  box-shadow: none !important;
+}
+
+/* The record under a correct answer: the transition's bars on tonal tracks. */
+html.sk-school [data-action-bar] [data-bar="record"] p {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--skn-text-soft);
+}
+
+html.sk-school [data-action-bar] [data-bar="record"] p + p {
+  font-weight: 600;
+  color: var(--skn-text);
+  font-variant-numeric: tabular-nums;
+}
+
+html.sk-school [data-action-bar] [data-record-track] > div {
+  background: var(--skn-fill) !important;
+  border: 0 !important;
+  backdrop-filter: none !important;
+}
+
+/* ------------------------------------------------------ the 9-dot menu */
+
+html.sk-school [data-activity-menu-card] {
+  background: var(--skn-surface) !important;
+  border: var(--skn-line-w) solid var(--skn-line) !important;
+  border-radius: var(--skn-wobble) !important;
+  box-shadow: var(--skn-shadow) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+html.sk-school [data-activity-menu-card] [data-drag-handle] [data-drag-handle] [data-drag-handle] {
+  background: var(--skn-text-soft) !important;
+  opacity: 0.6;
+}
+
+html.sk-school [data-activity-menu-card] button[data-interactive] {
+  background: var(--skn-fill) !important;
+  border: 0 !important;
+  border-radius: var(--skn-wobble-small) !important;
+  box-shadow: none !important;
+  transition: transform 0.12s ease !important;
+}
+
+html.sk-school [data-activity-menu-card] button[data-interactive]:hover {
+  background: var(--skn-fill-strong) !important;
+  transform: translateY(-1px) !important;
+}
+
+html.sk-school [data-activity-menu-card] button[data-interactive]:active {
+  transform: scale(0.98) !important;
+}
+
+/* The close button is a plain round control on the card. */
+html.sk-school [data-activity-menu-card] button[aria-label="Close menu"] {
+  background: transparent !important;
+  color: var(--skn-text-soft) !important;
+}
+
+html.sk-school [data-activity-menu-card] button[aria-label="Close menu"]:hover {
+  background: var(--skn-fill) !important;
+  color: var(--skn-text) !important;
+}
+
+/* Icons sit on a tint of their own color. */
+html.sk-school [data-activity-menu-card] button[data-interactive] > div {
+  background: color-mix(in srgb, currentColor 16%, transparent) !important;
+  border: 0 !important;
+  border-radius: 50% !important;
+  box-shadow: none !important;
+}
+
+html.sk-school [data-activity-menu-card] p {
+  font-family: var(--skn-font);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--skn-text);
+}
+
+/* ---------------------------------------------- every modal and drawer */
+
+html.sk-school .chakra-modal__overlay {
+  background: rgba(20, 28, 56, 0.32) !important;
+  backdrop-filter: blur(1.5px);
+  -webkit-backdrop-filter: blur(1.5px);
+}
+
+html.sk-school[data-theme="dark"] .chakra-modal__overlay {
+  background: rgba(3, 9, 24, 0.58) !important;
+}
+
+html.sk-school .chakra-modal__content {
+  background-color: var(--skn-surface) !important;
+  border: var(--skn-line-w) solid var(--skn-line) !important;
+  box-shadow: var(--skn-shadow) !important;
+  color: var(--skn-text);
+}
+
+html.sk-school .chakra-modal__content :is(.chakra-modal__header, h1, h2) {
+  font-family: var(--skn-font) !important;
+}
+
+html.sk-school .chakra-modal__header {
+  font-size: 22px !important;
+  font-weight: 600 !important;
+}
+
+html.sk-school .chakra-modal__content .chakra-button {
+  font-family: var(--skn-font) !important;
+  font-weight: 600;
+}
+
+html.sk-school .chakra-modal__content .chakra-button * {
+  font-family: var(--skn-font) !important;
+}
+
+html.sk-school .chakra-modal__close-btn {
+  background: transparent !important;
+  color: var(--skn-text-soft) !important;
+  border: 0 !important;
+  border-radius: 50% !important;
+  box-shadow: none !important;
+}
+
+html.sk-school .chakra-modal__close-btn:hover {
+  background: var(--skn-fill) !important;
+  color: var(--skn-text) !important;
+}
+
+/* Tooltips over the bar's badges. */
+html.sk-school .chakra-tooltip {
+  font-family: var(--skn-font) !important;
+  font-size: 13px !important;
+  background: var(--skn-surface) !important;
+  color: var(--skn-text) !important;
+  border: var(--skn-line-w) solid var(--skn-line) !important;
+  box-shadow: var(--skn-shadow) !important;
+}

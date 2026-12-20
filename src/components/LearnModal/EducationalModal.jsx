@@ -62,7 +62,7 @@ import LiveReactEditorModal from "../LiveCodeEditor/LiveCodeEditor";
 export const buildLearnPrompt = (step, userLanguage) => {
   const languageName = pickProgrammingLanguage(userLanguage);
   const isEnglish = userLanguage?.includes("en");
-  const isGroupThreeOrHigher = Number(step?.group) >= 3 || step?.showPreview;
+  const isGroupThreeOrHigher = Number(step?.group) >= 3 || step?.showPreview || step?.mission || step?.traceKey;
 
   const visualWidgetInstruction = isGroupThreeOrHigher
     ? ` For visual concepts (such as HTML document structure, forms, CSS box model, Flexbox layouts, React components, useState hooks, controlled inputs, conditional rendering, or interactive simulations), include a single self-contained interactive preview widget wrapped in a \`\`\`preview ... \`\`\` code block. The preview widget MUST be a runnable React functional component (e.g. \`function ExampleWidget() { ... return ( ... ); }\`) using inline styles and React hooks (useState, useEffect) with no external imports, and all UI text/labels inside the widget must be in ${

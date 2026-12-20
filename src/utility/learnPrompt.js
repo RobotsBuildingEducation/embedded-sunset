@@ -18,7 +18,7 @@ export const buildLearnPrompt = (
   const languageName = getProgrammingLanguage(userLanguage);
   const isEnglish = String(userLanguage).toLowerCase().includes("en");
   const isGroupThreeOrHigher =
-    Number(step?.group) >= 3 || Boolean(step?.showPreview);
+    Number(step?.group) >= 3 || Boolean(step?.showPreview || step?.mission || step?.traceKey);
 
   const visualWidgetInstruction = isGroupThreeOrHigher
     ? `

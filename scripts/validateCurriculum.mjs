@@ -1,3 +1,11 @@
+import {gameKind, gameReady, gameGrade, gameAnswer} from "../src/components/CourseActivity/games.js";
+import {puzzle, terminalOutput} from "../src/components/CourseActivity/puzzles.js";
+import {routeTests,targets} from "../src/components/CourseActivity/routes.js";
+import {experiments} from "../src/components/CourseActivity/experiments.js";
+import { activityKind, checkActivity, ready, matchChoices } from "../src/components/CourseActivity/activity.js";
+import { authSlots, authPatch, profileAccess, streamMode, accessMode } from "../src/components/CourseActivity/firebase.js";
+import { walkthrough } from "../src/components/QuestionModes/traces.js";
+import { missionAnswer, runMission } from "../src/signal/missions.js";
 import fs from "node:fs";
 import parser from "@babel/parser";
 import {
@@ -63,10 +71,10 @@ const EXPECTED_TYPE_COUNTS = {
   multipleChoice: 8,
   multipleAnswer: 8,
   matchPairs: 9,
-  selectOrder: 9,
+  selectOrder: 8,
   relevantLine: 9,
   codeTracing: 10,
-  fillCodeBlanks: 10,
+  fillCodeBlanks: 11,
   codeCompletion: 8,
   parsons: 9,
   shortAnswer: 8,
@@ -108,6 +116,7 @@ const validateQuestion = (step, index, locale) => {
     assert(question.answer.every((answer) => question.options.includes(answer)), `${label}: every answer must match an option`);
   } else if (type === "selectOrder") {
     assert(isStringArray(question.options, 2), `${label}: needs order options`);
+    assert(!question.options.some(item => /^\d+\.\s/.test(item)), `${label}: remove position hints`);
     assert(isStringArray(question.answer, 2), `${label}: needs an ordered answer`);
     assert([...question.options].sort().join("\u0000") === [...question.answer].sort().join("\u0000"), `${label}: ordered answer must contain every option exactly once`);
   } else if (type === "shortAnswer") {
@@ -286,9 +295,105 @@ const expectedPreviewTitlesByChapter = {
 };
 
 Object.entries(curricula).forEach(([locale, course]) => {
+  const es = locale === "es";
+  const levels = course.filter(step => !step.isStudyGuide);
+  assert(levels.length === EXPECTED_QUESTION_COUNT, `${locale}: incomplete game campaign`);
+  for (const [index, step] of levels.entries()) {
+    const kind = gameKind(step);
+    const label = `${locale} #${index+1} ${kind}`;
+    const q = step.question;
+    assert(kind, `${label}: missing game`);
+    if (kind === "hangar" || kind === "flight") continue;
+    assert(!gameReady(step,null,es), `${label}: empty game already solved`);
+    let answer = q.answer;
+    if (kind === "workshop" || kind === "shell") {
+      const model = puzzle(step, es);
+      answer = model.slots.map(row => row[0]);
+      assert(model.segments.length === (model.order?.length ?? answer.length) + 1, `${label}: missing socket`);
+      if (kind === "shell") assert(terminalOutput[step.gameKey], `${label}: no simulated output`);
+      model.slots.forEach((parts, i) => {
+        assert(parts.length > 1 && new Set(parts).size === parts.length, `${label}: no meaningful choice in slot ${i}`);
+        const wrong = answer.slice();
+        wrong[i] = parts[1];
+        assert(gameGrade(step,wrong,es)?.isCorrect === false, `${label}: wrong part accepted`);
+      });
+    } else if (kind === "experiment") {
+      assert(experiments(step.gameKey,es).tests.length === 2, `${label}: missing experiment`);
+      const draft = {test:0,message:"My explanation"};
+      assert(!gameReady(step,{test:0},es) && gameReady(step,draft,es) &&
+        gameAnswer(step,draft,es) === draft.message && gameGrade(step,draft,es) === null,
+        `${label}: written explanation must go to the tutor`);
+      continue;
+    } else if (kind === "decoder") {
+      answer = Array.from(q.answer.replaceAll(" ",""),(_,i)=>i);
+    } else if (kind === "sorter") {
+      answer = q.options.map(x => q.answer.includes(x));
+    } else if (kind === "routes") {
+      assert(q.options[0] === q.answer && targets[step.gameKey] &&
+        routeTests(step.gameKey,es).every(row => row.length === q.options.length + 1),
+        `${label}: route tests do not correspond to source options`);
+    } else if (kind === "scanner") {
+      answer = [Number(q.answer)];
+      assert(q.code.split("\n")[answer[0]-1]?.trim(), `${label}: unreachable scan target`);
+    }
+    assert(gameGrade(step,answer,es)?.isCorrect, `${label}: game cannot earn credit`);
+  }
+  console.log(`${locale}: all ${levels.length} curriculum games mapped`);
+  const labs = course.filter(activityKind);
+  assert(labs.length === 35, `${locale}: expected 35 interactive activities`);
+  const findLab = (key) => {
+    const matches = labs.filter(step => step.lab === key);
+    assert(matches.length === 1, `${locale}: missing or duplicate ${key} lab`);
+    return matches[0].question;
+  };
+  for (const step of course) {
+    const q = step.question;
+    if (step.mission || !(activityKind(step) || step.isMultipleChoice || step.isMultipleAnswerChoice ||
+      step.isCodeCompletion || step.isBestImplementation || step.isCodeTracing || step.isRelevantLine)) continue;
+    const value = step.isRelevantLine ? [q.answer].flat() : q.answer;
+    assert(checkActivity(step, value) && !ready(step, null), `${locale}: bad answer mapping for ${step.title}`);
+    if (step.isSelectOrder || step.isParsonsProblem) {
+      const pool = q.lines || q.options;
+      assert(new Set(pool).size === pool.length && pool.every(item => value.includes(item)) &&
+        !checkActivity(step, [...value].reverse()), `${locale}: invalid sequence pool for ${step.title}`);
+    }
+    if (step.isMatchPairs) {
+      assert(q.pairs.every(({left}) => matchChoices(q).includes(value[left])) &&
+        new Set(Object.values(value)).size === q.pairs.length, `${locale}: unreachable match for ${step.title}`);
+    }
+  }
+  const stream = findLab("stream"), rules = findLab("rules"), auth = findLab("auth");
+  assert(new Set(stream.options.map(streamMode)).size === 4 && streamMode(stream.answer) === "clean",
+    `${locale}: Firestore snippets and listener states disagree`);
+  assert(new Set(rules.options.map(accessMode)).size === 4 &&
+    profileAccess(rules.answer).join() === "true,false,false", `${locale}: incorrect owner policy`);
+  assert(authSlots(auth, locale === "es").every(slot => slot.options.includes(auth.answer[slot.key])),
+    `${locale}: missing auth observer option`);
+  const cleanup = findLab("cleanup"), counter = findLab("counter");
+  assert(authPatch(cleanup.starterCode, "return () => unsubscribe();") === cleanup.answer,
+    `${locale}: cleanup patch cannot produce the expected solution`);
+  assert(counter.starterCode.replace("console.log(i);", "console.log(i);\n    i++;") === counter.answer,
+    `${locale}: loop patch cannot produce the expected solution`);
+  const traces = course.filter(step => step.isCodeTracing);
+  assert(new Set(traces.map(step => step.traceKey)).size === traces.length, `${locale}: duplicate trace key`);
+  for (const step of traces) {
+    const frames = walkthrough(step.traceKey, locale === "es");
+    assert(frames?.length && frames.every(({line, watch, note}) =>
+      step.question.code.split("\n")[line - 1]?.trim() && watch && note
+    ), `${locale}: invalid trace for ${step.title}`);
+  }
+  const solutions = { gate: {op: ">="}, charge: {guess: "8"}, twins: {guess: "25"}, dock: {align: "center", justify: "center"} };
+  const missions = course.filter(step => step.mission);
+  assert(missions.map(s => s.mission).join() === Object.keys(solutions).join(), `${locale}: missing or out of order mission`);
+  for (const step of missions) {
+    const response = solutions[step.mission];
+    assert(runMission(step.mission, response).passed &&
+      JSON.stringify(missionAnswer(step, response)) === JSON.stringify(step.question.answer),
+      `${locale}: ${step.mission} does not match the course answer`);
+  }
   ["tutorial", 1, 2, 3].forEach((chapterNum) => {
     const previews = course.filter(
-      (step) => String(step.group) === String(chapterNum) && step.showPreview,
+      (step) => String(step.group) === String(chapterNum) && (step.showPreview || step.mission || ["add", "counter"].includes(step.traceKey)),
     );
     const actualTitles = previews.map((step) => step.title).sort();
     const expectedTitles = [...expectedPreviewTitlesByChapter[chapterNum][locale]].sort();
@@ -330,6 +435,8 @@ courseLoot.forEach((entry, index) => {
   const spanishStep = curricula.es[index];
   const group = String(englishStep.group);
   const type = getQuestionType(englishStep);
+  assert(englishStep.gameKey === spanishStep.gameKey && gameKind(englishStep) === gameKind(spanishStep), `game parity at step ${index}`);
+  assert(englishStep.lab === spanishStep.lab, `locale parity: lab mismatch at step ${index}`);
   const label = `loot entry ${index} (${group}/${type})`;
 
   assert(entry.stepIndex === index, `${label}: stored step index is misaligned`);

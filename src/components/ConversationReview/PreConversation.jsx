@@ -1,3 +1,4 @@
+import Hangar from "../CourseActivity/Hangar";
 import React, { lazy, Suspense, useEffect, useState } from "react";
 import {
   Box,
@@ -158,8 +159,13 @@ const newTheme = {
   code: CodeBlock,
 };
 
-const PreConversation = ({ steps, step, userLanguage, onSubmit, onBuildReady }) => {
+const PreConversation = ({ game, steps, step, userLanguage, onSubmit, onBuildReady }) => {
   const [idea, setIdea] = useState("");
+  const edited = React.useRef(false);
+  const editIdea = (value) => {
+    edited.current = true;
+    setIdea(value);
+  };
   const [savedIdea, setSavedIdea] = useState("");
   const [code, setCode] = useState("");
   const [isLoading, setIsLoading] = useState(false);
@@ -234,7 +240,7 @@ const PreConversation = ({ steps, step, userLanguage, onSubmit, onBuildReady }) 
 
         loadedCode = normalizeGeneratedReactCode(loadedCode);
 
-        setIdea(loadedIdea);
+        if (!edited.current) setIdea(loadedIdea);
         setSavedIdea(loadedIdea);
         if (loadedCode) {
           setCode(loadedCode);
@@ -415,27 +421,34 @@ const PreConversation = ({ steps, step, userLanguage, onSubmit, onBuildReady }) 
       maxWidth="600px"
       mt="20px"
     >
-      <Text fontSize="sm" fontWeight={"bold"} mb="12px">
-        {userLanguage?.includes("es")
-          ? "¡Ingresa una idea de aplicación y constrúyela a medida que avanzas!"
-          : "Enter an app idea and build it as you make progress!"}
-      </Text>
+      {game ? (
+        <Hangar step={step} es={userLanguage === "es"} idea={idea} setIdea={editIdea}
+          disabled={isLoading} built={Boolean(code && idea === savedIdea && hasGeneratedForCurrentStep && !isLoading)}
+          onBuild={handleSaveIdeaAndGenerate} />
+      ) : (
+        <>
+          <Text fontSize="sm" fontWeight={"bold"} mb="12px">
+            {userLanguage?.includes("es")
+              ? "¡Ingresa una idea de aplicación y constrúyela a medida que avanzas!"
+              : "Enter an app idea and build it as you make progress!"}
+          </Text>
 
-      <Input
-        placeholder={translation[userLanguage]["buildYourApp.input.label"]}
-        value={idea}
-        onChange={(e) => setIdea(e.target.value)}
-        onKeyDown={(e) => {
-          if (e.key === "Enter" && idea.trim().length > 0 && !isLoading) {
-            handleSaveIdeaAndGenerate();
-          }
-        }}
-        backgroundColor="appSurface"
-        boxShadow="0.5px 0.5px 1px 0px rgba(0,0,0,0.75)"
-        marginTop="-20px"
-        width="75%"
-      />
-
+          <Input
+            placeholder={translation[userLanguage]["buildYourApp.input.label"]}
+            value={idea}
+            onChange={(e) => editIdea(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" && idea.trim().length > 0 && !isLoading) {
+                handleSaveIdeaAndGenerate();
+              }
+            }}
+            backgroundColor="appSurface"
+            boxShadow="0.5px 0.5px 1px 0px rgba(0,0,0,0.75)"
+            marginTop="-20px"
+            width="75%"
+          />
+        </>
+      )}
       {isLoading && (
         <VoiceOrbLoader
           label={

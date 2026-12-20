@@ -98,7 +98,13 @@ class SoundManager {
     if (!soundFn || !this.enabled) return;
     const playSound = () => {
       if (!this.enabled) return;
-      soundFn();
+      // Browsers may suspend the audio clock between two rapid actions.
+      // A missed tone must never prevent a submission or navigation.
+      try {
+        soundFn();
+      } catch (error) {
+        console.warn("[SoundManager] Could not play", name, error);
+      }
     };
 
     if (this.initialized) {
@@ -581,14 +587,13 @@ class SoundManager {
 
     // Submit helper request - subtle confirmation (replaces submit.mp3)
     submit: () => {
-      const synth = this.getSynth({
+      const synth = this.createDisposableSynth({
         type: "sine",
         attack: 0.005,
         decay: 0.1,
         sustain: 0,
         release: 0.08,
-      });
-      synth.volume.value = VOL.SOFT;
+      }, VOL.SOFT);
       synth.triggerAttackRelease("A4", "32n");
       setTimeout(() => {
         const synth2 = this.createDisposableSynth(
@@ -603,7 +608,6 @@ class SoundManager {
         );
         synth2.triggerAttackRelease("E5", "64n");
       }, 50);
-      this.releaseSynth(synth, 200);
     },
 
     // Main action submission - satisfying confirmation (replaces submitaction.mp3)
@@ -635,8 +639,9 @@ class SoundManager {
         release: 0.06,
       });
       synth.volume.value = VOL.SOFT;
-      synth.triggerAttackRelease("G4", "64n");
-      setTimeout(() => synth.triggerAttackRelease("C5", "64n"), 40);
+      const now = Tone.now();
+      synth.triggerAttackRelease("G4", "64n", now);
+      synth.triggerAttackRelease("C5", "64n", now + 0.04);
       this.releaseSynth(synth, 200);
     },
 

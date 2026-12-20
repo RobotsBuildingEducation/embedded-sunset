@@ -325,6 +325,7 @@ const getMosaicSpan = (index, title) => {
 const ChapterReview = ({
   nodes,
   text,
+  introduction,
   onStart = () => {},
   defaultExpanded = false,
   showExpandControl = true,
@@ -541,7 +542,7 @@ const ChapterReview = ({
         maxW={{ base: "680px", lg: "820px" }}
         align="center"
       >
-        <Box textAlign="center" px={{ base: 2, md: 6 }}>
+        {introduction || <Box textAlign="center" px={{ base: 2, md: 6 }}>
           <Text
             fontSize={{ base: "sm", md: "sm" }}
             fontWeight="semibold"
@@ -563,7 +564,7 @@ const ChapterReview = ({
           >
             {text?.subtitle}
           </Text>
-        </Box>
+        </Box>}
 
         {/* ---------- SKILL TREE (restored) ---------- */}
         <Box ref={treeRef} w="100%" px={{ base: 0, md: 3 }} position="relative">

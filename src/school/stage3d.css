@@ -1,0 +1,734 @@
+/* The 3D school: the WebGL scene with the whiteboard, bubbles and map on
+   top. Shares the variables and tool styles of school.css. */
+
+.sk3-host {
+  position: absolute;
+  inset: 0;
+}
+
+.sk3-canvas {
+  display: block;
+  touch-action: none;
+}
+
+.sk3-loading {
+  background: var(--sk-paper, #fbf8ef);
+}
+
+/* The whiteboard (a chalkboard in dark mode). Its position and size match
+   the 3D board's writing area exactly. */
+.sk3-board {
+  position: absolute;
+  z-index: 5;
+  box-sizing: border-box;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  container-type: inline-size;
+  padding: 16px 18px 22px;
+  border-radius: 3px;
+  background:
+    linear-gradient(135deg, rgba(220, 235, 255, 0) 30%, rgba(220, 235, 255, 0.4) 50%, rgba(220, 235, 255, 0) 70%), #fbfdff;
+  color: #1f3a8a;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  animation: sk3-board-in 0.35s ease both;
+  --sk-ink: #22305c;
+  --sk-ink-soft: rgba(34, 48, 92, 0.68);
+  --sk-paper-2: #fffdf5;
+  --sk-line: rgba(34, 48, 92, 0.78);
+  --sk-shadow-ink: rgba(34, 48, 92, 0.85);
+  --sk-shadow: 3px 3px 0 rgba(34, 48, 92, 0.85);
+}
+
+.sk3.is-dark .sk3-board {
+  background: radial-gradient(ellipse at 40% 30%, rgba(255, 255, 255, 0.06), transparent 70%), #20342c;
+  color: #f4f1e6;
+  --sk-ink: #f4f1e6;
+  --sk-ink-soft: rgba(244, 241, 230, 0.7);
+  --sk-paper-2: #2b463b;
+  --sk-line: rgba(244, 241, 230, 0.2);
+  --sk-shadow-ink: rgba(0, 0, 0, 0.5);
+  --sk-shadow: 3px 3px 0 rgba(0, 0, 0, 0.55);
+  --tone-paper: #345446;
+  --tone-screen: #1a2c25;
+  --tone-bezel: #2b463b;
+  --sk-pencil: rgba(244, 241, 230, 0.25);
+}
+
+@keyframes sk3-board-in {
+  from {
+    opacity: 0;
+  }
+}
+
+.sk3-board .sk-question {
+  line-height: 1.3;
+  color: #1f3a8a;
+  font-size: clamp(18.5px, 2.06vw, 25px);
+}
+
+.sk3.is-dark .sk3-board .sk-question {
+  color: #f4f1e6;
+}
+
+.sk3-board .sk-order {
+  box-shadow: none;
+  border-style: dashed;
+  background: transparent;
+}
+
+/* Sprout peeks over the top of the board while you work. */
+.sk3-board-sprout {
+  position: absolute;
+  z-index: 6;
+  pointer-events: none;
+}
+
+.sk3-board-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+
+@container (min-width: 760px) {
+  .sk3-board-body.has-tray {
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    align-items: start;
+  }
+}
+
+.sk3-board-main {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.sk3-board .sk-tray {
+  border-color: rgba(31, 58, 138, 0.25);
+}
+
+.sk3.is-jam .sk3-board {
+  animation: sk-shake 0.4s ease-in-out 1;
+}
+
+/* What the station just did with the answer. */
+.sk3-caption {
+  position: absolute;
+  z-index: 6;
+  top: 70px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  max-width: min(520px, calc(100vw - 150px));
+  padding: 8px 18px 10px;
+  border: var(--sk-line-bold) solid var(--sk-line);
+  border-radius: 14px;
+  background: var(--sk-paper-2);
+  box-shadow: var(--sk-shadow);
+  text-align: center;
+  animation: sk-pop 0.45s cubic-bezier(0.3, 1.5, 0.5, 1) both;
+}
+
+.sk3-caption strong {
+  font-size: 18.5px;
+}
+
+.sk3-caption span {
+  font-size: 15px;
+  color: var(--sk-ink-soft);
+}
+
+.sk3-rooms {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.sk3-rooms strong {
+  flex: 1;
+  text-align: center;
+  font-size: 16px;
+}
+
+.sk3-rooms .sk-chip:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.sk3-map-note,
+.sk3-map-does {
+  margin: 0;
+  font-size: 13px;
+  color: var(--sk-ink-soft);
+}
+
+.sk3-joblist {
+  list-style: none;
+  margin: 6px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
+  max-height: 220px;
+  overflow-y: auto;
+}
+
+.sk3-joblist li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  padding-left: 8px;
+  border-left: 4px solid var(--sk-pencil);
+}
+
+.sk3-joblist li.is-built {
+  border-left-color: var(--sk-good);
+}
+
+.sk3-joblist li.is-here {
+  border-left-color: var(--sk-accent);
+}
+
+.sk3-joblist li span {
+  flex: 1;
+}
+
+.sk3-joblist .sk-chip {
+  min-height: 28px;
+  padding: 0 8px;
+  font-size: 13px;
+}
+
+.sk3-joblist em {
+  font-size: 13px;
+  color: var(--sk-accent);
+}
+
+.sk3 .sk-tap {
+  background: transparent;
+}
+
+@media (max-width: 719px) {
+  .sk3-board {
+    padding: 12px 12px 18px;
+  }
+
+  .sk3-board-sprout svg {
+    width: 90px;
+    height: 33px;
+  }
+
+  .sk3-caption {
+    top: 64px;
+    max-width: calc(100vw - 110px);
+  }
+}
+
+@media (max-width: 719px) {
+  .sk3-board-sprout {
+    display: none;
+  }
+}
+
+.sk3-brief {
+  position: absolute;
+  z-index: 6;
+  left: 50%;
+  transform: translateX(-50%);
+}
+.sk3-brief {
+  bottom: calc(var(--dock) + 14px);
+  width: min(510px, calc(100vw - 32px));
+  padding: 12px 22px 15px;
+  background: var(--sk-paper-2);
+  border: var(--sk-line-bold) solid var(--sk-line);
+  border-radius: 18px;
+  box-shadow: var(--sk-shadow);
+  font-size: 17px;
+  line-height: 1.38;
+  pointer-events: none;
+}
+.sk3-brief strong {
+  font-size: 15px;
+  color: var(--sk-ink-soft);
+}
+.sk3-brief p {
+  margin: 4px 0 0;
+}
+.sk3-caption code {
+  font: 700 16px/1.5 var(--sk-mono);
+  color: var(--sk-good);
+}
+.sk3 .sk-hud-actions {
+  margin-left: auto;
+}
+.sk3 .sk-hud-wing {
+  margin-right: auto;
+}
+.sk3 .sk-chip:disabled {
+  opacity: 0.5;
+  pointer-events: none;
+}
+@media (max-width: 719px) {
+  .sk3-brief {
+    font-size: 15px;
+  }
+  .sk3 .sk3-caption {
+    padding: 5px 12px;
+    width: max-content;
+  }
+  .sk3-caption strong {
+    font-size: 16px;
+  }
+}
+.sk3-caption code {
+  overflow-wrap: anywhere;
+  max-width: 100%;
+}
+@media (prefers-reduced-motion: reduce) {
+  .sk3 *,
+  .sk3 *::before,
+  .sk3 *::after {
+    animation-duration: 0s !important;
+    animation-delay: 0s !important;
+    transition-duration: 0s !important;
+  }
+}
+
+/* Keep the action visible while Sprout narrates each camera move. */
+.sk3-story {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: calc(var(--dock) + 14px);
+  width: min(526px, calc(100vw - 32px));
+  z-index: 6;
+  padding: 15px 21px;
+  color: var(--sk-ink);
+  background: var(--sk-paper-2);
+  border: var(--sk-line-bold) solid var(--sk-line);
+  border-radius: 18px 22px 20px 24px;
+  box-shadow: var(--sk-shadow);
+}
+.sk3-story.is-title {
+  width: max-content;
+  max-width: calc(100vw - 36px);
+}
+.sk3-story .sk-wingbadge {
+  padding: 2px;
+  box-shadow: none;
+  border: 0;
+}
+.sk3-dialogue {
+  font-size: clamp(16.5px, 1.9vw, 19px);
+  line-height: 1.4;
+}
+.sk3-dialogue p {
+  margin: 5px 0;
+  min-height: 2.4em;
+}
+.sk3-dialogue strong {
+  font-size: 0.82em;
+  color: var(--sk-ink-soft);
+}
+.sk3-story .sk-bubble-actions {
+  margin-top: 12px;
+  gap: 26px;
+}
+.sk3-story .sk-primary {
+  flex-shrink: 0;
+}
+.sk3-checklist summary {
+  cursor: pointer;
+}
+.sk3-checklist ol {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 0;
+  width: 100%;
+  padding: 14px 16px 14px 46px;
+  max-height: 31vh;
+  overflow: auto;
+  border-radius: 16px;
+  background: var(--sk-paper-2);
+  border: var(--sk-line-w) solid var(--sk-line);
+}
+.sk3-topics {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.sk3-topics .sk-chip {
+  font-size: 13px;
+  padding: 4px 8px;
+}
+.sk3-topics [aria-pressed="true"] {
+  background: var(--sk-highlight);
+  color: #222334;
+}
+.sk3-record {
+  display: block;
+  font: 13px/1.4 var(--sk-mono);
+  overflow-wrap: anywhere;
+}
+.sk3 .sk-hud-wing[hidden] {
+  display: none;
+}
+@media (max-height: 520px) {
+  .sk3-story {
+    bottom: calc(var(--dock) + 8px);
+    left: 14px;
+    transform: none;
+    width: min(380px, 55vw);
+    padding: 9px 12px;
+  }
+  .sk3-story .sk-bubble-actions {
+    margin-top: 4px;
+  }
+}
+.sk3-drawing {
+  text-align: center;
+  margin: auto auto 0;
+  width: min(100%, 538px);
+  padding: 15px;
+  border: 2px dashed currentColor;
+  border-radius: 12px;
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  font-size: 16px;
+}
+.sk3-drawing strong {
+  font-size: 21px;
+}
+.sk3-drawing svg {
+  width: 100%;
+  max-height: 19vh;
+}
+.sk3-drawing + .sk3-board-body {
+  flex: 0 0 auto;
+  margin: 0 auto auto;
+  max-width: 538px;
+  width: 100%;
+}
+
+/* ------------------------------------------------------- Sprout's note */
+
+/* Adaptive learning: the tutor's note for this question, taped to the board
+   below the question, like the classic view's note under the question. No
+   outline; paper, tape and a soft shadow set it apart. */
+.sk-note {
+  position: relative;
+  margin-top: 6px;
+  padding: 20px 18px 14px;
+  border-radius: 4px 4px 18px 4px;
+  background: #fff3b8;
+  color: #2a2433;
+  box-shadow: 0 1px 0 rgba(42, 36, 51, 0.08), 0 12px 24px -14px rgba(42, 36, 51, 0.5);
+  rotate: -0.35deg;
+  animation: sk-note-land 0.6s cubic-bezier(0.3, 1.4, 0.5, 1) both;
+}
+
+.sk-stage.is-dark .sk-note {
+  background: #2f4b40;
+  color: #f4f1e6;
+  box-shadow: inset 4px 0 0 #f1d66a, 0 14px 26px -14px rgba(0, 0, 0, 0.75);
+}
+
+.sk-note-tape {
+  position: absolute;
+  top: -8px;
+  left: 50%;
+  width: 64px;
+  height: 18px;
+  translate: -50% 0;
+  rotate: -3deg;
+  background: rgba(255, 255, 255, 0.5);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
+}
+
+.sk-stage.is-dark .sk-note-tape {
+  background: rgba(241, 214, 106, 0.55);
+}
+
+.sk-note header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+
+.sk-note header strong {
+  font-size: 17.5px;
+  line-height: 1.1;
+}
+
+.sk-note-face svg {
+  display: block;
+  width: 62px;
+  height: auto;
+}
+
+.sk-note-body {
+  font-size: 16px;
+  line-height: 1.5;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.sk-note-body > :first-child {
+  margin-top: 0;
+}
+
+.sk-note-body > :last-child {
+  margin-bottom: 0;
+}
+
+.sk-note.is-writing {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 18px;
+  opacity: 0.96;
+}
+
+.sk-note-line {
+  flex: 1;
+  font-size: 15px;
+  line-height: 1.25;
+}
+
+.sk-note.is-nudge {
+  animation: sk-note-nudge 0.5s ease-in-out 2;
+}
+
+.sk-note-scribble {
+  display: flex;
+  gap: 5px;
+  width: 70px;
+  height: 14px;
+  align-items: center;
+}
+
+.sk-note-scribble i {
+  height: 3px;
+  flex: 1;
+  border-radius: 3px;
+  background: currentColor;
+  opacity: 0.5;
+  transform-origin: 0 50%;
+  animation: sk-note-write 1.5s ease-in-out infinite;
+}
+
+.sk-note-scribble i:nth-child(2) {
+  animation-delay: 0.25s;
+}
+
+.sk-note-scribble i:nth-child(3) {
+  animation-delay: 0.5s;
+}
+
+@keyframes sk-note-land {
+  from {
+    opacity: 0;
+    translate: 0 -14px;
+    rotate: 3deg;
+  }
+}
+
+@keyframes sk-note-nudge {
+  0%,
+  100% {
+    rotate: -0.35deg;
+  }
+  30% {
+    rotate: -2.5deg;
+  }
+  65% {
+    rotate: 2deg;
+  }
+}
+
+@keyframes sk-note-write {
+  0% {
+    transform: scaleX(0.1);
+  }
+  60%,
+  100% {
+    transform: scaleX(1);
+  }
+}
+
+/* ------------------------------------------------------------ check-ins */
+
+.sk-checkin {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.sk-checkin-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.sk-checkin-head > div {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+}
+
+.sk-checkin-head strong {
+  font-size: 21px;
+  line-height: 1.05;
+}
+
+.sk-checkin-step {
+  font-size: 13px;
+  color: var(--sk-ink-soft);
+}
+
+.sk-checkin-icon {
+  width: 46px;
+  height: 46px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  padding: 3px;
+  border: var(--sk-line-w) solid var(--sk-line);
+  border-radius: 14px 18px 15px 19px / 18px 14px 19px 15px;
+  background: var(--tone-yellow);
+  color: #2a2433;
+}
+
+.sk-checkin.is-radio .sk-checkin-icon {
+  background: var(--tone-cyan);
+}
+
+.sk-checkin.is-fund .sk-checkin-icon {
+  background: var(--tone-orange);
+}
+
+.sk-checkin-face svg {
+  display: block;
+  width: 70px;
+  height: auto;
+}
+
+.sk-checkin-line {
+  margin: 0;
+  font-size: clamp(16px, 1.85vw, 18px);
+  line-height: 1.4;
+}
+
+.sk-checkin-choices {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.sk-checkin-choices .sk-chip {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0;
+  padding: 6px 10px;
+  text-align: left;
+  line-height: 1.1;
+}
+
+.sk-checkin-choices .sk-chip strong {
+  font-size: 15px;
+}
+
+.sk-checkin-choices .sk-chip span {
+  font-size: 13px;
+  color: var(--sk-ink-soft);
+}
+
+.sk-checkin-choices .sk-chip[aria-checked="true"] {
+  background: var(--sk-highlight);
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 var(--sk-shadow-ink);
+}
+
+.sk-checkin-choices .sk-chip[aria-checked="true"] strong::before {
+  content: "✓ ";
+}
+
+.sk-checkin-goals {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 15px;
+}
+
+.sk-checkin-goals > span {
+  flex: 1;
+}
+
+.sk-checkin-goals .sk-chip {
+  min-height: 34px;
+  min-width: 38px;
+  justify-content: center;
+  padding: 0 8px;
+  font-size: 18.5px;
+  line-height: 1;
+}
+
+.sk-checkin-goals .sk-chip:disabled {
+  opacity: 0.4;
+}
+
+.sk-checkin-goals output {
+  min-width: 34px;
+  text-align: center;
+  font-size: 22px;
+  font-weight: 600;
+}
+
+.sk-checkin-note {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--sk-ink-soft);
+}
+
+.sk-checkin-note.is-good {
+  color: var(--sk-good);
+  font-weight: 600;
+}
+
+.sk-checkin-do {
+  align-self: flex-start;
+  background: var(--sk-highlight);
+  font-size: 16px;
+}
+
+@media (max-width: 719px) {
+  .sk-checkin-head strong {
+    font-size: 18.5px;
+  }
+  .sk-checkin-face {
+    display: none;
+  }
+  .sk-checkin-choices .sk-chip {
+    padding: 5px 7px;
+  }
+  .sk-checkin-choices .sk-chip strong {
+    font-size: 13px;
+  }
+  .sk-checkin-choices .sk-chip span {
+    font-size: 13px;
+  }
+}
