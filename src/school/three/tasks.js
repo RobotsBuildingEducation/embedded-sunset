@@ -30,7 +30,8 @@ export class Site {
     this.built = new Set();
     this.batch(this.built);
     this.cranes = [];
-    this.obstacles = landscape(this.root, this.kit, this.cranes);
+    this.landscape = landscape(this.root, this.kit, this.cranes);
+    this.obstacles = this.landscape.obstacles;
     this.pool = new Map();
     this.effects = group(this.root, 0, 0, 0);
     this.flakes = Array.from({ length: 36 }, (_, i) =>
@@ -82,7 +83,8 @@ export class Site {
     e.sun.intensity = e.dark ? 1.65 : 2.02;
     e.hemi.intensity = e.dark ? 1.64 : 1.87;
     e.outlineUniforms.uThickness.value = e.mobile ? 0.82 : 1.18;
-    this.outline.color.set(e.dark ? 0x78f7ff : 0x13658c);
+    this.guideColor = e.dark ? 0x78f7ff : 0x13658c;
+    this.outline.color.set(this.guideColor);
   }
 
   progress(jobs, upTo) {
@@ -211,7 +213,11 @@ export class Task {
       if (this.id === 2) angle = -0.84;
       if (this.bots.some((b) => b.role === "H")) focus.y += 0.56;
     }
-    if (this.id >= 39 && this.id <= 54) pitch = 0.075;
+    if (this.id >= 39 && this.id <= 54) {
+      pitch = 0.075;
+      // In portrait the plotter waits several metres in front of the wall.
+      if (w < h) angle *= 0.2;
+    }
     if (this.id >= 90 && this.id <= 97) pitch = 0.03;
     if (this.id === 6 && mode === "action") {
       angle = -0.49;
@@ -273,12 +279,17 @@ export class Task {
       band = (top - bottom) / 2;
     } else span /= 1 - inset;
     const distance = span / (2 * Math.tan((this.engine.camera.fov * Math.PI) / 360));
+    const shift = mode === "arrive" ? -0.136 : board ? -0.044 : mode === "complete" ? -0.044 : -0.031;
+    const elevation = span * (room ? band : shift - inset / 2);
+    // On tall screens the dialogue and report can push a low camera
+    // below the painted ground. Keep its line of sight over the verge.
+    const minRise = distance * 0.16 - focus.y - Math.min(elevation, 0);
+    if (minRise > 0) pitch = Math.max(pitch, Math.asin(Math.min(1, minRise / distance)));
     const normal = V(Math.sin(angle) * Math.cos(pitch), Math.sin(pitch), Math.cos(angle) * Math.cos(pitch));
     const right = V(Math.cos(angle), 0, -Math.sin(angle));
     const up = V().crossVectors(normal, right);
     if (board) focus.addScaledVector(right, -span * aspect * (1 - usable) * 0.49);
-    const shift = mode === "arrive" ? -0.136 : board ? -0.044 : mode === "complete" ? -0.044 : -0.031;
-    focus.addScaledVector(up, span * (room ? band : shift - inset / 2));
+    focus.addScaledVector(up, elevation);
     return { position: focus.clone().addScaledVector(normal, distance), target: focus };
   }
 
@@ -295,7 +306,7 @@ export class Task {
       (t) => {
         if (this.site.task !== this || this.state !== "waiting") return;
         this.jam = t === 1 ? 0 : Math.sin(t * Math.PI);
-        this.site.outline.color.set(t < 0.9 ? 0xff463a : this.engine.dark ? 0x78f7ff : 0x13658c);
+        this.site.outline.color.set(t < 0.9 ? 0xff463a : this.site.guideColor);
       },
       { tag: "fumble" },
     );

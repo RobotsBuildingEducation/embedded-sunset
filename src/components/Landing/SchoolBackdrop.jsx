@@ -19,6 +19,7 @@ export default function SchoolBackdrop({ language, dark, narrow, cardRef, cover 
   const showRef = useRef(null);
   const [on, setOn] = useState(false);
   const [failed, setFailed] = useState(false);
+  const painted = new URLSearchParams(globalThis.location?.search).get("hero") !== "classic";
 
   useEffect(() => {
     const host = hostRef.current;
@@ -30,6 +31,7 @@ export default function SchoolBackdrop({ language, dark, narrow, cardRef, cover 
     let show;
     try {
       show = new Showcase(host, {
+        painted,
         steps: steps[language] || steps.en,
         stepsEn: steps.en,
         language,
@@ -74,7 +76,7 @@ export default function SchoolBackdrop({ language, dark, narrow, cardRef, cover 
       showRef.current = null;
       setOn(false);
     };
-  }, [language, narrow, failed]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [language, narrow, failed, painted]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     showRef.current?.setDark(dark);
@@ -85,5 +87,5 @@ export default function SchoolBackdrop({ language, dark, narrow, cardRef, cover 
   }, [cover]);
 
   if (failed) return null;
-  return <div className={"lp-scene" + (on ? " is-on" : "")} ref={hostRef} aria-hidden="true" />;
+  return <div className={`lp-scene${painted ? " is-painted" : ""}${on ? " is-on" : ""}`} ref={hostRef} aria-hidden="true" />;
 }

@@ -4,7 +4,7 @@ import { clamp, smooth } from "./motion.js";
 
 // Survey paint follows the actual foundation edges. Each strip is drawn
 // from one endpoint, in walking order around that part of the lot.
-function chalk(site, model, color, divisions) {
+function chalk(site, model, color, divisions, ink) {
   const group = new THREE.Group();
   site.root.add(group);
   const { x, z } = model.center,
@@ -17,6 +17,7 @@ function chalk(site, model, color, divisions) {
     const length = Math.hypot(x1 - x0, z1 - z0);
     edge.start = V(x0, 0.055, z0);
     edge.end = V(x1, 0.055, z1);
+    if (ink) site.kit.box(edge, ink, length / 2, -0.006, 0, length, 0.018, width * 1.8, 0, false);
     site.kit.box(edge, color, length / 2, 0, 0, length, 0.022, width, 0, false);
     group.add(edge);
   };
@@ -61,10 +62,12 @@ export class Survey {
   constructor(world) {
     this.world = world;
     const { site } = world;
+    const paint = world.paint ? new THREE.MeshBasicMaterial({ color: 0xffe998 }) : 0x087e9a;
+    const ink = world.paint && new THREE.MeshBasicMaterial({ color: 0x30204c });
     this.stripes = [
-      chalk(site, site.models[1], 0x087e9a, 1),
-      chalk(site, site.models[18], 0x087e9a, 4),
-      chalk(site, site.models[107], 0x087e9a, 2),
+      chalk(site, site.models[1], paint, 1, ink),
+      chalk(site, site.models[18], paint, 4, ink),
+      chalk(site, site.models[107], paint, 2, ink),
     ];
     this.tip = V();
     const cyan = site.kit.glow(0x3feaff);

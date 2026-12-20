@@ -121,7 +121,7 @@ class Robot extends THREE.Group {
 /* ------------------------------------------------------------- Sprout */
 
 export class Sprout extends Robot {
-  constructor(engine) {
+  constructor(engine, paint) {
     super(engine, "Sprout");
     this.headHeight = 3.1;
     this.part(box(1.3, 0.26, 0.8, 0.08), "steel", [0, 0.38, 0]);
@@ -133,11 +133,11 @@ export class Sprout extends Robot {
     this.head = new THREE.Group();
     this.head.position.set(0, 1.62, 0);
     this.body.add(this.head);
-    this.part(box(1.7, 1.32, 0.5, 0.16), "paper", [0, 0, 0], { parent: this.head });
-    const face = screen(engine, 1.42, 1.04, "sprout");
+    this.casing = this.part(box(1.7, 1.32, 0.5, 0.16), "paper", [0, 0, 0], { parent: this.head });
+    const face = paint ? paint.display(this, 1.42, 1.04) : screen(engine, 1.42, 1.04, "sprout");
     face.position.set(0, 0, 0.256);
     this.head.add(face);
-    this.faces.push(face);
+    if (!paint) this.faces.push(face);
 
     // The flower grows out of the antenna and droops when Sprout is sad.
     this.stalk = new THREE.Group();
@@ -363,15 +363,15 @@ export function makeCrew(engine, crew) {
 const STUDENT_TONES = ["pink", "cyan", "yellow", "green", "purple", "orange", "blue", "mint"];
 
 export class Student extends Robot {
-  constructor(engine, index = 0) {
+  constructor(engine, index = 0, paint) {
     super(engine, "Student");
     this.headHeight = 1.3;
     const tone = STUDENT_TONES[index % STUDENT_TONES.length];
     this.part(capsule(0.34, 0.4), tone, [0, 0.62, 0]);
-    const face = screen(engine, 0.44, 0.3, "sprout");
+    const face = paint ? paint.display(this, 0.48, 0.32) : screen(engine, 0.44, 0.3, "sprout");
     face.position.set(0, 0.72, 0.335);
     this.body.add(face);
-    this.faces.push(face);
+    if (!paint) this.faces.push(face);
     this.part(cyl(0.025, 0.025, 0.3, 6), "night", [0, 1.15, 0], { outline: false });
     this.part(sphere(0.07), tone, [0, 1.32, 0]);
     this.seed = index * 1.7;

@@ -13,15 +13,26 @@ const SCENES = [1, 7, 17, 19, 40, 58, 61, 100, 106, 109, 112, 136, 139, 149];
 const PULL = 1.6;
 const MIN_SPAN = 11;
 
+// Width of the crew plus breathing room in each opening portrait,
+// measured in multiples of the builder rig's scale.
+const PORTRAIT_WIDTH = new Map([
+  [1, 3.32],
+  [7, 5.55],
+  [40, 2.58],
+  [106, 4.02],
+  [112, 3.48],
+]);
+
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 export class Showcase {
   // `frame()` returns the rectangle the sign-in card covers, in the host's
   // pixels, or null when the card is not beside the scene (phones).
-  constructor(host, { steps, stepsEn, language, dark, narrow, frame, onFade }) {
+  constructor(host, { steps, stepsEn, language, dark, narrow, frame, onFade, painted }) {
     this.plan = buildPlan(steps, stepsEn);
-    this.world = new SchoolWorld(host, { plan: this.plan, steps, language, dark, narrow });
+    this.world = new SchoolWorld(host, { plan: this.plan, steps, language, dark, narrow, painted });
     this.engine = this.world.engine;
+    this.paint = this.world.paint;
     this.frame = frame;
     this.onFade = onFade;
     this.run = 0;
@@ -30,7 +41,8 @@ export class Showcase {
     this.engine.onResize = () => {
       if (!this.world.task) return;
       this.engine.cancel("push");
-      this.aim(this.world.task, 0);
+      if (this.portrait) this.portraitShot(this.world.task);
+      else this.aim(this.world.task, 0);
     };
   }
 
@@ -40,12 +52,29 @@ export class Showcase {
     const e = this.engine;
     const base = task.shot("action");
     const back = base.position.clone().sub(base.target);
-    // Portrait shots are already wide enough to show the campus.
     const narrow = this.world.narrow;
-    const fit = base.position.distanceTo(base.target) * (narrow ? 1 : PULL);
+    let fit = back.length() * (narrow ? 1 : PULL);
+    // Keep the ground work readable while leaving room for the skyline.
+    if (this.paint && task.id === 1) {
+      back.y = Math.hypot(back.x, back.z) * 0.39;
+      base.target.y += 1.35;
+    }
+    if (this.paint && task.id === 40) {
+      // Look over the flowers and keep Inky in frame on phones.
+      back.y = Math.hypot(back.x, back.z) * 0.23;
+    }
+    if (this.paint && narrow && (task.id === 40 || task.id === 149)) {
+      // The crew is several metres closer than the wall and the ribbon.
+      fit *= 1.22;
+    }
     const least = (narrow ? MIN_SPAN * 0.6 : MIN_SPAN) / (2 * Math.tan((e.camera.fov * Math.PI) / 360));
     back.setLength(Math.max(fit, least));
-    const target = base.target.clone();
+    return this.frameShot(base.target, back);
+  }
+
+  frameShot(center, back) {
+    const e = this.engine;
+    const target = center.clone();
     const rect = this.frame?.();
     if (rect && e.width > 0) {
       const span = 2 * back.length() * Math.tan((e.camera.fov * Math.PI) / 360);
@@ -60,6 +89,34 @@ export class Showcase {
   aim(task, ms) {
     const { position, target } = this.shot(task);
     return this.engine.fly(position, target, ms);
+  }
+
+  // Start close enough to read the lead builder's expression. The same
+  // rig stays in the shot as the camera backs out to reveal its job.
+  portraitShot(task) {
+    const e = this.engine;
+    const subject = task.bots[0];
+    const center = subject.root.position.clone();
+    const paver = subject.role === "P";
+    const paired = task.bots.length === 2;
+    if (paired) center.lerp(task.bots[1].root.position, 0.5);
+    if (paver) {
+      center.x += 0.3 * task.size;
+      center.y += (this.world.narrow ? 0.38 : 0.18) * task.size;
+    }
+    const rect = this.frame?.();
+    const freeAspect = Math.max(1, e.width - (rect ? rect.x + rect.w : 0)) / Math.max(1, e.height);
+    const width = PORTRAIT_WIDTH.get(task.job.index);
+    const span = task.size * Math.max(paired ? 3.75 : 3.24, width / freeAspect);
+    const distance = span / (2 * Math.tan((e.camera.fov * Math.PI) / 360));
+    // Narrow columns move the camera across the near flower bed at z=9.
+    // Lift it over the flowers while keeping the crew's size on screen.
+    const lift = Math.max(0, Math.min(1, (distance + center.z - 8.25) / 1.1));
+    const angle = paver ? (this.world.narrow ? 0.2 : 0.33) : 0.09;
+    const pitch = (paver ? 0.04 : 0.085) + lift * Math.max(0, (3.35 - center.y) / 9);
+    const back = new Vector3(angle, pitch, 1).setLength(distance);
+    const { position, target } = this.frameShot(center, back);
+    e.fly(position, target, 0);
   }
 
   // A slow push towards the work while the crew builds it.
@@ -90,10 +147,38 @@ export class Showcase {
         w.progress(index, false);
         const task = w.prepareTask(job);
         if (!task) continue;
-        await this.aim(task, 0);
-        this.onFade?.(true);
-        // The crew arrives at the dashed outline, then builds.
-        await this.engine.wait(1500);
+        this.portrait = this.paint && PORTRAIT_WIDTH.has(index);
+        if (this.portrait) {
+          this.engine.finish("trip");
+          task.tick(this.engine.time / 1000);
+          this.portraitShot(task);
+          if (index === 1) {
+            // Paver looks up at the swinging bird, then settles back
+            // onto the tracks before the paving run begins.
+            const { cab } = task.bots[0];
+            this.engine.tween(
+              2250,
+              (t) => {
+                const tilt = Math.sin(Math.PI * t) ** 2;
+                cab.rotation.set(-0.086 * tilt, 0.15 * tilt, 0.048 * tilt);
+              },
+              { delay: 680, tag: "glance" },
+            );
+          }
+          this.onFade?.(true);
+          await this.engine.wait(2050);
+          if (!alive()) return;
+          this.portrait = false;
+          const { position, target } = this.shot(task);
+          await this.engine.fly(position, target, 2200, {
+            tag: "push",
+            easing: (t) => (Math.pow(4, 0.5 - 0.5 * Math.cos(Math.PI * t)) - 1) / 3,
+          });
+        } else {
+          await this.aim(task, 0);
+          this.onFade?.(true);
+          await this.engine.wait(1500);
+        }
         if (!alive()) return;
         await Promise.all([w.perform(job, undefined, null), this.closer(task, 5200)]);
         if (!alive()) return;

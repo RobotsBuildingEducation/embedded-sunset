@@ -8,6 +8,7 @@ import { boardDrawing } from "./exhibits.js";
 import { exhibitFor } from "../plan.js";
 import { sample } from "./motion.js";
 import { V } from "./kit.js";
+import { PaintedSite } from "./painted/paint.js";
 import { Survey } from "./survey.js";
 
 const BOARD_BOTTOM = 0.95;
@@ -18,7 +19,7 @@ const rbox = (w, h, d, r = 0.08) => new RoundedBoxGeometry(w, h, d, 2, r);
 // There is one fixed campus. The introduction, board and map are camera
 // positions on it. The station index still groups the learner's answers.
 export class SchoolWorld {
-  constructor(host, { plan, steps, language = "en", dark = false, narrow = false }) {
+  constructor(host, { plan, steps, language = "en", dark = false, narrow = false, painted = true }) {
     this.plan = plan;
     this.steps = steps;
     this.language = language;
@@ -31,6 +32,7 @@ export class SchoolWorld {
     this.scene.add(e.camera);
     this.site = new Site(this);
     this.site.show(true);
+    this.paint = painted ? new PaintedSite(this) : null;
     this.students = [];
     this.exhibits = new Map();
     this.buildBoard();
@@ -41,7 +43,8 @@ export class SchoolWorld {
     foreground.scale.setScalar(0.23);
     foreground.add(this.board);
     e.camera.add(foreground);
-    this.sprout = new Sprout(e);
+    this.sprout = new Sprout(e, this.paint);
+    this.paint?.actor(this.sprout);
     this.sprout.visible = false;
     this.site.root.add(this.sprout);
     e.addTicker((t) => {
@@ -74,7 +77,6 @@ export class SchoolWorld {
     this.board.add(this.boardFrame);
     this.panelFrame = new THREE.Group();
     this.boardPanel.add(this.panelFrame);
-    this.frameMat = e.mat("steel");
     this.layoutBoard(this.boardSize.w, this.boardSize.h);
   }
 
@@ -90,6 +92,7 @@ export class SchoolWorld {
       });
     }
     const t = 0.12;
+    this.frameMat = this.paint ? this.paint.coat(e.mat(e.dark ? 0x4564a3 : 0x278184), "PIECE") : e.mat("steel");
     const add = (geometry, x, y, z, tone = this.frameMat, parent = this.panelFrame) => {
       const mesh = e.inked(geometry, typeof tone === "string" ? e.mat(tone) : tone);
       mesh.position.set(x, y, z);
@@ -159,6 +162,7 @@ export class SchoolWorld {
       this.clearStudents();
       this.task?.dispose();
       this.task = modelFor(job) ? new Task(this.site, job) : null;
+      this.paint?.prepare(this.task);
       this.task?.enter();
     }
     return this.task;
@@ -278,7 +282,8 @@ export class SchoolWorld {
     const x = roomIndex === 1 ? -18 : roomIndex === 5 ? 20 : 0;
     const engine = this.engine;
     for (let i = this.students.length; i < count; i++) {
-      const student = new Student(engine, i);
+      const student = new Student(engine, i, this.paint);
+      this.paint?.actor(student, i);
       this.students.push(student);
       this.site.root.add(student);
       engine.addTicker((t) => student.visible && student.tick(engine.reducedMotion ? 0 : t));
@@ -302,6 +307,7 @@ export class SchoolWorld {
   setDark(dark) {
     this.engine.dark = dark;
     this.site.show(true);
+    this.paint?.setDark(dark);
     this.boardTexture.redraw();
     this.layoutBoard(this.boardSize.w, this.boardSize.h);
   }

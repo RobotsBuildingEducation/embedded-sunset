@@ -98,6 +98,21 @@ test("all 149 assemblies and pilots move, finish at their model transforms and r
         track.piece.updateMatrix();
         assert.ok(track.piece.matrix.elements.every(Number.isFinite), label);
       }
+      // Dialogue and the answer report reserve part of the viewport.
+      // Even the lowest classroom camera must clear the painted verge.
+      for (const [width, height, inset] of [
+        [320, 820, 194],
+        [932, 430, 158],
+        [1280, 800, 162],
+      ]) {
+        Object.assign(engine, { width, height, inset });
+        for (const mode of ["arrive", "action", "complete", "board"]) {
+          const frame = width > 960 ? { rect: { x: 20, w: width * 0.55 } } : null;
+          const { position } = task.shot(mode, frame);
+          assert.ok(position.y > Math.max(0.4, 0.11 * position.z), label + " clears the verge on " + mode);
+        }
+      }
+      delete engine.inset;
       const paths = task.bots.map(() => []);
       const shots = [
         [1280, 800],

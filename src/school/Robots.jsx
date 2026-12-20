@@ -7,35 +7,30 @@ import { Boil, box, dot, oval, pen, penCurve, scribbleEl, shape } from "./Ink.js
 const MOODS = ["idle", "talk", "happy", "sad", "think", "work"];
 const safeMood = (mood) => (MOODS.includes(mood) ? mood : "idle");
 
-function eyes(rnd, { left, right, y, rx = 6, ry = 10, mood, tilt = true }) {
-  const out = [];
-  if (mood === "happy") {
-    for (const x of [left, right]) out.push(penCurve(rnd, [[x - rx - 1, y + 3], [x, y - ry + 2], [x + rx + 1, y + 3]], "sk-bold"));
-    return out;
-  }
-  if (mood === "sad") {
-    for (const x of [left, right]) {
-      out.push(penCurve(rnd, [[x - rx, y - 2], [x, y + 4], [x + rx, y - 2]], "sk-bold"));
-    }
-    out.push(...oval(rnd, right + rx + 2, y + 9, 2.2, 3.2, "cyan"));
-    return out;
-  }
-  const look = mood === "think" ? [2, -4] : mood === "work" ? [0, 2] : [0, 0];
-  for (const x of [left, right]) {
-    const skew = tilt ? (x === left ? -1.5 : 1.5) : 0;
-    out.push(...oval(rnd, x + skew, y, rx, ry, "eyewhite", { cls: "sk-bold" }));
-    out.push(
+// The small crew portraits use the same simple light shapes as the
+// 3D visors. Round caps keep a smile legible at board-icon size.
+export function SignalEyes({ left, right, y, rx = 6, mood }) {
+  const arc = mood === "happy" || mood === "sad";
+  const dy = mood === "sad" ? -1 : 1;
+  return (right === undefined ? [left] : [left, right]).map((x) =>
+    arc ? (
+      <path
+        key={`light-${x}`}
+        className="sk-eye-arc"
+        strokeWidth={rx * 0.68}
+        d={`M${x - rx} ${y + dy * rx * 0.26}q${rx} ${-dy * rx * 1.4} ${2 * rx} 0`}
+      />
+    ) : (
       <ellipse
-        key={`p${x}`}
-        className="sk-pupil"
-        cx={x + skew + look[0]}
-        cy={y + look[1]}
-        rx={rx * 0.42}
-        ry={ry * 0.42}
-      />,
-    );
-  }
-  return out;
+        key={`light-${x}`}
+        className="sk-eye-light"
+        cx={x}
+        cy={y}
+        rx={rx}
+        ry={rx * (mood === "think" && x === right ? 0.55 : 1.17)}
+      />
+    ),
+  );
 }
 
 function mouth(rnd, x, y, mood, width = 8) {
@@ -110,7 +105,7 @@ function sproutArt(mood, reaching) {
       ...box(rnd, 23, 50, 74, 56, "screen", { round: 8 }),
       pen(rnd, [[30, 58], [40, 54]], "sk-glare"),
       <g key="face" className="sk-face">
-        {eyes(rnd, { left: 47, right: 73, y: 76, rx: 7, ry: 12, mood })}
+        <SignalEyes left={47} right={73} y={76} rx={7} mood={mood} />
         {mouth(rnd, 60, 97, mood, 7)}
         {mood === "think" && [dot(52, 99, 1.8), dot(60, 99, 1.8), dot(68, 99, 1.8)]}
       </g>,
@@ -147,11 +142,7 @@ const hoistArt = (mood) => (rnd) => [
   ...box(rnd, 24, 88, 70, 48, "yellow", { gap: 9, round: 6 }),
   ...oval(rnd, 40, 84, 5, 5, "orange"),
   ...oval(rnd, 54, 111, 15, 15, "screen"),
-  ...(mood === "happy"
-    ? [penCurve(rnd, [[46, 114], [54, 104], [62, 114]], "sk-bold")]
-    : mood === "sad"
-      ? [penCurve(rnd, [[46, 108], [54, 114], [62, 108]], "sk-bold")]
-      : [<ellipse key="pupil" className="sk-pupil" cx={mood === "think" ? 58 : 54} cy={mood === "think" ? 106 : 111} rx={5} ry={6} />]),
+  <SignalEyes key="lights" left={54} y={111} rx={7} mood={mood} />,
   ...mouth(rnd, 80, 124, mood, 5),
 ];
 
@@ -174,7 +165,8 @@ const stencilArt = (mood) => (rnd) => [
     { gap: 6 },
   ),
   ...box(rnd, 20, 68, 80, 70, "cyan", { gap: 12, round: 6 }),
-  ...eyes(rnd, { left: 44, right: 76, y: 92, rx: 7, ry: 8, mood, tilt: false }),
+  ...box(rnd, 29, 76, 62, 30, "screen", { round: 8 }),
+  <SignalEyes key="lights" left={44} right={76} y={92} rx={7} mood={mood} />,
   ...box(rnd, 34, 112, 52, 6, "night"),
   ...box(rnd, 40, 116, 40, 30, "paper"),
   ...shape(
@@ -203,7 +195,7 @@ const pixelArt = (mood) => (rnd) => [
   pen(rnd, [[60, 76], [60, 86]], "sk-bold"),
   ...oval(rnd, 60, 52, 26, 25, "pink"),
   ...box(rnd, 40, 42, 40, 22, "screen", { round: 6 }),
-  ...eyes(rnd, { left: 52, right: 68, y: 53, rx: 3.6, ry: 5.2, mood, tilt: false }),
+  <SignalEyes key="lights" left={52} right={68} y={53} rx={3.6} mood={mood} />,
   ...box(rnd, 42, 22, 9, 9, "yellow"),
   ...box(rnd, 55, 19, 9, 9, "cyan"),
   ...box(rnd, 68, 22, 9, 9, "green"),
@@ -246,7 +238,8 @@ const voltArt = (mood) => (rnd) => [
   ...box(rnd, 40, 110, 40, 7, "green"),
   ...box(rnd, 40, 121, 40, 7, "green"),
   ...box(rnd, 40, 132, 40, 6, mood === "sad" ? "red" : "green"),
-  ...eyes(rnd, { left: 49, right: 71, y: 78, rx: 6.5, ry: 8, mood, tilt: false }),
+  ...box(rnd, 39, 63, 42, 28, "screen", { round: 7 }),
+  <SignalEyes key="lights" left={49} right={71} y={78} rx={6.5} mood={mood} />,
   ...mouth(rnd, 60, 96, mood, 6),
 ];
 
@@ -284,9 +277,8 @@ export function StudentBot({ tone = 0, size = 34, className = "", style }) {
           pen(rnd, [[20, 10], [20, 4]]),
           ...oval(rnd, 20, 4, 2.6, 2.6, color),
           ...box(rnd, 6, 10, 28, 30, color, { round: 9, gap: 8 }),
-          dot(15, 22, 2.4, "sk-pupil"),
-          dot(25, 22, 2.4, "sk-pupil"),
-          penCurve(rnd, [[15, 30], [20, 33], [25, 30]]),
+          ...box(rnd, 9, 16, 22, 14, "screen", { round: 4 }),
+          <SignalEyes key="lights" left={15} right={25} y={23} rx={2.9} mood="happy" />,
           pen(rnd, [[14, 40], [12, 50]], "sk-bold sk-leg-l"),
           pen(rnd, [[26, 40], [28, 50]], "sk-bold sk-leg-r"),
         ]}
@@ -309,7 +301,7 @@ export function BitBlock({ shape: kind = "square", tone = "green", size = 36, cl
             ? [penCurve(rnd, [[13, 24], [17, 18], [21, 24]], "sk-bold"), penCurve(rnd, [[23, 24], [27, 18], [31, 24]], "sk-bold")]
             : mood === "sad"
               ? [pen(rnd, [[13, 18], [20, 25]], "sk-bold"), pen(rnd, [[20, 18], [13, 25]], "sk-bold"), pen(rnd, [[24, 18], [31, 25]], "sk-bold"), pen(rnd, [[31, 18], [24, 25]], "sk-bold")]
-              : [...oval(rnd, 17, 21, 4, 6, "eyewhite"), ...oval(rnd, 27, 21, 4, 6, "eyewhite"), dot(17.5, 22, 1.8, "sk-pupil"), dot(27.5, 22, 1.8, "sk-pupil")]),
+              : [<SignalEyes key="lights" left={17} right={27} y={21} rx={3.4} mood={mood} />]),
         ]}
       />
     </svg>

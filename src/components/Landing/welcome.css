@@ -213,6 +213,13 @@ html[data-theme-mode="dark"] .lp-school {
   z-index: -1;
   background: var(--lp-scene);
 }
+/* Fade through the underpainting between jobs. */
+.lp-scene-sky:has(.is-painted) {
+  background: linear-gradient(#494480, #744669 48%, #bc7046);
+}
+html[data-theme-mode="dark"] .lp-scene-sky:has(.is-painted) {
+  background: linear-gradient(#141839, #24214d 48%, #442447);
+}
 .lp-scene {
   position: absolute;
   inset: 0;

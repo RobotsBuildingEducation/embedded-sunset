@@ -1,6 +1,6 @@
 /* ==========================================================================
-   Robots Building Education: the school. Light mode is a sketchbook page,
-   dark mode is a blueprint. Everything is pen, pencil and marker.
+   Robots Building Education: the school. The school is painted in gouache by day
+   and in indigo and amber at night.
    ========================================================================== */
 
 html.sk-lock,
@@ -56,7 +56,6 @@ html.sk-lock body {
   --tone-cloudoff: #dedfe5;
   --tone-screen: #f0fffb;
   --tone-bezel: #fffdf6;
-  --tone-eyewhite: #ffffff;
   --tone-dirt: #efe5cf;
   --tone-moon: #fff6c8;
   --tone-light: rgba(255, 214, 80, 0.55);
@@ -133,7 +132,6 @@ html.sk-lock body {
   --tone-cloudoff: #3d4a66;
   --tone-screen: #0c1e3d;
   --tone-bezel: #18386a;
-  --tone-eyewhite: #f5fbff;
   --tone-dirt: #0c1f3f;
   --tone-moon: #fff1a8;
   --tone-light: rgba(255, 220, 110, 0.45);
@@ -143,15 +141,28 @@ html.sk-lock body {
 .sk-paper {
   position: absolute;
   inset: 0;
-  background-color: var(--sk-paper);
-  background-image: linear-gradient(var(--sk-grid) 1px, transparent 1px), linear-gradient(90deg, var(--sk-grid) 1px, transparent 1px);
-  background-size: 28px 28px;
+  background: linear-gradient(#677bc4, #f8cbac 49%, #fff0cc);
 }
 
 .sk-stage.is-dark .sk-paper {
-  background-image: radial-gradient(ellipse at 50% 30%, rgba(80, 140, 230, 0.25), transparent 70%),
-    linear-gradient(var(--sk-grid) 1px, transparent 1px), linear-gradient(90deg, var(--sk-grid) 1px, transparent 1px);
-  background-size: 100% 100%, 28px 28px, 28px 28px;
+  background: linear-gradient(#101735, #293675 60%, #7b466b);
+}
+
+.sk-world {
+  --sk-pencil: rgba(46, 27, 65, .32);
+  --tone-roof: #e46240;
+  --tone-wood: #dea358;
+  --tone-blue: #608cd4;
+  --tone-green: #46a87c;
+}
+
+.sk-stage.is-dark .sk-world {
+  --sk-pencil: rgba(209, 221, 255, .28);
+}
+
+.sk-world .sk-piece.is-ghost .sk-ink {
+  stroke: #fff5b5;
+  filter: drop-shadow(1px 1px 1px #231942);
 }
 
 .sk-sr {
@@ -265,7 +276,6 @@ html.sk-lock body {
 .tone-cloudoff.sk-fill { fill: var(--tone-cloudoff); }
 .tone-screen.sk-fill { fill: var(--tone-screen); }
 .tone-bezel.sk-fill { fill: var(--tone-bezel); }
-.tone-eyewhite.sk-fill { fill: var(--tone-eyewhite); }
 .tone-dirt.sk-fill { fill: var(--tone-dirt); }
 .tone-moon.sk-fill { fill: var(--tone-moon); }
 .tone-sky.sk-fill { fill: var(--sk-paper); }
@@ -303,12 +313,10 @@ html.sk-lock body {
 .sk-scribble.tone-pink { stroke: #e046b0; }
 .sk-scribble.tone-faint { stroke: var(--sk-pencil); }
 
-.sk-dot,
-.sk-pupil {
+.sk-dot {
   fill: var(--sk-ink);
 }
 
-.sk-stage.is-dark .sk-pupil,
 .sk-stage.is-dark .sk-dot {
   fill: #0b1730;
 }
@@ -605,6 +613,34 @@ html.sk-lock body {
 .sk-stage.is-dark .sk-arm {
   stroke: #ffd84d;
 }
+
+/* Use the robots' soft signal lights wherever they appear in a lesson. */
+.sk-stage :is(.sk-robot, .sk-student),
+.sk-screenface {
+  --tone-screen: #141c32;
+  --tone-bezel: #244363;
+  --sk-signal: #9bf8dc;
+}
+
+.sk-stage .sk-crew { --sk-signal: #ffe898; }
+
+.sk-eye-light { fill: var(--sk-signal, var(--sk-ink)); }
+.sk-bit .sk-eye-light {
+  fill: #19233d;
+  stroke: #fff2c8;
+  stroke-width: 1;
+}
+
+.sk-eye-arc {
+  stroke: var(--sk-signal, var(--sk-ink));
+  fill: none;
+  stroke-linecap: round;
+}
+
+.sk-stage .sk-face .sk-ink { stroke: var(--sk-signal); }
+.sk-stage .sk-face .sk-mouth-talk,
+.sk-stage .sk-face .sk-dot { fill: var(--sk-signal); }
+.sk-stage .sk-robot .sk-glare { stroke: #476082; }
 
 .sk-glare {
   stroke: rgba(255, 255, 255, 0.9);
@@ -1853,7 +1889,11 @@ html.sk-lock body {
 }
 
 .sk-screen-bar span {
-  padding-bottom: 6px;
+  padding: 3px 8px;
+  margin-bottom: 4px;
+  border-radius: 8px;
+  color: var(--sk-ink);
+  background: var(--sk-paper-2);
 }
 
 .sk-screenface {

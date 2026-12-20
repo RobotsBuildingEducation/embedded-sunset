@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { soundManager } from "../utility/soundManager.js";
 import { Boil, oval, penCurve } from "./Ink.jsx";
+import { SignalEyes } from "./Robots.jsx";
 
 // Pieces both school stages share: the 2D sketch and the 3D school.
 
@@ -141,14 +142,10 @@ export function ScreenFace({ mood }) {
             out.push(...oval(rnd, flower[0] + Math.cos(a) * 6, flower[1] + Math.sin(a) * 6 + (sad ? 2 : 0), 4.2, 3.4, "pink"));
           }
           out.push(...oval(rnd, flower[0], flower[1] + (sad ? 1 : 0), 3.4, 3.4, "yellow"));
-          for (const x of [18, 102]) {
-            if (mood === "happy") out.push(penCurve(rnd, [[x - 7, 34], [x, 24], [x + 7, 34]], "sk-bold"));
-            else if (sad) out.push(penCurve(rnd, [[x - 7, 27], [x, 33], [x + 7, 27]], "sk-bold"));
-            else {
-              out.push(...oval(rnd, x, 28, 6.5, 10, "eyewhite", { cls: "sk-bold" }));
-              out.push(<ellipse key={"p" + x} className="sk-pupil" cx={x + (mood === "think" ? 2 : 0)} cy={mood === "think" ? 24 : 30} rx={2.8} ry={4} />);
-            }
-          }
+          out.push(
+            <rect key="visor" x="11" y="15" width="98" height="28" rx="13" fill="#141c32" stroke="#356080" strokeWidth="2.5" />,
+            <SignalEyes key="lights" left={39} right={81} y={29} rx={5.8} mood={mood} />,
+          );
           return out;
         }}
       />

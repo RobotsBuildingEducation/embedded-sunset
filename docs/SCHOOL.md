@@ -73,11 +73,21 @@ The furthest completed job on this device keeps the rest of the school standing 
 
 ### Display options
 
-The school's typeface is Rubik, loaded by `useSchoolFont` in `shared.jsx` and used on the 3D canvases too (`FONT` in `three/paint.js`). Code stays monospace, and the classic editors and the tutor's notes keep the app's own font. Light mode uses a sunlit campus and whiteboard. Dark mode has a night sky and chalkboard. Reduced motion skips the timed build and shows the result. If WebGL is unavailable or its context is lost, the lesson switches to the simpler 2D sketch. Set `localStorage["rbe.school.stage"] = "2d"` and reload to test it. Remove that key and reload to restore the automatic choice. The top bar also offers the classic question page.
+The school's typeface is Rubik, loaded by `useSchoolFont` in `shared.jsx` and used on the 3D canvases too (`FONT` in `three/paint.js`). Code stays monospace, and the classic editors and the tutor's notes keep the app's own font. Light mode uses a sunlit campus and whiteboard. Dark mode has a night sky and chalkboard. Reduced motion skips the timed build and shows the result. If WebGL is unavailable or its context is lost, the lesson switches to the lighter 2D campus. Its interactive line drawing sits over a seeded SVG landscape from `PaintedBackdrop.jsx`. Set `localStorage["rbe.school.stage"] = "2d"` and reload to test it. Remove that key and reload to restore the automatic choice. The top bar also offers the classic question page.
+
+### Painted campus
+
+`SchoolWorld` shares its art direction across the introduction, construction jobs, map, student parade and landing page. Each world owns a `PaintedSite` in `src/school/three/painted/`. Its `prepare` method moves the brush marks with active parts and returns finished work to the shared campus materials. Theme changes update a shared lighting uniform.
+
+`cel.js` shades the matte navy casings and dark visors. `lights.js` bends the signal lights into smiles, blinks and winks. Builders respond in turn. Sprout and the students use the same lights, with matching SVG shapes for board icons. `pigment.js` binds the shaders. `garden.js` and `strokes.js` build the landscape from seeded, instanced geometry. `mobiles.js` adds jointed birds, hanging lights and fireflies. No texture files are required.
 
 ## The landing page
 
 The signed-out landing page plays a time-lapse of the school behind its sign-in card: the same campus and the same builds as the lessons, one job from each stretch of the course, from the empty lot to the ribbon and the first class (`SCENES` in `three/showcase.js`). It has no board, sound or learner progress. `Landing/SchoolBackdrop.jsx` loads it on its own, frames each build beside the card on wide screens and above it on phones, and stops drawing while the hero is off screen or the tab is hidden (`Engine.pause`). Reduced motion shows one still of the finished school; without WebGL the hero keeps a plain sky. The step and benefit pictures below it are the game's pen drawings (`Landing/LandingArt.jsx`); the page uses no generated images. In development `window.__showcase` is the running time-lapse: set `__showcase.scenes = [61, 149]` and call `__showcase.start()` to watch particular jobs.
+
+Open `/?hero=classic` to compare the original rendering with the same jobs. The switch applies only to the landing page at that URL.
+
+Five jobs open with a portrait before the camera pulls back into the live build. `PORTRAIT_WIDTH` in `three/showcase.js` sets the width of each shot in multiples of the builder scale. Reduced motion skips these moves.
 
 ## Authoring a job
 

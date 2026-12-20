@@ -1,4 +1,5 @@
 import React, { memo, useMemo } from "react";
+import PaintedBackdrop from "./PaintedBackdrop.jsx";
 import { WORLD } from "./campus.js";
 import {
   blob,
@@ -118,14 +119,9 @@ const Scenery = memo(function Scenery({ dark }) {
       />,
     );
   }
-  const groundPts = [
-    [-400, G],
-    [W + 400, G],
-    [W + 400, WORLD.height + 1400],
-    [-400, WORLD.height + 1400],
-  ];
   return (
     <g className="sk-scenery">
+      <PaintedBackdrop dark={dark} />
       {dark ? (
         <g className="sk-moon">
           <path className="sk-fill tone-moon" d={blob(250, 160, 42, 42, rnd)} />
@@ -182,8 +178,6 @@ const Scenery = memo(function Scenery({ dark }) {
           rnd,
         )}
       />
-      <path className="sk-fill tone-dirt" d={fillPath(groundPts, rnd, 0)} />
-      <path className="sk-hatch tone-dirt" d={hatch(groundPts, rnd, { gap: 22, angle: 0.5 })} />
       <path className="sk-ink sk-ground" d={line(0, G, W, G, rnd)} />
       {tufts}
     </g>

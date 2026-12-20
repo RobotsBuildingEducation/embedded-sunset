@@ -583,22 +583,24 @@ export function buildSite(parent, kit, language) {
 // The worksite stays put as the camera follows the crew.
 export function landscape(parent, kit, cranes = []) {
   const { box, ball, bar, drum } = kit;
-  box(parent, 0x95d893, 0, -0.16, -5, 240, 0.26, 150, 0, false);
-  box(parent, 0xffdba1, 0, -0.073, -0.15, 61, 0.13, 13, 0.06, false);
-  box(parent, 0xe6b986, 0, -0.089, 8, 130, 0.13, 3.8, 0.06, false);
+  const grass = box(parent, 0x95d893, 0, -0.16, -5, 240, 0.26, 150, 0, false);
+  const yard = box(parent, 0xffdba1, 0, -0.073, -0.15, 61, 0.13, 13, 0.06, false);
+  const road = box(parent, 0xe6b986, 0, -0.089, 8, 130, 0.13, 3.8, 0.06, false);
+  const grove = group(parent, 0, 0, 0);
+  const rails = [];
   for (let i = 0; i < 34; i++) {
     const x = i * 3.6 - 58,
       h = 3 + Math.sin(i * 7.352) * 1.37;
     const z = -12 - Math.cos(i * 35.12) * 2;
-    drum(parent, 0x864f47, x, 1, z, 0.21, 2, 0.36, 8, false);
-    ball(parent, [0x39a983, 0x54c093, 0x68c775][i % 3], x, h * 0.58 + 1.86, z, 2.05, h * 0.58 + 1, 2.05, false);
+    drum(grove, 0x864f47, x, 1, z, 0.21, 2, 0.36, 8, false);
+    ball(grove, [0x39a983, 0x54c093, 0x68c775][i % 3], x, h * 0.58 + 1.86, z, 2.05, h * 0.58 + 1, 2.05, false);
     if (i % 3 === 0) {
-      ball(parent, 0x7dc7b0, x, 0, -26, 10, h * 2.4, 5, false);
-      for (let j = 0; j < 3; j++) ball(parent, "paper", x + j * 1.8, 8 + h + (j % 2), -19, 2.1, 1, 1, false);
+      ball(grove, 0x7dc7b0, x, 0, -26, 10, h * 2.4, 5, false);
+      for (let j = 0; j < 3; j++) ball(grove, "paper", x + j * 1.8, 8 + h + (j % 2), -19, 2.1, 1, 1, false);
     }
     if (Math.abs(x) < 30) {
       box(parent, trim, x, 0.55, -6, 0.14, 1.19, 0.14);
-      box(parent, 0xffbb57, x, 0.88, -6, 3.58, 0.33, 0.13);
+      rails.push(box(parent, 0xffbb57, x, 0.88, -6, 3.58, 0.33, 0.13));
       box(parent, 0xffbb57, x, 0.36, -6, 3.58, 0.26, 0.13);
     }
   }
@@ -662,5 +664,5 @@ export function landscape(parent, kit, cranes = []) {
       if (parent.visible && crane.visible && !kit.engine.reducedMotion) hook.rotation.z = 0.066 * Math.sin(t * 1.42 + x);
     });
   }
-  return obstacles;
+  return { obstacles, grove, grass, yard, road, rails };
 }

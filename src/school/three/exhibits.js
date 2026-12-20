@@ -235,17 +235,13 @@ export function buildExhibit(engine, spec, { tone = "paper", accent = "#ff4fb8" 
 // The writing on the whiteboard: the question, then the answer once built.
 export function boardDrawing({ title, text, answer, chalk, progress = 1, notes = [] }) {
   return (ctx, w, h) => {
-    ctx.fillStyle = chalk ? "#20342c" : "#fbfdff";
+    // Match the interactive board when a lesson uses the canvas surface.
+    const paper = ctx.createRadialGradient(w * 0.55, h * 0.24, 0, w * 0.55, h * 0.24, w);
+    paper.addColorStop(0, chalk ? "#233950" : "#fffef8");
+    paper.addColorStop(1, chalk ? "#15263e" : "#f6ead5");
+    ctx.fillStyle = paper;
     ctx.fillRect(0, 0, w, h);
-    if (!chalk) {
-      const shine = ctx.createLinearGradient(0, 0, w, h);
-      shine.addColorStop(0, "rgba(220,235,255,0.0)");
-      shine.addColorStop(0.5, "rgba(220,235,255,0.35)");
-      shine.addColorStop(1, "rgba(220,235,255,0.0)");
-      ctx.fillStyle = shine;
-      ctx.fillRect(0, 0, w, h);
-    }
-    const ink = chalk ? "#f4f1e6" : "#1f3a8a";
+    const ink = chalk ? "#f4f1e6" : "#20335a";
     const pad = w * 0.06;
     ctx.textAlign = "left";
     ctx.textBaseline = "top";

@@ -24,10 +24,12 @@ export class Builder {
     this.pod = group(this.root, 0, 0, 0);
     const p = this.pod;
     const electric = glow(light);
+    // Paver can turn its cab independently of the treads and roller.
+    const cab = (this.cab = role === "P" ? group(p, 0, 0, 0) : p);
     this.eyes = [];
     this.rotors = [];
     const eye = (x, y, z, w = 0.061, h = 0.127) => {
-      const pupil = ball(p, electric, x, y, z, w, h, 0.041, false);
+      const pupil = ball(cab, electric, x, y, z, w, h, 0.041, false);
       pupil.userData.radius = h;
       this.eyes.push(pupil);
     };
@@ -55,16 +57,16 @@ export class Builder {
           0.023,
           false,
         );
-      box(p, shell, -0.12, 0.04, 0, 1.28, 0.68, 0.93, 0.18);
-      box(p, dark, -0.12, 0.11, 0.433, 0.94, 0.39, 0.19, 0.1);
+      this.casing = box(cab, shell, -0.12, 0.04, 0, 1.28, 0.68, 0.93, 0.18);
+      this.visor = box(cab, dark, -0.12, 0.11, 0.433, 0.94, 0.39, 0.19, 0.1);
       for (const s of sides) eye(-0.12 + s * 0.18, 0.12, 0.533);
-      drum(p, dark, -0.46, 0.4, 0, 0.13, 0.12);
-      this.beacon = ball(p, glow(0xff6421), -0.46, 0.52, 0, 0.1, 0.125, 0.1);
-      for (let i = 0; i < 3; i++) box(p, ivory, 0.13 + i * 0.12, 0.39, 0, 0.066, 0.028, 0.59, 0, false);
+      drum(cab, dark, -0.46, 0.4, 0, 0.13, 0.12);
+      this.beacon = ball(cab, glow(0xff6421), -0.46, 0.52, 0, 0.1, 0.125, 0.1);
+      for (let i = 0; i < 3; i++) box(cab, ivory, 0.13 + i * 0.12, 0.39, 0, 0.066, 0.028, 0.59, 0, false);
     } else if (role === "H") {
       // Twin ducted fans and a retractable magnetic winch.
-      ball(p, shell, 0, 0, 0, 0.57, 0.49, 0.51);
-      box(p, dark, 0, 0, 0.4, 0.87, 0.48, 0.32, 0.154);
+      this.casing = ball(p, shell, 0, 0, 0, 0.57, 0.49, 0.51);
+      this.visor = box(p, dark, 0, 0, 0.4, 0.87, 0.48, 0.32, 0.154);
       for (const s of sides) {
         eye(0.164 * s, 0.014, 0.56);
         const fan = group(p, 0.77 * s, 0.26, 0);
@@ -81,12 +83,13 @@ export class Builder {
       drum(p, dark, 0, -0.39, 0, 0.22, 0.25);
     } else if (role === "W") {
       // Turbine welder with a single gimballed iris and folding fins.
-      ball(p, shell, 0, 0, 0, 0.51, 0.55, 0.46);
-      drum(p, dark, 0, 0, 0.37, 0.406, 0.26, 0.406, 24).rotation.x = PI / 2;
+      this.casing = ball(p, shell, 0, 0, 0, 0.51, 0.55, 0.46);
+      this.visor = drum(p, dark, 0, 0, 0.37, 0.406, 0.26, 0.406, 24);
+      this.visor.rotation.x = PI / 2;
       hoop(p, ivory, 0, 0, 0.51, 0.345, 0.043);
       hoop(p, electric, 0, 0, 0.52, 0.218, 0.023);
       eye(0, 0, 0.535, 0.128, 0.128);
-      ball(p, glow(0xffffff), -0.061, 0.055, 0.56, 0.043, 0.043, 0.028, false);
+      this.glint = ball(p, glow(0xffffff), -0.061, 0.055, 0.56, 0.043, 0.043, 0.028, false);
       for (const s of sides) {
         box(p, ivory, s * 0.477, -0.04, 0, 0.19, 0.49, 0.39, 0.085);
         box(p, shell, s * 0.624, 0.16, 0, 0.16, 0.64, 0.25, 0.08).rotation.z = -s * 0.42;
@@ -97,10 +100,10 @@ export class Builder {
       ball(p, electric, 0.12, 0.76, 0, 0.08);
     } else if (role === "I") {
       // Floating ink plotter, with transparent-looking pigment cartridges.
-      drum(p, shell, 0, 0, 0, 0.54, 0.63, 0.37);
+      this.casing = drum(p, shell, 0, 0, 0, 0.54, 0.63, 0.37);
       drum(p, ivory, 0, 0.32, 0, 0.62, 0.14);
       drum(p, dark, 0, -0.28, 0, 0.44, 0.17);
-      box(p, dark, 0, 0.039, 0.425, 0.77, 0.396, 0.2, 0.098);
+      this.visor = box(p, dark, 0, 0.039, 0.425, 0.77, 0.396, 0.2, 0.098);
       for (const s of sides) eye(s * 0.145, 0.05, 0.533, 0.059, 0.103);
       [0x2bd6eb, 0xff4c96, 0xffcc24].forEach((c, i) => {
         const x = (i - 1) * 0.316;
@@ -111,10 +114,10 @@ export class Builder {
       for (const s of sides) hoop(p, electric, 0, -0.59 + s * 0.04, 0, 0.28, 0.019).rotation.x = PI / 2;
     } else {
       // Survey saucer, pivoting dish, searchlight and three range emitters.
-      ball(p, shell, 0, 0, 0, 0.57, 0.41, 0.53);
+      this.casing = ball(p, shell, 0, 0, 0, 0.57, 0.41, 0.53);
       drum(p, dark, 0, -0.19, 0, 0.68, 0.23, 0.62);
       hoop(p, electric, 0, -0.166, 0, 0.677, 0.026).rotation.x = PI / 2;
-      box(p, ivory, 0, 0.074, 0.39, 0.99, 0.46, 0.25, 0.117);
+      this.visor = box(p, ivory, 0, 0.074, 0.39, 0.99, 0.46, 0.25, 0.117);
       for (const s of sides) {
         drum(p, dark, s * 0.224, 0.08, 0.54, 0.183, 0.083).rotation.x = PI / 2;
         eye(s * 0.224, 0.08, 0.592, 0.095, 0.107);
