@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { span, V } from "./kit.js";
 import { clamp, smooth } from "./motion.js";
+import { HALL_Z, SHED_X } from "./site.js";
 
 // Survey paint follows the actual foundation edges. Each strip is drawn
 // from one endpoint, in walking order around that part of the lot.
@@ -116,7 +117,7 @@ export class Survey {
     // The title shot is the bare lot. Sprout drives in from the service
     // road to introduce itself, and stays on its mark for the rest.
     const road = V(-29.6, 0, 7.9),
-      mark = V(-20.82, 0, 1.41);
+      mark = V(SHED_X - 2.82, 0, 1.41);
     if (beat === 0) {
       e.cancel("sprout");
       sprout.position.copy(road);
@@ -137,15 +138,16 @@ export class Survey {
       world.prepareTask(world.plan.jobs[1]);
       site.ghost.visible = beat >= 4;
     } else {
-      e.sun.target.position.set(-18, 0, 0);
+      // Use the first build's shadow map framing from the opening shot.
+      e.sun.target.position.copy(site.models[1].center);
       e.sun.position.copy(e.sun.target.position).add(V(-12, 20, 14));
     }
     const shot = [
-      () => view(e, -16.5, 2.65, 0, 18.5, 16.5, 0.24, -0.23, 0.02),
-      () => view(e, -20.55, 1.56, 1.56, 6.4, 7.5, 0.15, 0.09, -0.103),
-      () => view(e, narrow ? -14 : -1, 0, -1, narrow ? 21 : 51, 18, 0.59, -0.28, -0.115),
-      () => view(e, -18.35, 0.86, -0.65, 12.9, 9.15, 0.39, -0.17, -0.13),
-      () => view(e, -19.27, 1.2, 0.52, 10.2, 7.75, 0.24, -0.11, -0.088),
+      () => view(e, SHED_X + 1.5, 2.65, 0, 18.5, 16.5, 0.24, -0.23, 0.02),
+      () => view(e, SHED_X - 2.55, 1.56, 1.56, 6.4, 7.5, 0.15, 0.09, -0.103),
+      () => view(e, narrow ? SHED_X + 4 : -1.5, 0, -6, narrow ? 21 : 52, 22, 0.59, -0.28, -0.115),
+      () => view(e, SHED_X - 0.35, 0.86, -0.65, 12.9, 9.15, 0.39, -0.17, -0.13),
+      () => view(e, SHED_X - 1.27, 1.2, 0.52, 10.2, 7.75, 0.24, -0.11, -0.088),
     ][beat]();
     return world.fly(shot, beat === 2 || beat === 3 ? 1880 : 1340, beat === 2 ? 3.1 : 0.88);
   }
@@ -157,15 +159,18 @@ export class Survey {
     const to = V(x, 0, z);
     const yaw = Math.atan2(to.x - from.x, to.z - from.z);
     const angle = sprout.rotation.y;
-    sprout.rolling = 0;
+    const start = sprout.wheels.map((w) => w.rotation.x);
     e.tween(
       ms,
       (t) => {
-        const k = smooth((t - 0.14) / 0.74);
+        const k = smooth((t - 0.2) / 0.6);
         sprout.rotation.y =
-          THREE.MathUtils.lerp(angle, yaw, smooth(t / 0.23)) * (leaving ? 1 : 1 - smooth((t - 0.77) / 0.23));
+          THREE.MathUtils.lerp(angle, yaw, smooth(t / 0.2)) * (leaving ? 1 : 1 - smooth((t - 0.8) / 0.2));
         sprout.position.lerpVectors(from, to, k);
-        sprout.wheels.forEach((w) => (w.rotation.x = (k * from.distanceTo(to)) / 0.22));
+        // Differential drive turns on the spot, then rolls straight.
+        sprout.wheels.forEach((w, i) => {
+          w.rotation.x = start[i] + (k * from.distanceTo(to) - w.position.x * (sprout.rotation.y - angle)) / 0.22;
+        });
         if (leaving && t === 1) sprout.visible = false;
       },
       { tag: "sprout" },
@@ -176,23 +181,33 @@ export class Survey {
     this.paint(3, { instant: true });
     if (this.world.sprout.visible && !this.leaving) {
       this.leaving = true;
-      this.roll(-30.8, 5.5, 1880, true);
+      this.roll(-31.5, 7.6, 1880, true);
     }
   }
 
   mapShot(room) {
     const e = this.world.engine;
-    const [x, y, width, h] = [
-      [1, 2, 61, 22],
-      [-18, 2.8, 13, 13],
-      [0, 4, 30, 18],
-      [0, 3.7, 29, 16],
-      [0, 5, 31, 18],
-      [20, 4.6, 21, 19],
-      [2, 6, 59, 26],
+    // Rooms of the map: the campus, the workshop, the hall's three phases,
+    // the office, and the campus again on opening day.
+    const [x, y, width, h, z] = [
+      [1, 3, 61, 26, -5],
+      [SHED_X, 2.8, 13, 13, 0],
+      [0, 4, 30, 18, HALL_Z],
+      [0, 3.7, 29, 16, HALL_Z],
+      [0, 5, 31, 18, HALL_Z],
+      [20, 4.6, 21, 19, 0],
+      [0, 6, 61, 29, -5],
     ][room];
     const mobile = e.width < 720;
     const panel = mobile ? 0 : Math.min(0.46, 397 / e.width);
-    return view(e, x, y, 0, width / (1 - panel), h, mobile ? 0.29 : 0.33, -0.14, mobile ? -0.16 : -0.03, panel * 0.5);
+    // Look into the two storeys at gallery height. A high angle hides
+    // the boards under the eaves and the slab between the floors.
+    const classrooms = room === 2 || room === 3;
+    const pitch = classrooms ? 0.082 : mobile ? 0.29 : 0.33;
+    // Keep the camera opposite the lobby as the map panel shifts the
+    // framing to one side. Otherwise the piers obscure the end boards.
+    const offset = (panel * e.width) / e.height;
+    const yaw = classrooms ? -Math.atan(offset * Math.tan(e.camera.fov * Math.PI / 360) / Math.cos(pitch)) : -0.14;
+    return view(e, x, y, z, width / (1 - panel), h, pitch, yaw, mobile ? -0.16 : -0.03, panel * 0.5);
   }
 }

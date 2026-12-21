@@ -30,9 +30,9 @@ export function makeKit(engine) {
     parent.add(mesh);
     return mesh;
   }
-  const box = (p, c, x, y, z, w, h, d, radius = 0, ink = true) => {
-    const shape = geometry([w, h, d, radius].join(), () =>
-      radius ? new RoundedBoxGeometry(w, h, d, 1, radius) : new THREE.BoxGeometry(w, h, d),
+  const box = (p, c, x, y, z, w, h, d, radius = 0, ink = true, segments = 1) => {
+    const shape = geometry([w, h, d, radius, segments].join(), () =>
+      radius ? new RoundedBoxGeometry(w, h, d, segments, radius) : new THREE.BoxGeometry(w, h, d),
     );
     return solid(p, shape, c, x, y, z, ink);
   };
@@ -59,6 +59,21 @@ export function makeKit(engine) {
     b.scale.set(r, height, depth);
     return b;
   };
+  // A pill lying along X: a capsule w wide and h tall, flattened to depth d.
+  const pill = (p, c, x, y, z, w, h, d, ink = true) =>
+    solid(
+      p,
+      geometry("pl" + [w, h, d], () =>
+        new THREE.CapsuleGeometry(h / 2, Math.max(0.001, w - h), 8, 24)
+          .rotateZ(PI / 2)
+          .scale(1, 1, d / h),
+      ),
+      c,
+      x,
+      y,
+      z,
+      ink,
+    );
   const hoop = (p, c, x, y, z, r, width) =>
     solid(
       p,
@@ -96,7 +111,7 @@ export function makeKit(engine) {
       false,
     );
   }
-  return { engine, box, drum, ball, hoop, bar, glow, print };
+  return { engine, box, drum, ball, pill, hoop, bar, glow, print };
 }
 
 const up = V(0, 1, 0);

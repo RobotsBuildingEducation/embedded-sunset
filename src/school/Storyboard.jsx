@@ -181,7 +181,7 @@ export default function Storyboard({ chapter, language, campus, stepIndex, dark,
         {jobTitles.length > 0 && (
           <details className="sk-joblist">
             <summary>
-              {jobTitles.length} {l === "es" ? "trabajos en esta ala" : "jobs in this wing"}
+              {jobTitles.length} {l === "es" ? "preguntas en esta ala" : "questions in this wing"}
             </summary>
             <ol>
               {jobTitles.map((title, i) => (

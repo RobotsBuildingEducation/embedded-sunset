@@ -37,9 +37,6 @@ const copy = {
     practiceTitle: "Try a coding puzzle",
     practiceIntro:
       "Predict what a loop will print or fix a bug in an age check. These two practice questions won’t affect your course progress.",
-    sideQuest: "Want another challenge?",
-    signalDescription:
-      "Help Pip deliver cargo across the sky islands in seven short coding missions. Play without an account.",
     demoLabel: "A QUESTION FROM THE COURSE",
     trace: "Read the code",
     debug: "Fix a bug",
@@ -66,7 +63,7 @@ const copy = {
     },
     courseTitle: "Course map",
     courseIntro:
-      "Meet the crew for each part of the school. Open a chapter to see what you’ll learn and the jobs you’ll tackle.",
+      "Meet the crew for each part of the school. Open a chapter to see what you’ll learn and the questions you’ll answer.",
     questions: "exercises",
     allExercises: "See every exercise",
     fewerExercises: "Show fewer",
@@ -240,9 +237,6 @@ const copy = {
     practiceTitle: "Prueba un reto de programación",
     practiceIntro:
       "Predice qué imprimirá un ciclo o corrige un error al comprobar la edad de entrada. Estos dos ejercicios no afectan tu progreso en el curso.",
-    sideQuest: "¿Quieres otro reto?",
-    signalDescription:
-      "Ayuda a Pip a repartir paquetes entre islas flotantes en siete misiones de programación. Juega sin cuenta.",
     demoLabel: "UNA PREGUNTA DEL CURSO",
     trace: "Lee el código",
     debug: "Corrige un error",
@@ -269,7 +263,7 @@ const copy = {
     },
     courseTitle: "Mapa del curso",
     courseIntro:
-      "Conoce al equipo de cada zona de la escuela. Abre un capítulo para ver qué aprenderás y qué tareas te esperan.",
+      "Conoce al equipo de cada zona de la escuela. Abre un capítulo para ver qué aprenderás y qué preguntas responderás.",
     questions: "ejercicios",
     allExercises: "Ver todos los ejercicios",
     fewerExercises: "Ver menos",

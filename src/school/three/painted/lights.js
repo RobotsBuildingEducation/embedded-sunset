@@ -27,9 +27,12 @@ export function lightUp(bot, shape) {
   for (const eye of bot.eyes) {
     eye.geometry = shape;
     eye.updateMorphTargets();
-    eye.scale.x = lens ? 0.137 : 0.086;
-    eye.userData.radius = eye.scale.y = lens ? 0.138 : 0.094;
-    eye.scale.z = 0.028;
+    // Builders size the lights to their own glass. The students and
+    // Sprout instead scale a common display mount with their heads.
+    if (!eye.userData.radius) {
+      eye.scale.set(lens ? 0.122 : 0.086, lens ? 0.127 : 0.094, 0.028);
+      eye.userData.radius = eye.scale.y;
+    }
   }
 }
 

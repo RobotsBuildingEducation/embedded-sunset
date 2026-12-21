@@ -1,0 +1,336 @@
+/* "Play with example": a live widget under the question. The widget's own
+   inline styles are rewritten by exampleTheme.js to the --ex-* tokens below,
+   so it takes the look of the surface it sits on. */
+
+.ex-play {
+  /* Classic course view: the app's Chakra tokens. */
+  --ex-ink: var(--chakra-colors-appText, #201b16);
+  --ex-ink-soft: var(--chakra-colors-appTextMuted, #5e564c);
+  --ex-ink-faint: var(--chakra-colors-appTextSubtle, #7b7166);
+  --ex-paper: var(--chakra-colors-appSurface, #ffffff);
+  --ex-well: var(--chakra-colors-appBgMuted, #fbf8f5);
+  --ex-chip: var(--chakra-colors-appSurfaceMuted, #f2ede6);
+  --ex-line: var(--chakra-colors-appBorderStrong, rgba(104, 85, 64, 0.26));
+  --ex-line-soft: var(--chakra-colors-appBorder, rgba(104, 85, 64, 0.15));
+  --ex-strong: #3a3346;
+  --ex-on-light: #221d2b;
+
+  --ex-good: #1f9d55;
+  --ex-good-ink: #177a43;
+  --ex-bad: #d9364c;
+  --ex-bad-ink: #b3293e;
+  --ex-accent: #dd3f97;
+  --ex-accent-ink: #b0266f;
+  --ex-blue: #3f6fe0;
+  --ex-blue-ink: #2b4fb0;
+  --ex-sun: #e58e0c;
+  --ex-sun-ink: #95570a;
+  --ex-violet: #8657e8;
+  --ex-violet-ink: #5f37b5;
+
+  --ex-code: #1b2232;
+  --ex-code-2: #252d40;
+  --ex-code-cyan: #8ef0e6;
+  --ex-code-blue: #8aaeff;
+  --ex-code-green: #a5f08a;
+  --ex-code-pink: #ff9ad9;
+  --ex-code-yellow: #ffd84d;
+  --ex-code-orange: #ffab8a;
+  --ex-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+
+  /* Tints: each state color washed into the card. */
+  --ex-good-soft: color-mix(in srgb, var(--ex-good) 14%, var(--ex-paper));
+  --ex-good-line: color-mix(in srgb, var(--ex-good) 45%, var(--ex-paper));
+  --ex-bad-soft: color-mix(in srgb, var(--ex-bad) 13%, var(--ex-paper));
+  --ex-accent-soft: color-mix(in srgb, var(--ex-accent) 13%, var(--ex-paper));
+  --ex-blue-soft: color-mix(in srgb, var(--ex-blue) 13%, var(--ex-paper));
+  --ex-sun-soft: color-mix(in srgb, var(--ex-sun) 17%, var(--ex-paper));
+  --ex-violet-soft: color-mix(in srgb, var(--ex-violet) 13%, var(--ex-paper));
+
+  display: grid;
+  gap: 10px;
+  width: 100%;
+  min-width: 0;
+  color: var(--ex-ink);
+  text-align: left;
+}
+
+.chakra-ui-dark .ex-play,
+[data-theme="dark"] .ex-play,
+html[data-theme-mode="dark"] .ex-play {
+  --ex-strong: #2b3a5c;
+  --ex-on-light: #1b2232;
+  --ex-good: #2e9a5e;
+  --ex-good-ink: #6ee7a0;
+  --ex-bad: #d8455a;
+  --ex-bad-ink: #ff8d9e;
+  --ex-accent: #d9479b;
+  --ex-accent-ink: #ff9ad9;
+  --ex-blue: #4a74e0;
+  --ex-blue-ink: #9db8ff;
+  --ex-sun: #d98a17;
+  --ex-sun-ink: #ffd36b;
+  --ex-violet: #8a63e6;
+  --ex-violet-ink: #c9b0ff;
+  --ex-code: #0b1222;
+  --ex-code-2: #141d33;
+}
+
+.ex-play-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.ex-play-head h3 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--ex-ink);
+}
+
+.ex-play-card {
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid var(--ex-line-soft);
+  border-radius: 16px;
+  background: var(--ex-paper);
+  box-shadow: 0 1px 2px rgba(32, 27, 22, 0.06), 0 8px 24px rgba(32, 27, 22, 0.06);
+  color: var(--ex-ink);
+  font-size: 15px;
+  line-height: 1.45;
+  overflow-wrap: break-word;
+}
+
+.ex-play-card button {
+  font: inherit;
+  font-size: inherit;
+  transition: transform 0.12s ease, background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.ex-play-card button:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.ex-play-card :focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--ex-accent) 55%, transparent);
+  outline-offset: 2px;
+}
+
+/* Code in an example: long lines break anywhere, and everything inside a
+   monospace block stays monospace (the app sets a font on every div). */
+.ex-play-card [style*="--ex-mono"] {
+  overflow-wrap: anywhere;
+}
+
+.ex-play-card [style*="--ex-mono"] *,
+.sk-stage .sk-notes .ex-play [style*="--ex-mono"] * {
+  font-family: inherit;
+}
+
+/* Rows in the examples (a label and its buttons, a navbar's links) wrap on a
+   narrow card instead of running out of it. A row that fits is unchanged. */
+.ex-play-card [style*="display: flex"] {
+  flex-wrap: wrap;
+}
+
+.ex-play-card nav {
+  gap: 8px;
+}
+
+.ex-play-card input,
+.ex-play-card select,
+.ex-play-card textarea {
+  font: inherit;
+  color: var(--ex-ink);
+}
+
+/* ------------------------------------------------------------- school */
+
+/* On the school board the example is a sheet pinned under the question:
+   ink outline, hand-cut corners, a flat offset shadow, and a highlighter
+   label like the part chip above it. */
+.sk-stage .ex-play {
+  --ex-ink: var(--sk-ink);
+  --ex-ink-soft: var(--sk-ink-soft);
+  --ex-ink-faint: color-mix(in srgb, var(--sk-ink) 52%, transparent);
+  --ex-paper: var(--sk-paper-2);
+  --ex-well: color-mix(in srgb, var(--sk-ink) 4%, var(--sk-paper-2));
+  --ex-chip: color-mix(in srgb, var(--sk-ink) 9%, var(--sk-paper-2));
+  --ex-line: color-mix(in srgb, var(--sk-ink) 34%, transparent);
+  --ex-line-soft: color-mix(in srgb, var(--sk-ink) 17%, transparent);
+  --ex-strong: #2c3d66;
+  --ex-on-light: #221d2b;
+  --ex-good: var(--sk-good);
+  --ex-good-ink: #177a43;
+  --ex-bad: var(--sk-bad);
+  --ex-bad-ink: #b3293e;
+  --ex-accent: #e23c9a;
+  --ex-accent-ink: #b0266f;
+  --ex-blue: #3f6fe0;
+  --ex-blue-ink: #2b4fb0;
+  --ex-sun: #e58e0c;
+  --ex-sun-ink: #95570a;
+  --ex-violet: #8657e8;
+  --ex-violet-ink: #5f37b5;
+  --ex-code: #1b2232;
+  --ex-code-2: #252d40;
+}
+
+.sk-stage.is-dark .ex-play {
+  --ex-strong: #3d5a80;
+  --ex-on-light: #1b2232;
+  --ex-good: #2e9a5e;
+  --ex-good-ink: #6ee7a0;
+  --ex-bad: #d8455a;
+  --ex-bad-ink: #ff8d9e;
+  --ex-accent: #d9479b;
+  --ex-accent-ink: #ff9ad9;
+  --ex-blue: #4a74e0;
+  --ex-blue-ink: #9db8ff;
+  --ex-sun: #d98a17;
+  --ex-sun-ink: #ffd36b;
+  --ex-violet: #8a63e6;
+  --ex-violet-ink: #c9b0ff;
+  --ex-code: #0e1a2c;
+  --ex-code-2: #16263d;
+}
+
+/* The notes area sets Avenir for Sprout's notes; the example is part of the
+   board, so it uses the board's typeface. Monospace stays inline. */
+.sk-stage .sk-notes .ex-play :is(p, button, header, div, section, aside, label, li, h2, h3, summary, strong, span, nav, article, input) {
+  font-family: var(--sk-font);
+}
+
+.sk-stage .ex-play-head {
+  justify-self: start;
+  max-width: 100%;
+  padding: 4px 12px;
+  border-radius: 12px;
+  background: var(--sk-highlight);
+}
+
+.sk-stage .ex-play-head h3 {
+  font-size: 15px;
+  font-weight: 600;
+  color: #2a2433;
+}
+
+/* At night the highlighter is a dim wash, so the label is light. */
+.sk-stage.is-dark .ex-play-head h3 {
+  color: var(--sk-ink);
+}
+
+.sk-stage .ex-play-card {
+  padding: clamp(12px, 2.4cqw, 18px);
+  border: var(--sk-line-w) solid var(--sk-line);
+  border-radius: 14px 18px 15px 19px / 18px 14px 19px 15px;
+  background: var(--sk-paper-2);
+  box-shadow: var(--sk-shadow);
+}
+
+@media (max-width: 420px) {
+  .ex-play-card {
+    padding: 12px;
+  }
+}
+
+/* ------------------------------------------------------------ landing */
+
+/* The landing page's demo: its inked edges, lift shadow and yellow tab. */
+.lp-school .ex-play {
+  --ex-ink: var(--lp-text);
+  --ex-ink-soft: var(--lp-muted);
+  --ex-ink-faint: color-mix(in srgb, var(--lp-text) 55%, transparent);
+  --ex-paper: var(--lp-surface);
+  --ex-well: color-mix(in srgb, var(--lp-text) 4%, var(--lp-surface));
+  --ex-chip: color-mix(in srgb, var(--lp-text) 9%, var(--lp-surface));
+  --ex-line: color-mix(in srgb, var(--lp-line) 40%, transparent);
+  --ex-line-soft: color-mix(in srgb, var(--lp-line) 20%, transparent);
+  --ex-accent: #3b52ba;
+  --ex-accent-ink: var(--lp-accent);
+}
+
+html[data-theme-mode="dark"] .lp-school .ex-play {
+  --ex-accent: #4a63cf;
+  --ex-accent-ink: var(--lp-accent);
+}
+
+.lp-school .ex-play-head {
+  justify-self: start;
+  max-width: 100%;
+  padding: 4px 14px;
+  border: var(--lp-edge);
+  border-radius: 999px;
+  background: var(--lp-yellow);
+}
+
+.lp-school .ex-play-head h3 {
+  font-size: 14px;
+  font-weight: 600;
+  color: #24213d;
+}
+
+.lp-school .ex-play-card {
+  border: var(--lp-edge);
+  border-radius: 16px;
+  background: var(--lp-surface);
+  box-shadow: 3px 4px 0 var(--lp-shadow);
+}
+
+/* ----------------------------------------- shared course visualizations */
+
+/* LoopTraceVisualization and AgeBoundaryVisualization draw their own card
+   with the app's tokens. In an example they take the example's tokens and
+   frame instead, and type at the example's sizes. The selector outranks the
+   visual's own night colors (:root[data-theme-mode="dark"] .course-visual). */
+.ex-play .ex-play-card section.course-visual {
+  --chakra-colors-appText: var(--ex-ink);
+  --chakra-colors-appTextMuted: var(--ex-ink-soft);
+  --chakra-colors-appTextSubtle: var(--ex-ink-faint);
+  --chakra-colors-appSurface: var(--ex-paper);
+  --chakra-colors-appBgMuted: var(--ex-well);
+  --chakra-colors-appSurfaceInset: var(--ex-chip);
+  --chakra-colors-appBorder: var(--ex-line-soft);
+  --chakra-colors-appBorderStrong: var(--ex-line);
+  --visual-accent: var(--ex-accent-ink);
+  --visual-accent-soft: var(--ex-accent-soft);
+  --visual-success: var(--ex-good-ink);
+  --visual-error: var(--ex-bad-ink);
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.ex-play .course-visual code {
+  font-family: var(--ex-mono);
+}
+
+.ex-play .course-visual-eyebrow,
+.ex-play .course-visual-range-labels,
+.ex-play .course-visual-outcome > span,
+.ex-play .course-visual .course-visual-hint {
+  font-size: 12px;
+}
+
+.ex-play .course-visual-steps button,
+.ex-play .course-visual-marker,
+.ex-play .course-visual-value code,
+.ex-play .course-visual-calculation > span,
+.ex-play .course-visual-age-value > span,
+.ex-play .course-visual-outcome strong,
+.ex-play .course-visual-controls button {
+  font-size: 13px;
+}
+
+.ex-play .course-visual-progress,
+.ex-play .course-visual-outcome code {
+  font-size: 14px;
+}
+
+.ex-play .course-visual-calculation code {
+  font-size: 15px;
+}

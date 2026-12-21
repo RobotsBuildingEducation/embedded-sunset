@@ -2,7 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import parser from "@babel/parser";
-import { checkAnswer, deviceFor, initialValue, isReady } from "./devices.js";
+import { checkAnswer, deviceFeedback, deviceFor, initialValue, isReady, skillSummary } from "./devices.js";
+import { drawLesson, lessonDuration, lessonFrame } from "./lessonDisplay.js";
 import { buildCampus, WORLD } from "./campus.js";
 import { ROOMS, STATIONS, buildPlan, exhibitFor } from "./plan.js";
 import { directions, directionFor } from "./jobs.js";
@@ -31,6 +32,82 @@ const locale = (key) =>
 
 for (const language of ["en", "es"]) {
   const steps = locale(language);
+  const es = language === "es";
+  const jobs = buildPlan(steps, locale("en")).jobs;
+  const lessonAt = (index) => directionFor(jobs[index]).lesson;
+  // Sample near the end of each check, after the reader can retract its bolt.
+  const frames = (lesson) => lesson.beats.map((_, i) =>
+    lessonFrame(lesson, language, (650 + (i + 0.95) * 1100) / lessonDuration(lesson)),
+  );
+
+  test(`${language}: every successful job has a distinct skill recap`, () => {
+    const recaps = new Set();
+    for (const step of steps.slice(1)) {
+      const summary = skillSummary(step, es);
+      assert.ok(summary.length > 15 && summary !== step.title, step.title);
+      assert.doesNotMatch(summary, /`|\[complex content\]/);
+      assert.equal(deviceFeedback(step, step.question?.answer, es, true), summary);
+      assert.ok(!recaps.has(summary), summary);
+      recaps.add(summary);
+    }
+    assert.match(skillSummary(steps[138], es), /UID/);
+    assert.match(skillSummary(steps[147], es), /Web Vitals/);
+    assert.match(skillSummary(steps[148], es), es ? /verificado/ : /verified/);
+    const retry = deviceFeedback(steps[148], "undefined", es, false);
+    assert.match(retry, es ? /línea por línea/ : /line by line/);
+    assert.ok(!retry.includes(steps[148].question.answer));
+  });
+
+  test(`${language}: both renderers can draw every indoor lesson and keep solutions hidden until grading`, () => {
+    const strings = [];
+    const numbers = (...args) => assert.ok(args.every(Number.isFinite));
+    const ctx = {
+      beginPath() {}, fill() {}, stroke() {}, roundRect: numbers, lineTo: numbers,
+      fillText(text, ...args) {
+        numbers(...args);
+        assert.equal(typeof text, "string");
+        strings.push(text);
+      },
+    };
+    for (const job of jobs.slice(1)) {
+      const lesson = lessonAt(job.index);
+      if (!lesson) continue;
+      assert.equal(job.station, lesson.station);
+      assert.ok(lesson.title[language]);
+      const start = lessonFrame(lesson, language, 0);
+      assert.equal(start.cue, "");
+      assert.equal(start.index, -1);
+      strings.length = 0;
+      drawLesson(ctx, lesson, start, job.index);
+      assert.ok(strings.includes(lesson.title[language]));
+      const result = lesson.beats.at(-1).value[language];
+      if (result) assert.ok(!strings.includes(result), job.index + " hides the final value");
+      for (const frame of frames(lesson)) {
+        assert.ok(frame.cue, job.index);
+        drawLesson(ctx, lesson, frame, job.index);
+      }
+      const end = lessonFrame(lesson, language, 1);
+      assert.equal(end.index, lesson.beats.length - 1);
+      assert.equal(end.phase, 1);
+      drawLesson(ctx, lesson, end, job.index);
+    }
+  });
+
+  test(`${language}: the records safe requires ownership and the gradebook requires all three checks`, () => {
+    const records = frames(lessonAt(138));
+    assert.deepEqual(records.map((f) => f.signal), ["deny", "deny", "open"]);
+    assert.deepEqual(records.map((f) => f.unlock), [0, 0, 1]);
+    const gradebook = frames(lessonAt(148));
+    assert.deepEqual(gradebook.map((f) => f.unlock), [0, 0, 0, 1]);
+    assert.equal(gradebook.at(-1).value, steps[148].question.answer);
+  });
+
+  test(`${language}: the monitoring desk sounds an alarm for latency and a crash`, () => {
+    const metrics = frames(lessonAt(147));
+    assert.deepEqual(metrics.map((f) => f.alarm), [false, false, true, true]);
+    assert.match(metrics[2].cue, /p95/);
+    assert.match(metrics[3].cue, /JavaScript/);
+  });
 
   test(`${language}: every authored answer lights its lamp`, () => {
     const failures = [];

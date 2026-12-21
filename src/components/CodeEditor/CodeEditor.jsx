@@ -53,7 +53,8 @@ export const CodeEditor = ({ value, onChange, height = 400, userLanguage }) => {
         }
         padding={16}
         style={{
-          fontFamily: "Menlo",
+          fontFamily:
+            'Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace',
           fontSize: 16,
           minHeight: height,
           backgroundColor: isMidnight ? "#0B1426" : "white",

@@ -6,7 +6,6 @@ import {
   matchChoices,
   ready,
 } from "./activity.js";
-import { profileAccess, streamMode } from "./firebase.js";
 
 test("matching works with only pairs and waits for every term", () => {
   const question = {
@@ -49,25 +48,9 @@ test("CSS declarations can move within the rule but cannot cross its braces", ()
   );
 });
 
-test("profile access models owner, other pilot and guest separately", () => {
-  assert.deepEqual(profileAccess("if request.auth.uid == userId"), [
-    true,
-    false,
-    false,
-  ]);
-  assert.deepEqual(profileAccess("if true"), [true, true, true]);
-  assert.deepEqual(profileAccess("if false"), [false, false, false]);
-});
-
-test("the inbox distinguishes a subscription with cleanup from the distractors", () => {
-  assert.equal(streamMode("onSnapshot(q, run)"), "leak");
-  assert.equal(
-    streamMode("onSnapshot(q, run); return () => unsubscribe();"),
-    "clean",
-  );
-  assert.equal(
-    streamMode("setInterval(() => onSnapshot(db, run), 1000)"),
-    "timer",
-  );
-  assert.equal(streamMode("getDocs(q)"), "once");
+test("code writing waits for an edit to its starter signature", () => {
+  const step = { isCode: true, question: { starterCode: "function add(a, b) {\n}" } };
+  assert.equal(ready(step, "function add(a, b) {\n}"), false);
+  assert.equal(ready(step, "  "), false);
+  assert.equal(ready(step, "function add(a, b) {\n  return a + b;\n}"), true);
 });

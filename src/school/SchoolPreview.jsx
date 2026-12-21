@@ -6,8 +6,9 @@ import Markdown from "react-markdown";
 import ChakraUIRenderer from "chakra-ui-markdown-renderer";
 import { MemoryRouter } from "react-router-dom";
 import SchoolStage from "./SchoolStage.jsx";
+import QuestionText from "../components/QuestionText/QuestionText.jsx";
 import { CHECK_INS } from "./CheckIn.jsx";
-import { checkAnswer, deviceFeedback, deviceFor, isReady } from "./devices.js";
+import { checkAnswer, deviceFeedback, deviceFor, isReady, skillSummary } from "./devices.js";
 import { buildCampus } from "./campus.js";
 import { lang } from "./story.js";
 import { buildSuperLoot, steps as courseSteps } from "../utility/content.jsx";
@@ -16,7 +17,8 @@ import { buildProactiveLearningPrompt, relabelProactiveLearningHeading } from ".
 import { useAdaptiveLearningGeminiChat } from "../hooks/useGeminiChat.jsx";
 import { soundManager } from "../utility/soundManager.js";
 import { newTheme } from "../App.theme.jsx";
-import { getQuestionType } from "../utility/questionTypes.js";
+import { getQuestionType, isNewQuestionType } from "../utility/questionTypes.js";
+import { PlayExample } from "../components/QuestionModes/PlayExample.jsx";
 import { appTheme } from "../theme.js";
 import { BottomActionBar } from "../components/BottomActionBar/BottomActionBar.jsx";
 import SurfaceModalHost from "../components/SurfaceModalHost.jsx";
@@ -50,8 +52,9 @@ const learnSparkleFloat = keyframes`
 `;
 
 // The setup check-ins, by the job they open: the same jobs as the classic
-// onboarding pages they replace.
-const CHECK_IN_AT = { 2: "shift", 4: "radio", 5: "fund" };
+// onboarding pages they replace. The app idea opens the first job, right
+// after the prologue.
+const CHECK_IN_AT = { 1: "idea", 2: "shift", 4: "radio", 5: "fund" };
 
 const SAMPLE_NOTE = {
   en: `**Before you answer:** in the course, the adaptive tutor writes this note for this exact question.
@@ -59,7 +62,7 @@ const SAMPLE_NOTE = {
 A short explanation, an example and a tip:
 
 \`\`\`js
-const age = 25; // a value that will not be reassigned
+const doorPlate = 25; // a value that will not be reassigned
 \`\`\`
 
 Read each line top to bottom and keep track of the value.`,
@@ -68,7 +71,7 @@ Read each line top to bottom and keep track of the value.`,
 Una explicación corta, un ejemplo y un consejo:
 
 \`\`\`js
-const edad = 25; // un valor que no se reasigna
+const doorPlate = 25; // un valor que no se reasigna
 \`\`\`
 
 Lee cada línea de arriba abajo y sigue el valor.`,
@@ -221,7 +224,7 @@ function Preview() {
       clearTimeout(timer);
       timer = setTimeout(() => {
         setIsCorrect(true);
-        setFeedback(es ? "¡Correcto!" : "Correct!");
+        setFeedback(skillSummary(step, es));
       }, 50);
     };
     return () => {
@@ -248,7 +251,7 @@ function Preview() {
       setIsCorrect(ok);
       if (!ok) setMisses((count) => count + 1);
       setFeedback(
-        device
+        ok || device
           ? deviceFeedback(step, value, es, ok)
           : es
             ? "Vista previa: en el curso, tu tutor califica esta respuesta."
@@ -332,10 +335,17 @@ function Preview() {
         onJump={(target) => goTo(target)}
         canJump={() => true}
         onPractice={() => window.alert(es ? "En el curso, esto genera una pregunta de práctica." : "In the course, this makes a practice question.")}
+        example={
+          (step.showPreview || step.question?.showPreview) &&
+          (device || !isNewQuestionType(step)) &&
+          (step.question?.previewCode || step.question?.starterCode) ? (
+            <PlayExample key={step.title} es={es} code={step.question.previewCode || step.question.starterCode} />
+          ) : null
+        }
       >
         {step.isStudyGuide ? (
           <div className="lp-standin">
-            <p>{step.question?.questionText}</p>
+            <p><QuestionText text={step.question?.questionText} /></p>
           </div>
         ) : (
           standIn

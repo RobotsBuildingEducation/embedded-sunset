@@ -48,6 +48,7 @@ const start = (pathname, overrides = {}) => {
     showAlert: (...args) => errors.push(args),
     getErrorMessage: (error) => error.message,
     hasPatreonOAuthReturn: () => false,
+    isLocalhostDev: () => false,
     isCreatorAccount: () => false,
     ensureAppCheckReady: async () => {},
     getUserStep: async () => 3,

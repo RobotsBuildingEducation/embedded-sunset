@@ -1,4 +1,14 @@
 import React, { useEffect, useState } from "react";
+import {
+  Button,
+  Input,
+  Menu,
+  MenuButton,
+  MenuItem,
+  MenuList,
+  Portal,
+} from "@chakra-ui/react";
+import { FiChevronDown } from "react-icons/fi";
 import { soundManager } from "../utility/soundManager.js";
 import { Boil, oval, penCurve } from "./Ink.jsx";
 import { SignalEyes } from "./Robots.jsx";
@@ -175,7 +185,7 @@ export function JobProgress({ job, built = false, language = "en" }) {
   const total = Math.max(1, job.total || 1);
   const here = Math.min(total, job.position + 1);
   const done = Math.min(total, job.position + (built ? 1 : 0));
-  const label = language === "es" ? `Trabajo ${here} de ${total}` : `Job ${here} of ${total}`;
+  const label = language === "es" ? `Pregunta ${here} de ${total}` : `Question ${here} of ${total}`;
   return (
     <span
       className={"sk-hud-progress" + (done === total ? " is-full" : "")}
@@ -206,6 +216,91 @@ export const ClassicIcon = () => (
 );
 
 // Labels used inside the tools.
+export function QuestionJumpMenu({ steps = [], stepIndex = 0, language = "en", onJump, canJump }) {
+  const [search, setSearch] = useState("");
+  if (!onJump || !steps.length) return null;
+  const es = language === "es";
+  const current = steps[stepIndex];
+  const currentLabel = `${stepIndex > 0 ? `${stepIndex}. ` : ""}${current?.title || (es ? `Pregunta ${stepIndex}` : `Question ${stepIndex}`)}`;
+  const term = search.trim().toLowerCase();
+  const filtered = steps
+    .map((s, idx) => ({ s, idx }))
+    .filter(({ s, idx }) => {
+      if (!term) return true;
+      return String(idx).includes(term) || String(s?.title || "").toLowerCase().includes(term);
+    });
+
+  return (
+    <div className="sk-jump-wrap">
+      <Menu isLazy autoSelect={false} placement="bottom-start" onClose={() => setSearch("")}>
+        <MenuButton
+          as={Button}
+          size="sm"
+          variant="outline"
+          rightIcon={<FiChevronDown aria-hidden="true" />}
+          className="sk-jump-btn"
+          maxW="100%"
+          textAlign="left"
+          fontWeight="600"
+          borderWidth="2px"
+          borderColor="var(--sk-line)"
+          bg="var(--sk-paper-2)"
+          color="var(--sk-ink)"
+          boxShadow="2px 2px 0 var(--sk-shadow-ink)"
+          _hover={{ bg: "var(--sk-highlight)" }}
+          _active={{ bg: "var(--sk-highlight)" }}
+        >
+          <span className="sk-jump-label">{currentLabel}</span>
+        </MenuButton>
+        <Portal>
+          <MenuList
+            zIndex={1500}
+            maxH="320px"
+            w="min(340px, calc(100vw - 32px))"
+            overflowY="auto"
+            p={2}
+            borderWidth="2px"
+            borderRadius="14px"
+          >
+            <Input
+              size="sm"
+              mb={2}
+              placeholder={es ? "Buscar preguntas…" : "Search questions…"}
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+              onKeyDown={(event) => event.stopPropagation()}
+            />
+            {filtered.map(({ s, idx }) => {
+              const allowed = !canJump || canJump(idx) || idx === stepIndex;
+              const isCurrent = idx === stepIndex;
+              const label = `${idx > 0 ? `${idx}. ` : ""}${s?.title || (es ? `Pregunta ${idx}` : `Question ${idx}`)}`;
+              return (
+                <MenuItem
+                  key={idx}
+                  isDisabled={!allowed}
+                  fontWeight={isCurrent ? "700" : "500"}
+                  bg={isCurrent ? "blackAlpha.100" : undefined}
+                  borderRadius="8px"
+                  px={3.5}
+                  py={2.5}
+                  whiteSpace="normal"
+                  onClick={() => {
+                    play("click");
+                    setSearch("");
+                    onJump(idx);
+                  }}
+                >
+                  {label}
+                </MenuItem>
+              );
+            })}
+          </MenuList>
+        </Portal>
+      </Menu>
+    </div>
+  );
+}
+
 export const DEVICE_UI = {
   en: {
     pickOne: "Choose one",

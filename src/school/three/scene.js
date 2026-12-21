@@ -4,12 +4,16 @@ import { Engine, ease } from "./engine.js";
 import { canvasTexture, whenFontsReady } from "./paint.js";
 import { Sprout, Student } from "./robots.js";
 import { Site, Task, modelFor } from "./tasks.js";
+import { IndoorTask } from "./workspace.js";
+import { directionFor } from "../jobs.js";
 import { boardDrawing } from "./exhibits.js";
 import { exhibitFor } from "../plan.js";
 import { sample } from "./motion.js";
 import { V } from "./kit.js";
 import { PaintedSite } from "./painted/paint.js";
 import { Survey } from "./survey.js";
+import { HALL_Z, SHED_X } from "./site.js";
+import { recess, recessSpots } from "./schoolyard.js";
 
 const BOARD_BOTTOM = 0.95;
 const TILT = 0.26;
@@ -19,7 +23,8 @@ const rbox = (w, h, d, r = 0.08) => new RoundedBoxGeometry(w, h, d, 2, r);
 // There is one fixed campus. The introduction, board and map are camera
 // positions on it. The station index still groups the learner's answers.
 export class SchoolWorld {
-  constructor(host, { plan, steps, language = "en", dark = false, narrow = false, painted = true }) {
+  constructor(host, { plan, steps, language = "en", dark = false, narrow = false, painted = true, exteriorOnly = false }) {
+    this.exteriorOnly = exteriorOnly;
     this.plan = plan;
     this.steps = steps;
     this.language = language;
@@ -49,6 +54,8 @@ export class SchoolWorld {
     this.site.root.add(this.sprout);
     e.addTicker((t) => {
       if (this.sprout.visible) this.sprout.tick(e.reducedMotion ? 0 : t);
+      if (this.recessAt !== undefined && !e.reducedMotion)
+        recess(this.students, this.site.landscape.basketball, Math.max(0, t - this.recessAt));
     });
     this.survey = new Survey(this);
     whenFontsReady().then(() => (e.dirty = true));
@@ -161,7 +168,8 @@ export class SchoolWorld {
     if (this.task?.job.index !== job.index) {
       this.clearStudents();
       this.task?.dispose();
-      this.task = modelFor(job) ? new Task(this.site, job) : null;
+      const indoor = !this.exteriorOnly && directionFor(job)?.lesson;
+      this.task = indoor ? new IndoorTask(this, job) : modelFor(job) ? new Task(this.site, job) : null;
       this.paint?.prepare(this.task);
       this.task?.enter();
     }
@@ -175,7 +183,14 @@ export class SchoolWorld {
     return this.task?.fumble();
   }
 
+  endRecess() {
+    this.recessAt = undefined;
+    // Leave the ball on the court if a replay interrupts a pass.
+    this.site.landscape.basketball.position.y = 0.34;
+  }
+
   async rewind(task) {
+    this.endRecess();
     const start = this.students.filter((s) => s.visible).map((s) => [s, s.position.z]);
     await Promise.all([
       this.fly(task.shot("action"), 1100, 1),
@@ -232,7 +247,9 @@ export class SchoolWorld {
     ]);
   }
 
-  hideBoard() {
+  // `delay` gives the HTML writing on top time to fade off, so the easel
+  // leaves blank, the way it arrived.
+  hideBoard(delay = 0) {
     if (!this.board.visible) return;
     const e = this.engine;
     e.cancel("board");
@@ -243,12 +260,26 @@ export class SchoolWorld {
         this.board.position.x = x + (this.parkedX - x) * k;
         if (t === 1) this.board.visible = false;
       },
-      { tag: "board" },
+      { tag: "board", delay },
     );
   }
 
   fly(shot, ms = 1200, arc = 1) {
     const e = this.engine;
+    // Cut at the doorway. The classroom is a close-up set with its own
+    // coordinates, so a flight between sets would pass through a wall.
+    const indoor = Boolean(shot.indoor);
+    if (this.site.root.visible === indoor) {
+      this.site.root.visible = !indoor;
+      if (this.workspace) this.workspace.root.visible = indoor;
+      this.visited = false;
+    }
+    if (indoor) {
+      e.sun.target.position.set(0, 2, 0);
+      e.sun.position.set(-8, 15, 12);
+      e.scene.fog.near = 100;
+      e.scene.fog.far = 200;
+    }
     const distance = e.camera.position.distanceTo(shot.position);
     // Pull back to clear the facades only when the focus crosses the
     // site. Moving between shots of one job is a dolly, not a zoom out.
@@ -262,6 +293,7 @@ export class SchoolWorld {
   }
 
   clearStudents() {
+    this.endRecess();
     this.engine.cancel("parade");
     const leaving = this.students.filter((s) => s.visible).map((s) => [s, s.position.z]);
     if (leaving.length)
@@ -270,6 +302,7 @@ export class SchoolWorld {
         (t, k) => {
           for (const [s, z] of leaving) {
             s.walking = true;
+            s.rotation.y = 0;
             s.position.z = z + 42 * k;
             s.visible = t < 1;
           }
@@ -278,35 +311,49 @@ export class SchoolWorld {
       );
   }
 
-  async parade(roomIndex, count = 7) {
-    const x = roomIndex === 1 ? -18 : roomIndex === 5 ? 20 : 0;
+  async parade(roomIndex) {
+    const x = roomIndex === 1 ? SHED_X : roomIndex === 5 ? 20 : 0;
+    const spots = this.task?.id === 149 ? recessSpots(HALL_Z) : null;
+    const count = spots?.length ?? 7;
+    this.recessAt = undefined;
+    const yard = roomIndex >= 2 && roomIndex <= 4 ? HALL_Z - 0.6 : 0;
     const engine = this.engine;
     for (let i = this.students.length; i < count; i++) {
       const student = new Student(engine, i, this.paint);
       this.paint?.actor(student, i);
       this.students.push(student);
-      this.site.root.add(student);
+      this.site.students.add(student);
       engine.addTicker((t) => student.visible && student.tick(engine.reducedMotion ? 0 : t));
     }
-    const start = Math.max(14, engine.camera.position.z);
+    const start = spots ? 9 : Math.max(14, engine.camera.position.z);
     const walk = (t) =>
       this.students.slice(0, count).forEach((s, i) => {
         const side = i % 2 ? 1 : -1;
-        // Approach from the road, in separate columns clear of the lamps.
         const k = ease.out(Math.min(1, Math.max(0, (t - i * 0.018) / 0.8)));
         s.visible = true;
         s.walking = k < 1;
-        const row = count === 12 ? 5.68 : 3.22;
-        s.position.set(x + side * (0.97 + Math.floor(i / 2) * 1.14), 0, row + (i % 3) * 0.32 + (1 - k) * start);
+        if (spots) {
+          const [dx, dz, face, approach = dx] = spots[i];
+          const turn = THREE.MathUtils.smoothstep(k, 0.72, 1);
+          const z = THREE.MathUtils.lerp(start, dz, k);
+          const y = Math.abs(dx) < 2 || z > -2.4 ? 0.086 : 0.02;
+          s.position.set(THREE.MathUtils.lerp(approach, dx, turn), y, z);
+          s.rotation.y = THREE.MathUtils.lerp(face < 0 ? -Math.PI : Math.PI, face, turn);
+        } else {
+          s.position.set(x + side * (0.97 + Math.floor(i / 2) * 1.14), 0, yard + 3.22 + (i % 3) * 0.32 + (1 - k) * start);
+          s.rotation.y = Math.PI * (1 - THREE.MathUtils.smoothstep(k, 0.84, 1));
+        }
         if (k === 1) s.setMood("happy");
       });
     walk(0);
-    await engine.tween(2200, walk, { tag: "parade" });
+    await engine.tween(spots ? 3100 : 2200, walk, { tag: "parade" });
+    if (spots && this.students.every((s) => !s.walking)) this.recessAt = engine.time / 1000;
   }
 
   setDark(dark) {
     this.engine.dark = dark;
     this.site.show(true);
+    this.site.root.visible = !this.workspace?.root.visible;
     this.paint?.setDark(dark);
     this.boardTexture.redraw();
     this.layoutBoard(this.boardSize.w, this.boardSize.h);

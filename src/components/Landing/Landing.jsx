@@ -1,6 +1,8 @@
 import React, { Suspense, lazy, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { FiArrowRight, FiGlobe, FiKey, FiMoon, FiSun, FiX } from "react-icons/fi";
+import { FiArrowRight, FiKey, FiMoon, FiSun, FiX } from "react-icons/fi";
+import { MdTranslate } from "react-icons/md";
 import { useSchoolFont } from "../../school/shared.jsx";
+import VoiceOrbNext from "../VoiceOrbNext/VoiceOrbNext.jsx";
 import { translation } from "../../utility/translation.jsx";
 import { isNsecSecretKey } from "../../utils/nostrKeyInput.js";
 import { landingCopy } from "./landingCopy.js";
@@ -23,51 +25,18 @@ function useNarrow() {
   return Boolean(narrow);
 }
 
-function SproutMark() {
+function SproutMark({ size = 48, theme }) {
   return (
-    <svg
-      className="lp-mark"
-      viewBox="0 0 64 70"
-      fill="none"
-      stroke="#242039"
-      strokeWidth="3"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d="M32 26Q30 18 36 12" />
-      <path
-        d="M32 23Q21 25 19 15Q30 13 32 23Z"
-        fill="#81d949"
-        strokeWidth="2.5"
+    <span className="lp-mark" aria-hidden="true">
+      <VoiceOrbNext
+        size={size}
+        centered={false}
+        theme={theme}
+        force3D
+        excludeThinking
+        showShadow={false}
       />
-      <path
-        d="M35 6C36 -1 45 0 45 7C53 6 55 15 48 17C51 24 42 27 39 21C33 27 26 20 31 15C24 11 29 3 35 6Z"
-        fill="#ff70ae"
-        strokeWidth="2.5"
-      />
-      <circle cx="39.5" cy="13" r="4.5" fill="#ffdc46" strokeWidth="2" />
-      <rect x="2" y="24" width="60" height="44" rx="13" fill="#fff9e8" />
-      <rect
-        x="8"
-        y="30"
-        width="48"
-        height="29"
-        rx="9"
-        fill="#9befbf"
-        strokeWidth="2.5"
-      />
-      <g stroke="none" fill="#242039">
-        <ellipse cx="22" cy="43" rx="3" ry="5" />
-        <ellipse cx="42" cy="43" rx="3" ry="5" />
-        <circle cx="15" cy="63" r="2" fill="#ff699c" />
-        <circle cx="21" cy="63" r="2" fill="#f6b21d" />
-      </g>
-      <path
-        d="M28 47Q32 54 36 47M42 63H49"
-        strokeWidth="2.5"
-        strokeLinecap="round"
-      />
-    </svg>
+    </span>
   );
 }
 
@@ -156,7 +125,7 @@ function SignInForm({
 
 // The sign-in flow from the classic landing page: a user name and Create
 // Account, or Sign In With Key, and the language switch.
-function JoinCard({ cardRef, nameRef, language, userLanguage, onLanguageChange, view, copy, account, onSignIn }) {
+function JoinCard({ cardRef, nameRef, userLanguage, view, copy, account, onSignIn }) {
   const strings = translation[userLanguage] || translation.en;
   const { userName, setUserName, onCreateAccount, busy, loadingMessage, errorMessage } = account;
   const keyWarning = isNsecSecretKey(userName);
@@ -205,18 +174,6 @@ function JoinCard({ cardRef, nameRef, language, userLanguage, onLanguageChange, 
           {errorMessage}
         </p>
       )}
-      <div className="lp-switch" role="group" aria-label={language === "es" ? "Idioma" : "Language"}>
-        {["en", "es"].map((code) => (
-          <button
-            key={code}
-            type="button"
-            aria-pressed={language === code}
-            onClick={language === code ? undefined : onLanguageChange}
-          >
-            {code === "en" ? "English" : "Español"}
-          </button>
-        ))}
-      </div>
     </div>
   );
 }
@@ -291,17 +248,13 @@ export function Landing({
       <header className={`lp-header${scrolled ? " is-scrolled" : ""}`}>
         <div className="lp-nav">
           <a className="lp-brand" href="#welcome" aria-label={brand}>
-            <SproutMark />
-            <span>
-              {brand === "Robots Building Education" ? (
-                <>
-                  Robots Building
-                  <br />
-                  Education
-                </>
-              ) : (
-                brand
-              )}
+            <SproutMark size={48} theme={dark ? "dark" : "light"} />
+            {/* One word per line at every width, so the wordmark never
+                rewraps as the header changes size. */}
+            <span className="lp-brand-name">
+              {brand.split(" ").map((word, i) => (
+                <span key={i}>{word}</span>
+              ))}
             </span>
           </a>
           <nav aria-label={copy.nav}>
@@ -317,7 +270,7 @@ export function Landing({
               aria-label={copy.changeLanguage}
               onClick={onLanguageChange}
             >
-              <FiGlobe />
+              <MdTranslate />
               {language.toUpperCase()}
             </button>
             <button
@@ -352,9 +305,7 @@ export function Landing({
           <JoinCard
             cardRef={cardRef}
             nameRef={nameRef}
-            language={language}
             userLanguage={userLanguage}
-            onLanguageChange={onLanguageChange}
             view={view}
             copy={copy}
             account={account}

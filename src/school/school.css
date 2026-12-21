@@ -85,7 +85,7 @@ html.sk-lock body {
   font-family: Avenir, -apple-system, system-ui, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 }
 
-.sk-stage :is(.sk-slab, .sk-cell-code, .sk-cells-oracle .sk-cell, .sk-predict input) :is(p, button, div, span, code),
+.sk-stage :is(.sk-slab, .sk-cell-code, .sk-cells-oracle .sk-cell, .sk-predict input, .qm-code) :is(p, button, div, span, code),
 .sk-stage .sk-cells-oracle .sk-cell {
   font-family: var(--sk-mono);
 }
@@ -1156,6 +1156,30 @@ html.sk-lock body {
   }
 }
 
+/* The sketch uses the same program trace as the 3D station. */
+.sk-desk {
+  position: absolute;
+  inset: 80px 12px calc(var(--dock) + 16px);
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 14px;
+  pointer-events: none;
+}
+.shot-arrive .sk-desk {
+  bottom: calc(var(--lift) + 169px);
+}
+.sk-desk canvas {
+  width: min(100%, 720px, max(200px, (100dvh - var(--dock) - 200px) * 1.75));
+  height: auto;
+  border: 8px solid var(--sk-line);
+  border-radius: 16px;
+  box-shadow: var(--sk-shadow);
+}
+.sk-desk strong {
+  text-align: center;
+  max-width: min(50vw, 520px);
+}
 /* ----------------------------------------------------------- bubbles */
 
 .sk-bubble {
@@ -1794,63 +1818,6 @@ html.sk-lock body {
   margin-top: -28px;
 }
 
-.sk-order {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 6px 12px 6px 6px;
-  border: var(--sk-line-w) solid var(--sk-line);
-  border-radius: 14px 18px 15px 19px / 18px 14px 19px 15px;
-  background: var(--sk-paper-2);
-  box-shadow: var(--sk-shadow);
-}
-
-.sk-order-bot {
-  flex: none;
-}
-
-.sk-order-text {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  flex: 1;
-}
-
-.sk-order-tool {
-  font-size: 17px;
-  font-weight: 600;
-  line-height: 1.1;
-}
-
-.sk-order-line {
-  font-size: 14.5px;
-  line-height: 1.35;
-  color: var(--sk-ink-soft);
-}
-
-.sk-order-line.is-bad {
-  color: var(--sk-bad);
-}
-
-.sk-order-line.is-good {
-  color: var(--sk-good);
-}
-
-.sk-partchip {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 2px 10px 2px 4px;
-  border-radius: 10px;
-  background: var(--sk-highlight);
-  color: #2a2433;
-  font-size: 14px;
-  max-width: 40%;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
 .sk-bench {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -1878,24 +1845,6 @@ html.sk-lock body {
   min-width: 0;
 }
 
-.sk-screen-bar {
-  display: flex;
-  align-items: flex-end;
-  gap: 10px;
-  margin: -44px 0 2px 4px;
-  font-size: 13px;
-  color: var(--sk-ink-soft);
-  pointer-events: none;
-}
-
-.sk-screen-bar span {
-  padding: 3px 8px;
-  margin-bottom: 4px;
-  border-radius: 8px;
-  color: var(--sk-ink);
-  background: var(--sk-paper-2);
-}
-
 .sk-screenface {
   display: block;
   overflow: visible;
@@ -1911,24 +1860,6 @@ html.sk-lock body {
   flex-direction: column;
   gap: 12px;
   overflow: hidden;
-}
-
-.sk-screen.is-running .sk-screen-body::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  height: 40%;
-  top: -40%;
-  background: linear-gradient(180deg, transparent, rgba(120, 255, 230, 0.25), transparent);
-  animation: sk-scanline 0.9s linear infinite;
-  pointer-events: none;
-}
-
-@keyframes sk-scanline {
-  to {
-    top: 100%;
-  }
 }
 
 .sk-screen.is-good {
@@ -3059,22 +2990,6 @@ html.sk-lock body {
 
   .sk-sheet {
     padding: 40px 8px calc(var(--dock) + 26px);
-  }
-
-  .sk-order-tool {
-    font-size: 15px;
-  }
-
-  .sk-order-line {
-    font-size: 13px;
-  }
-
-  .sk-partchip {
-    display: none;
-  }
-
-  .sk-order {
-    margin-right: calc(var(--cloud) * 0.78);
   }
 
   .sk-screen {

@@ -14,6 +14,10 @@ const grammarFor = (code) => {
   return languages.jsx || languages.javascript;
 };
 
+// The file name on a question's slab.
+export const slabTitle = (code, type) =>
+  type === "codeTracing" ? "trace.js" : grammarFor(code) === languages.css ? "style.css" : "code.js";
+
 export function highlightLine(line, grammar) {
   if (!line) return "&nbsp;";
   grammar = grammar || languages.jsx || languages.javascript;

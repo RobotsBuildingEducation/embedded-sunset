@@ -20,8 +20,9 @@ import { CheckIcon, ChevronDownIcon, ChevronUpIcon } from "@chakra-ui/icons";
 import { useCodeLines } from "./useCodeLines.jsx";
 import TracePlayer from "./TracePlayer.jsx";
 import { CodeEditor } from "../CodeEditor/CodeEditor";
-import LiveReactEditorModal from "../LiveCodeEditor/LiveCodeEditor";
 import { getQuestionType, scrambleArray } from "../../utility/questionTypes";
+import { PlayExample } from "./PlayExample.jsx";
+import { blankVoiceInstructions, blanksFromVoiceReply } from "./blankVoice.js";
 
 const copy = {
   en: {
@@ -88,7 +89,7 @@ export const CodePanel = ({ code, selectedLines = [], onLineClick, activeLine })
       fontSize={{ base: "xs", md: "sm" }}
     >
       <CodeWindowHeader title={jsx ? "App.jsx" : "preview.js"} />
-      <Box py={3} overflowX="auto" className="course-source">
+      <Box py={3} overflowX="auto" className="course-source qm-code">
         {lines.map((line, index) => {
             const lineNumber = index + 1;
             const selected = selectedLines.includes(lineNumber);
@@ -144,25 +145,7 @@ export const CodePanel = ({ code, selectedLines = [], onLineClick, activeLine })
   );
 };
 
-export function OptionalExample({ es, code }) {
-  const [open, setOpen] = useState(false);
-  return (
-    <details className="ca-example" onToggle={event => setOpen(event.currentTarget.open)}>
-      <summary>{es ? "Explorar un ejemplo opcional" : "Explore an optional example"}</summary>
-      {open && (
-        <Box width="100%" borderRadius="2xl" overflow="hidden" bg="white" p={3}>
-          <LiveReactEditorModal
-            code={code}
-            mode="preview"
-            autoRun
-            hideRunButton
-            previewHeight="auto"
-          />
-        </Box>
-      )}
-    </details>
-  );
-}
+export { PlayExample } from "./PlayExample.jsx";
 
 const isCodeSnippet = (text) => {
   const str = String(text || "").trim();
@@ -247,11 +230,24 @@ const OptionCards = ({ options, value, onChange, code = false }) => (
   </VStack>
 );
 
-const FillCodeBlanks = ({ question, value, onChange, labels }) => {
+const FillCodeBlanks = ({
+  question,
+  value,
+  onChange,
+  labels,
+  renderTypedInput,
+}) => {
   const blanks = question.blanks || [];
   const template = String(question.template || "");
   const lines = template.split("\n");
   const panelBg = useColorModeValue("#1e1e2e", "#0f172a");
+  const voice = useMemo(
+    () => ({
+      instructions: blankVoiceInstructions(question),
+      parse: (reply, current) => blanksFromVoiceReply(reply, question, current),
+    }),
+    [question],
+  );
 
   const getHeaderTitle = () => {
     if (question.filename) return question.filename;
@@ -274,7 +270,7 @@ const FillCodeBlanks = ({ question, value, onChange, labels }) => {
     return "script.js";
   };
 
-  return (
+  const panel = (
     <VStack width="100%" align="stretch" spacing={4}>
       <Box
         width="100%"
@@ -288,6 +284,7 @@ const FillCodeBlanks = ({ question, value, onChange, labels }) => {
       >
         <CodeWindowHeader title={getHeaderTitle()} />
         <Box
+          className="qm-code"
           py={{ base: 3, md: 4 }}
           px={{ base: 2, md: 3 }}
           overflowX="auto"
@@ -407,6 +404,16 @@ const FillCodeBlanks = ({ question, value, onChange, labels }) => {
       </Box>
     </VStack>
   );
+
+  return renderTypedInput
+    ? renderTypedInput({
+        kind: "blanks",
+        value,
+        onChange,
+        input: panel,
+        voice,
+      })
+    : panel;
 };
 
 const ReorderLines = ({ question, value, onChange }) => {
@@ -601,7 +608,14 @@ const MatchPairs = ({ question, value, onChange, labels }) => {
   );
 };
 
-const Workbench = ({ question, value, onChange, userLanguage, labels }) => {
+const Workbench = ({
+  question,
+  value,
+  onChange,
+  userLanguage,
+  labels,
+  renderTypedInput,
+}) => {
   const starterCode =
     typeof question.starterCode === "string" ? question.starterCode : "";
   const isStale =
@@ -614,12 +628,21 @@ const Workbench = ({ question, value, onChange, userLanguage, labels }) => {
 
   return (
     <VStack width="100%" align="stretch" spacing={4}>
-      <CodeEditor
-        value={editorValue}
-        onChange={onChange}
-        height={280}
-        userLanguage={userLanguage}
-      />
+      {renderTypedInput ? (
+        renderTypedInput({
+          kind: "code",
+          value: editorValue,
+          onChange,
+          height: 280,
+        })
+      ) : (
+        <CodeEditor
+          value={editorValue}
+          onChange={onChange}
+          height={280}
+          userLanguage={userLanguage}
+        />
+      )}
       {question.tests?.length > 0 && (
         <Box
           bg="appSurface"
@@ -642,7 +665,19 @@ const Workbench = ({ question, value, onChange, userLanguage, labels }) => {
   );
 };
 
-export default function QuestionMode({ step, value, onChange, userLanguage }) {
+// `renderTypedInput({ kind, value, onChange, height?, placeholder?, input?,
+// voice? })` lets the host wrap any typed answer in its own input, e.g. the
+// voice-request controls classic exercises use. Kind "code" and "line" ask the
+// host for an editor or a one-line field; kind "blanks" passes the finished
+// blanks panel as `input` plus a `voice` adapter ({ instructions, parse }) for
+// filling it from a spoken request. Without it, plain inputs.
+export default function QuestionMode({
+  step,
+  value,
+  onChange,
+  userLanguage,
+  renderTypedInput,
+}) {
   const type = getQuestionType(step);
   const question = step.question || {};
   const locale = localeFor(userLanguage);
@@ -705,7 +740,7 @@ export default function QuestionMode({ step, value, onChange, userLanguage }) {
   return (
     <VStack spacing={5} width="100%" maxWidth="600px" align="stretch">
       {shouldRenderPreview && (
-        <OptionalExample es={locale === "es"} code={previewSource} />
+        <PlayExample es={locale === "es"} code={previewSource} />
       )}
       {type === "codeTracing" && (
         <>
@@ -719,6 +754,13 @@ export default function QuestionMode({ step, value, onChange, userLanguage }) {
               onChange={onChange}
               code
             />
+          ) : renderTypedInput ? (
+            renderTypedInput({
+              kind: "line",
+              value: typeof value === "string" ? value : "",
+              onChange,
+              placeholder: question.placeholder || labels.choose,
+            })
           ) : (
             <Input
               value={value || ""}
@@ -734,6 +776,7 @@ export default function QuestionMode({ step, value, onChange, userLanguage }) {
           value={value}
           onChange={onChange}
           labels={labels}
+          renderTypedInput={renderTypedInput}
         />
       )}
       {type === "parsons" && (
@@ -769,6 +812,7 @@ export default function QuestionMode({ step, value, onChange, userLanguage }) {
           onChange={onChange}
           userLanguage={userLanguage}
           labels={labels}
+          renderTypedInput={renderTypedInput}
         />
       )}
     </VStack>

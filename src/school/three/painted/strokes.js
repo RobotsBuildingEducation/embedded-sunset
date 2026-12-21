@@ -31,10 +31,17 @@ const vertex = /* glsl */ `
     float luma = dot(tint.rgb, vec3(.26,.58,.16));
     vec3 dark = tint.rgb * vec3(.29,.42,.77) + vec3(.047,.032,.21) * luma;
     dark = mix(dark, vec3(1.,.68,.26) * (.7 + .3 * tint.r), min(1.,tint.a));
-    // Cool the far hills, keeping the flower bank and crew in clear focus.
-    float distanceTint = smoothstep(9., 48., -view.z) * .163;
-    vec3 air = mix(vec3(.55,.37,.59), vec3(.09,.08,.29), dusk);
-    color = mix(mix(tint.rgb, dark, dusk), air, distanceTint);
+    // One matte, ambient-tinted family: every pigment gives up some chroma
+    // to a shared lavender grey before it reaches the canvas.
+    vec3 lit = mix(tint.rgb, dark, dusk);
+    float value = dot(lit, vec3(.26,.58,.16));
+    float lamp = min(1., tint.a) * dusk;
+    lit = mix(value * mix(vec3(.97,.95,1.07), vec3(.9,.92,1.12), dusk), lit, mix(.78, 1., lamp));
+    // Haze takes the trees, town and hills back into the sky, so the
+    // crew and the near flowers keep the only clear color.
+    float distanceTint = smoothstep(9., 44., -view.z) * .4;
+    vec3 air = mix(vec3(.66,.6,.78), vec3(.11,.11,.3), dusk);
+    color = mix(lit, air, distanceTint);
   }
 `;
 
@@ -49,34 +56,22 @@ const fragment = /* glsl */ `
     float id = tip.x;
     float taper = tip.y;
     vec3 seed = fract(id * vec3(.29417,.73523,.89373));
-    // Pull the bristles along a curve. A few hairs split away from
-    // the loaded side of the brush as the paint runs out.
-    float curve = (1.-p.x*p.x) * (seed.x-.5);
-    p.y += curve*(.17+.96*taper) + .042*sin(p.x*7.+id);
-    p.x += p.y*(seed.z-.5)*.27;
-    float detail = 1. - smoothstep(.55,1.9,19.*fwidth(p.y));
-    float coarse = 1. - smoothstep(.42,1.93,8.*fwidth(p.y));
-    float ridge = noiseAt(vec2(id, floor(p.y * 19.)));
-    float grain = mix(.5,noiseAt(floor(p * vec2(87.,37.)) + id),.12+.77*detail);
-    float scuff = mix(.5,noiseAt(floor(p * vec2(9.,8.)) + id),.32+.68*coarse);
-    float bristle = mix(ridge, grain, .24);
-    float end = abs(p.x) + p.y*p.y*taper;
-    float tooth = mix(.5,bristle,.22+.78*detail);
-    float margin = min(.78+.32*tooth+.094*scuff-end,.79+.127*grain+.114*scuff-abs(p.y));
+    // Each mark is a clean cel shape with a slight hand-drawn wobble:
+    // no bristles, no scumbled edge, one flat color.
+    float margin;
+    if (taper < 0.) {
+      // A round lobe, for the scalloped tree and bush clumps.
+      margin = .98 - length(p) - .015*sin(atan(p.y, p.x)*3. + id*6.);
+    } else {
+      float curve = (1.-p.x*p.x) * (seed.x-.5);
+      p.y += curve*(.17+.96*taper)*.5 + .02*sin(p.x*5.+id*3.);
+      float end = abs(p.x) + p.y*p.y*taper;
+      margin = min(.98 - end, .91 - abs(p.y));
+    }
     if (margin < 0.) discard;
-
-    // A filament of a different color travels along one edge. The other
-    // edge gathers a little dark paint underneath a raised knife mark.
-    vec3 loaded = seed.y < .38 ? vec3(.987,.61,.116) : vec3(.24,.36,.94);
-    if (seed.y > .73) loaded = vec3(.904,.187,.295);
-    loaded = mix(loaded, loaded * vec3(.42,.48,.78), dusk);
-    float split = smoothstep(.72,.89,p.y+.28*tooth+.084*scuff);
-    float depth = 1. - smoothstep(.008,.128,margin);
-    float peak = smoothstep(.71,.89,bristle) * (.12+.88*detail);
-    vec3 pigment = mix(color, loaded, split*(.14+.47*seed.x));
-    pigment += (.21*(tooth-.5) + .104*(scuff-.5) + .054*(grain-.5)) * (.32+color);
-    pigment += peak * vec3(.225,.205,.132) * (.24+.85*color);
-    pigment *= 1. - .33*depth*(1.-split);
+    // Shapes of one tone merge into a single flat fill; tone bands and
+    // the ink contour shapes, not edge lines, keep the forms apart.
+    vec3 pigment = color;
     gl_FragColor = vec4(pigment, 1.);
   }
 `;

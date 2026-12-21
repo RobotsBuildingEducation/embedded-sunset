@@ -152,7 +152,6 @@ export const BottomActionBar = ({
   embedded = false,
   showMenu = true,
   submitDisabled = false,
-  missionActionRef,
   answerLabel,
   compactFeedback = false,
   lockoutExpiresAt,
@@ -1026,9 +1025,7 @@ export const BottomActionBar = ({
               </Box>
 
               {/* Primary Button: Answer / Next (for Question 0) / Chapter Review actions */}
-              {missionActionRef ? (
-                <Box ref={missionActionRef} flex="1" minW={0} />
-              ) : isQuestionZero ? (
+              {isQuestionZero ? (
                 <Button
                   data-bar="next"
                   flex="1"

@@ -12,7 +12,6 @@ const AppWrapper = lazy(() =>
   import("./App.jsx").then((module) => ({ default: module.AppWrapper })),
 );
 // Public practice routes are independent of account and onboarding redirects.
-const SignalRun = lazy(() => import("./signal/SignalRun.jsx"));
 const ChessApp = lazy(() => import("./chess/ChessApp.jsx"));
 const InvestingApp = lazy(() => import("./investing/InvestingApp.jsx"));
 const ChartsApp = lazy(() => import("./charts/ChartsApp.jsx"));
@@ -70,10 +69,6 @@ ReactDOM.createRoot(document.getElementById("root")).render(
   isSchoolPreviewRoute ? (
     <Suspense fallback={<BootFallback />}>
       <SchoolPreview />
-    </Suspense>
-  ) : /^\/signal-run\/?$/.test(window.location.pathname) ? (
-    <Suspense fallback={<BootFallback />}>
-      <SignalRun language={localStorage.getItem("userLanguage")} />
     </Suspense>
   ) : isInvestingRoute ? (
     <Suspense fallback={<BootFallback />}>

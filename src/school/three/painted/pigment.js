@@ -1,4 +1,5 @@
 import { cel } from "./cel.js";
+import { PAVER_DEPTH } from "../site.js";
 
 // Work in the pigments' display colors. The final lighting step still uses
 // Three's directional shadows, including the moving tools and their loads.
@@ -45,100 +46,132 @@ export const brush = /* glsl */ `
 const paint = /* glsl */ `
   uniform float dusk;
   varying vec3 vPaint;
+  varying vec3 vPaintN;
+
+  #ifdef YARD
+  uniform float pavedTo;
+
+  // Fixed patches of compacted earth. Keep the broad clay and dust
+  // shapes close in value so survey chalk and cast shadows stand out.
+  vec3 soil(vec2 p) {
+    vec2 q = p * vec2(.39, .66);
+    float dirt = wash(q) + .32 * wash(q * 2.73) + .09 * wash(q * 8.2);
+    float edge = .012 + fwidth(dirt);
+    vec3 earth = vec3(.82,.59,.425);
+    earth += vec3(.06,.075,.064) * smoothstep(.47 - edge, .47 + edge, dirt);
+    earth += vec3(.045,.058,.057) * smoothstep(.92 - edge, .92 + edge, dirt);
+
+    // Scattered flattened pebbles with a small sunlit rim. Fade the
+    // smallest marks as the camera rises to show the whole site.
+    vec2 uv = p * vec2(1.12, 1.5);
+    vec2 cell = floor(uv);
+    float id = noiseAt(cell);
+    vec2 center = .21 + .58 * vec2(noiseAt(cell + 35.), noiseAt(cell - 23.));
+    vec2 pebble = fract(uv) - center;
+    pebble.y += pebble.x * (id - .5);
+    pebble.y *= 1.35;
+    float radius = .024 + .097 * id * id;
+    float aa = .55 * length(fwidth(uv)) + .001;
+    float stone = 1. - smoothstep(radius - aa, radius + aa, length(pebble));
+    vec3 clay = mix(vec3(.64,.415,.31), vec3(.98,.815,.61), step(.5, fract(id * 9.)));
+    clay += .14 * (1. - smoothstep(-aa, aa, pebble.x - pebble.y + radius * .27));
+    return mix(earth, clay, stone * (1. - smoothstep(radius * .5, radius * 1.6, aa)));
+  }
+  #endif
 
   #if defined(YARD) || defined(ROAD)
-  // Slabs of pigment scraped across the yard. Broad strokes set
-  // the direction. A second, finer pass drags other pigments through them.
-  vec3 paving(vec2 p, vec3 mark) {
-    float drag = wash(p*2.1 + mark.x*.1);
-    vec2 skew = p + (drag-.5)*.051 + mark.z*.014;
-    vec2 uv = skew / vec2(1.24,.96);
+  const vec2 tileSize = vec2(1.24, ${PAVER_DEPTH});
+
+  // A tile's color belongs to its position, independent of the active job.
+  vec3 paverColor(float id) {
+    vec3 color = vec3(.38,.44,.65);
+    color = mix(color, vec3(.47,.42,.62), step(.3, id));
+    color = mix(color, vec3(.33,.48,.56), step(.56, id));
+    color = mix(color, vec3(.4,.39,.56), step(.76, id));
+    return mix(color, vec3(.76,.64,.45), step(.95, id));
+  }
+
+  // Staggered pavers drawn like a cel background: one flat color each,
+  // a clean ink joint and a crisp light lip on the near edge.
+  vec3 paving(vec2 p) {
+    vec2 uv = p / tileSize;
+    uv.x += .5 * mod(floor(uv.y), 2.);
     vec2 slab = floor(uv);
-    float id = noiseAt(slab);
-    vec2 edge = .5 - abs(fract(uv) - .5);
-    float joint = min(edge.x,edge.y);
-    float aa = min(.025,max(fwidth(p.x),fwidth(p.y)));
-    float seam = 1. - smoothstep(.004,.009+aa,joint);
-    vec2 flow = mat2(.82,.57,-.57,.82)*p;
-    flow.y += .23*sin(flow.x*1.73) + (drag-.5)*.24;
-    vec3 swipe = strokes(flow*vec2(.78,1.54));
-
-    float poolTone = wash(p*.47 + .15*swipe.y);
-    float stroke = swipe.x*.4 + mark.x*.4 + swipe.z*.2;
-    float tone = poolTone + stroke*.29 + .13*(id-.5);
-    vec3 violet = vec3(.238,.205,.392);
-    vec3 cobalt = vec3(.159,.337,.665);
-    vec3 rose = vec3(.755,.266,.256);
-    vec3 ochre = vec3(.928,.616,.177);
-    vec3 chalk = vec3(.936,.779,.596);
-    vec3 jade = vec3(.115,.478,.426);
-
-    vec3 stone = mix(violet,cobalt,smoothstep(.12,.39,tone));
-    stone = mix(stone, rose, smoothstep(.39,.52,tone));
-    stone = mix(stone, ochre, smoothstep(.5,.64,tone));
-    stone = mix(stone, chalk, smoothstep(.61,.83,tone));
-    float shade = smoothstep(1.7,5.9,abs(p.y)+stroke+swipe.y);
-    vec3 cool = mix(violet, mix(cobalt,jade,step(.47,drag)),smoothstep(.24,.73,tone));
-    stone = mix(stone, cool, .76*shade);
-    // Long loud streaks on top of the broad value masses.
-    vec3 load = mix(vec3(.854,.22,.419),vec3(.988,.805,.247),step(.47,poolTone));
-    load = mix(load, mix(jade,vec3(.376,.61,.89),step(.5,id)),step(.59,drag));
-    stone = mix(stone, load, .84*smoothstep(.28,.49,swipe.x + .28*mark.z));
-    stone += (.095*(id-.5) + .13*mark.z + .088*swipe.z + .16*mark.x);
-    // Ink collects in the joints. Some knife marks bridge that line.
-    float dry = .23 + .71*smoothstep(.23,.69,drag+mark.x);
-    stone += .13*dry*(1. - smoothstep(.01,.036+aa,joint));
-    return mix(stone,vec3(.105,.077,.149),seam*dry);
+    vec2 f = fract(uv);
+    float id = noiseAt(slab * vec2(1., 7.31) + 3.);
+    vec2 edge = (.5 - abs(f - .5)) * tileSize;
+    float joint = min(edge.x, edge.y);
+    float aa = max(fwidth(p.x), fwidth(p.y));
+    float seam = 1. - smoothstep(.007, .011 + 1.2 * aa, joint);
+    vec3 color = paverColor(id);
+    float lip = 1. - smoothstep(.035, .035 + 1.5 * aa, (1. - f.y) * tileSize.y);
+    color = mix(color, min(vec3(1.), color * 1.12 + .04), lip);
+    vec3 grout = color * vec3(.36,.33,.48) + vec3(.035,.025,.07);
+    return mix(color, grout, seam);
   }
   #endif
 
   vec3 pigment(vec3 base, float light, vec3 emission, float alpha) {
-    vec3 blue = vec3(.12, .13, .32);
-    float shadow = 1. - smoothstep(.04, .5, light);
+    // light runs 0..1: cast shadow, then the three toon steps. Snap the
+    // shadow-map penumbra and the steps into hard cel bands.
+    float aa = .75 * fwidth(light) + .015;
+    float cel = smoothstep(.56 - aa, .56 + aa, light);
     #ifdef TERRAIN
       vec2 p = vPaint.xz;
-      vec3 mark = strokes(mat2(.94, -.34, .34, .94) * p * 1.17);
       #ifdef GRASS
-        float patchValue = wash(p * .31 + mark.x * .24);
-        float pool = wash(p * .77 + mark.y * .17);
-        float fleck = mark.x * .56 + mark.z * .24;
-        vec3 color = mix(vec3(.035,.18,.31), vec3(.055,.48,.36), patchValue + fleck);
-        color = mix(color, vec3(.84,.82,.25), smoothstep(.6,1.3,pool + fleck));
+        // Flat grass with clean-edged patches of a second green.
+        float patches = wash(p * .11) + .35 * wash(p * .37);
+        float edge = 1.2 * fwidth(patches) + .002;
+        vec3 color = mix(vec3(.12,.33,.32), vec3(.2,.43,.34), smoothstep(.72 - edge, .72 + edge, patches));
+      #elif defined(YARD)
+        // Lay whole rows from the back fence toward the street as the
+        // entrance path is built. The service road is already paved.
+        float row = (floor(p.y / tileSize.y) + .5) * tileSize.y;
+        float laid = smoothstep(row - .38, row + .38, pavedTo);
+        vec3 color = mix(soil(p), paving(p), laid);
       #else
-        vec3 color = paving(p,mark);
-        #ifdef ROAD
-          float lane = abs(p.y + .045*mark.x);
-          color = mix(color * vec3(.71,.77,.88),vec3(.89,.58,.16) + mark.x*.21,
-                      1. - smoothstep(.286,.31,lane));
-        #endif
+        vec3 color = paving(p);
+        // A tactile strip down the middle of the street.
+        float lineAa = fwidth(p.y) * 1.5;
+        float bump = length(fract(p * 6.2) - .5);
+        vec3 strip = mix(vec3(.92,.74,.3), vec3(.98,.84,.45), 1. - smoothstep(.19, .19 + lineAa * 3., bump));
+        float lane = abs(p.y);
+        color = mix(color, strip, 1. - smoothstep(.27, .27 + lineAa, lane));
+        color = mix(color, vec3(.17,.13,.27), .8 * (1. - smoothstep(0., lineAa, abs(lane - .28))));
       #endif
-      color += mark.z * .12;
-      color = mix(color, color * vec3(.55,.43,.62) + vec3(.02,.025,.18), shadow);
-      float pools = 1. - smoothstep(.1, 2.7, length(vec2(mod(p.x + 3.6, 7.2) - 3.6,p.y+5.) + mark.x*.47));
+      // The same lavender ambient that tints the garden shapes.
+      color = mix(dot(color, vec3(.27,.55,.18)) * vec3(.97,.95,1.07), color, .85);
+      // Cast shadows: one flat, deep, cool tone with a hard edge.
+      color = mix(color * vec3(.44,.42,.66) + vec3(.02,.02,.1), color, cel);
+      float pools = 1. - smoothstep(.1, 2.7, length(vec2(mod(p.x + 3.6, 7.2) - 3.6,p.y+5.) + (wash(p * .9) - .5) * .47));
       vec3 moon = color * vec3(.31,.37,.62) + vec3(.017,.03,.16);
+      #ifdef YARD
+        // Leave a little warmth in the earth in moonlight.
+        moon += (1. - laid) * color * vec3(.14,.06,.01);
+        pools *= laid;
+      #endif
       moon += pools * vec3(.51,.22,.016);
       return mix(color, moon, dusk);
     #else
-      vec2 uv = vPaint.xy + vPaint.z * vec2(.54, -.89);
-      vec3 mark = strokes(uv * 1.98);
-      vec3 scrape = strokes(mat2(.42,.91,-.91,.42) * uv * 3.3);
-      float wet = wash(uv * 3.7 + .11 * mark.z);
-      float dry = mark.z * .21 + mark.x * .17 + scrape.x*.084;
+      vec3 n = normalize(vPaintN);
       float value = dot(base, vec3(.27,.55,.18));
-      vec3 color = mix(vec3(value),base,1.16);
-      color *= vec3(.904,.79,.715);
-      color += vec3(.028, .005, .056);
-      vec3 flecks = mix(vec3(.96,.35,.1),vec3(.1,.28,.8), step(.0,mark.y));
-      flecks = mix(flecks, mix(vec3(.94,.78,.28),vec3(.026,.51,.374),step(.01,scrape.x)),step(.67,wet));
-      color = mix(color, flecks, .58 * smoothstep(.36,.55,mark.x + mark.z*.265 + scrape.x*.255));
-      // Patches of thinner color reveal the wine-dark underpainting.
-      color = mix(color, vec3(.227,.093,.181), .43 * smoothstep(.43,.67,scrape.x - wet*.49 + scrape.z*.66));
-      color += dry * (.3 + value) + mark.y * vec3(.17,.04,-.13);
-      color = mix(color * vec3(.43,.46,.72) + blue * .33, color, light);
+      // Flat, matte color: the object's own, slightly greyed toward the
+      // lavender ambient so the whole campus sits in one light.
+      vec3 color = mix(value * vec3(.97,.95,1.07), base, .9);
+      color *= vec3(.95,.88,.83);
+      color += vec3(.03, .014, .05);
+      // Three cel tones: a deep cool shade behind a hard terminator, the
+      // lit color, and a highlight on faces turned up toward the sun.
+      float top = cel * smoothstep(.6, .64, paintNdl);
+      vec3 shade = color * vec3(.46,.47,.7) + vec3(.03,.03,.09);
+      color = mix(shade, color, cel);
+      color = mix(color, min(vec3(1.), color * 1.13 + vec3(.05,.04,.015)), top);
+      // A warm bounce from the paving below.
+      color += vec3(.05,.03,.017) * smoothstep(.3, .9, -n.y);
       vec3 moon = color * vec3(.5,.55,.87) + vec3(.017,.017,.074);
       // The glazed classroom windows pick up light from inside.
       if (alpha < .5 && length(emission) == 0.) {
-        moon = vec3(1.,.57,.18) + dry;
+        moon = vec3(1.,.57,.18);
       }
       color = mix(color, moon, dusk);
       return mix(color, mix(base, vec3(1.,.84,.37), .51), step(.001,length(emission)));
@@ -148,26 +181,38 @@ const paint = /* glsl */ `
 
 // Hook only this world's material instances. Baked sections of the
 // building use vertex colors, individual pieces use the material color.
-export function glaze(material, kind, dusk, seconds) {
+// `sun` is the brightest direct light a face can get in the current theme.
+export function glaze(material, kind, dusk, seconds, { pavedTo, sun } = {}) {
   material.customProgramCacheKey = () => "gouache-" + kind;
   material.onBeforeCompile = (shader) => {
     shader.uniforms.dusk = dusk;
     const builder = ["CREW", "CASING", "VISOR", "EYE"].includes(kind);
     if (builder) shader.uniforms.seconds = seconds;
-    const position = kind === "WALL" || kind === "GRASS" ? "(modelMatrix * vec4(position,1.)).xyz" : "position";
+    if (kind === "YARD") shader.uniforms.pavedTo = pavedTo ?? { value: -100 };
+    shader.uniforms.sunMax = sun ?? { value: 0.44 };
+    const world = kind === "WALL" || kind === "GRASS";
+    const position = world ? "(modelMatrix * vec4(position,1.)).xyz" : "position";
+    const normal = world ? "normalize(mat3(modelMatrix) * objectNormal)" : "objectNormal";
     shader.vertexShader =
-      "varying vec3 vPaint;\n" +
-      shader.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\n vPaint = " + position + ";");
+      "varying vec3 vPaint;\nvarying vec3 vPaintN;\n" +
+      shader.vertexShader.replace(
+        "#include <begin_vertex>",
+        `#include <begin_vertex>\n vPaint = ${position};\n vPaintN = ${normal};\n`,
+      );
     const ground = ["GRASS", "YARD", "ROAD"].includes(kind);
     shader.fragmentShader =
-      `#define ${kind}\n${ground ? "#define TERRAIN" : ""}\n${brush}\n${builder ? cel : paint}\n` +
+      `#define ${kind}\n${ground ? "#define TERRAIN" : ""}\nuniform float sunMax;\nfloat paintNdl;\n${brush}\n${builder ? cel : paint}\n` +
       shader.fragmentShader
         .replace("#include <lights_toon_fragment>", "ToonMaterial material; material.diffuseColor = vec3(1.0);")
         .replace(
           "#include <colorspace_fragment>",
           `
           vec3 base = sRGBTransferOETF(diffuseColor).rgb;
-          float sun = clamp(reflectedLight.directDiffuse.b * 1.71, 0., 1.);
+          float sun = clamp(reflectedLight.directDiffuse.b / max(sunMax, .001), 0., 1.);
+          paintNdl = 0.;
+          #if NUM_DIR_LIGHTS > 0
+            paintNdl = dot(normal, directionalLights[0].direction);
+          #endif
           gl_FragColor.rgb = pigment(base, sun, totalEmissiveRadiance, opacity);
         `,
         );

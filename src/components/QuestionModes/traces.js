@@ -1,19 +1,19 @@
 // Authored snapshots point at lines in the localized source, never evaluated JS.
 // Each frame pairs a watch expression with what just changed.
 export function walkthrough(key, es) {
-  const count = es ? "conteo" : "count";
-  const a = es ? "usuarioA" : "userA";
-  const b = es ? "usuarioB" : "userB";
+  const rings = es ? "anillos" : "rings";
+  const a = es ? "estudianteA" : "studentA";
+  const b = es ? "estudianteB" : "studentB";
   const prop = es ? "puntaje" : "score";
   const click = es ? 4 : 5;
   const sequences = {
     add: [
-      [1, "count = 1", "Store the starting value.", "Guarda el valor inicial."],
+      [1, "sections = 1", "Store the starting value.", "Guarda el valor inicial."],
       [
         2,
         "1 + 2 → 3",
-        "Add two and store the result back in count.",
-        "Suma dos y guarda el resultado en count.",
+        "Add two and store the result back in sections.",
+        "Suma dos y guarda el resultado en sections.",
       ],
       [
         3,
@@ -23,7 +23,7 @@ export function walkthrough(key, es) {
       ],
     ],
     charge: [
-      [1, count + " = 1", "Start with one.", "Empieza con uno."],
+      [1, rings + " = 1", "Start with one.", "Empieza con uno."],
       ...[0, 1, 2].map((i) => [
         3,
         `i = ${i}  ·  ${2 ** i} × 2 → ${2 ** (i + 1)}`,
@@ -63,25 +63,25 @@ export function walkthrough(key, es) {
       [
         11,
         "new → 5",
-        "Create a counter, passing 5 to its constructor.",
-        "Crea un contador y pasa 5 al constructor.",
+        "Create a seat counter, passing 5 to its constructor.",
+        "Crea un contador de asientos y pasa 5 al constructor.",
       ],
       [
         3,
-        "this.count = 5",
+        es ? "this.asientos = 5" : "this.seats = 5",
         "The instance stores its starting value.",
         "La instancia guarda su valor inicial.",
       ],
       [
         12,
-        "increment(3)",
+        es ? "agregarAsientos(3)" : "addSeats(3)",
         "The explicit 3 replaces the default of 1.",
         "El 3 reemplaza el valor predeterminado de 1.",
       ],
       [6, "5 + 3 → 8", "Update the instance.", "Actualiza la instancia."],
       [
         13,
-        "c.count → 8",
+        es ? "aula.asientos → 8" : "room.seats → 8",
         "Read the updated property.",
         "Lee la propiedad actualizada.",
       ],
@@ -89,7 +89,7 @@ export function walkthrough(key, es) {
     empty: [
       [
         1,
-        "items = []",
+        es ? "estudiantes = []" : "students = []",
         "The component receives an empty array.",
         "El componente recibe un arreglo vacío.",
       ],
@@ -175,20 +175,20 @@ export function walkthrough(key, es) {
       [
         1,
         "[1, 2, 3]",
-        "Start with three records.",
-        "Empieza con tres registros.",
+        "Start with three flowers.",
+        "Empieza con tres flores.",
       ],
       [
         es ? 6 : 8,
         "[1, 2, 3] → [1, 3]",
-        "Keep only records marked true.",
-        "Conserva solo los registros marcados como true.",
+        "Keep only the open flowers.",
+        "Conserva solo las flores abiertas.",
       ],
       [
         es ? 6 : 9,
         "length → 2",
-        "Count the remaining records.",
-        "Cuenta los registros que quedan.",
+        "Count the open flowers.",
+        "Cuenta las flores abiertas.",
       ],
       [
         es ? 7 : 11,
@@ -236,17 +236,17 @@ export function walkthrough(key, es) {
       ],
     ],
     owner: [
-      [4, "uid → u1", "A user is present.", "Hay un usuario."],
+      [4, "uid → t1", "A teacher is signed in.", "Hay un docente con sesión."],
       [
         5,
         es ? "verificado → true" : "verified → true",
         "The account is verified.",
         "La cuenta está verificada.",
       ],
-      [6, "u1 === u1 → true", "The owner matches.", "El propietario coincide."],
+      [6, "t1 === t1 → true", "The owner matches.", "El propietario coincide."],
       [
         8,
-        es ? "Consulta permitida" : "Query allowed",
+        es ? "Edición permitida" : "Edit allowed",
         "All three conditions pass.",
         "Se cumplen las tres condiciones.",
       ],

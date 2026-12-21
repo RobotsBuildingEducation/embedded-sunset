@@ -14,31 +14,7 @@ export function batchCampus(parent, models, engine) {
     const block = entries.slice(start, start + stride);
     const batch = new THREE.Group();
     parent.add(batch);
-    const solids = [],
-      outlines = [];
-    for (const [, model] of block) {
-      model.updateMatrixWorld(true);
-      model.traverse((m) => {
-        if (!m.isMesh) return;
-        if (m.userData.outline) outlines.push(m);
-        else if (m.material.isMeshToonMaterial && !m.material.transparent && !m.material.emissive.getHex()) solids.push(m);
-        else {
-          const copy = new THREE.Mesh(m.geometry, m.material);
-          copy.applyMatrix4(m.matrixWorld);
-          batch.add(copy);
-        }
-      });
-    }
-    for (const shadows of [true, false]) {
-      const set = solids.filter((m) => m.castShadow === shadows);
-      if (set.length) {
-        const surface = new THREE.Mesh(bake(set, true), colors);
-        surface.castShadow = shadows;
-        surface.receiveShadow = true;
-        batch.add(surface);
-      }
-    }
-    if (outlines.length) batch.add(new THREE.Mesh(bake(outlines, false), engine.outlineMaterial));
+    addMeshes(batch, block.map(([, model]) => model), colors, engine);
     buckets.push({ block, batch });
   }
   return (built, active) => {
@@ -49,6 +25,44 @@ export function batchCampus(parent, models, engine) {
       }
     }
   };
+}
+
+// Only static scenery beneath an untransformed root is merged. Keep
+// the basketball, students and specially shaded lawns separate.
+export function batchScenery(group, engine) {
+  const colors = engine.mat("white").clone();
+  colors.vertexColors = true;
+  const meshes = group.children.slice();
+  group.clear();
+  addMeshes(group, meshes, colors, engine);
+}
+
+function addMeshes(batch, models, colors, engine) {
+  const solids = [],
+    outlines = [];
+  for (const model of models) {
+    model.updateMatrixWorld(true);
+    model.traverse((m) => {
+      if (!m.isMesh) return;
+      if (m.userData.outline) outlines.push(m);
+      else if (m.material.isMeshToonMaterial && !m.material.transparent && !m.material.emissive.getHex()) solids.push(m);
+      else {
+        const copy = new THREE.Mesh(m.geometry, m.material);
+        copy.applyMatrix4(m.matrixWorld);
+        batch.add(copy);
+      }
+    });
+  }
+  for (const shadows of [true, false]) {
+    const set = solids.filter((m) => m.castShadow === shadows);
+    if (set.length) {
+      const surface = new THREE.Mesh(bake(set, true), colors);
+      surface.castShadow = shadows;
+      surface.receiveShadow = true;
+      batch.add(surface);
+    }
+  }
+  if (outlines.length) batch.add(new THREE.Mesh(bake(outlines, false), engine.outlineMaterial));
 }
 
 function bake(meshes, paint) {

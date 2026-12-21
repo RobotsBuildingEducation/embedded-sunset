@@ -3,7 +3,7 @@ import { shuffleChoices } from "../../utility/questionTypes.js";
 import { useCodeLines } from "../QuestionModes/useCodeLines.jsx";
 import { LinksPageLink, PrivacyPolicyLink } from "../PrivacyPolicy.jsx";
 import MultipleChoiceQuestion from "../MultipleChoice/MultipleChoice.jsx";
-import LiveReactEditorModal from "../LiveCodeEditor/LiveCodeEditor.jsx";
+import { PlayExample } from "../QuestionModes/PlayExample.jsx";
 import { steps as courseSteps } from "../../utility/content.jsx";
 import BottomActionBar from "../BottomActionBar/BottomActionBar.jsx";
 import { checkAnswer } from "../../school/devices.js";
@@ -23,13 +23,11 @@ import {
   AccordionPanel,
 } from "@chakra-ui/react";
 import { FiArrowRight, FiCheck, FiCode, FiBookOpen } from "react-icons/fi";
-import Launch from "../../signal/Launch.jsx";
-import { CrewBot } from "../../school/Robots.jsx";
-import { CREW, WINGS, lang } from "../../school/story.js";
+import { WINGS, lang } from "../../school/story.js";
 import { landingCopy } from "./landingCopy.js";
 import BitcoinScholarshipGraphic from "./BitcoinScholarshipGraphic.jsx";
 import WhyLearnSection from "./WhyLearnSection.jsx";
-import { LandingArt } from "./LandingArt.jsx";
+import { LandingArt, WING_CREW, WingRobot } from "./LandingArt.jsx";
 import {
   doc,
   getDocFromServer,
@@ -193,13 +191,10 @@ function ExerciseDemo({ copy, userLanguage }) {
         <p className="lp-question">{demoStep.question.questionText}</p>
         {result.isCorrect && (
           <div className="lp-demo-preview">
-            <LiveReactEditorModal
+            <PlayExample
               key={`${mode}-${userLanguage}`}
+              es={userLanguage === "es"}
               code={demoStep.question.previewCode}
-              mode="preview"
-              autoRun={true}
-              hideRunButton={true}
-              previewHeight="auto"
             />
           </div>
         )}
@@ -273,7 +268,9 @@ function CourseOutline({ chapters, copy, language }) {
       {chapters.map((chapter) => {
         const group = chapter.normalizedGroup;
         const isTutorial = group === "tutorial" || group === "0";
-        const wing = WINGS[isTutorial ? "tutorial" : group];
+        const wingKey = isTutorial ? "tutorial" : group;
+        const wing = WINGS[wingKey];
+        const crew = WING_CREW[wingKey];
         const expanded = expandedLists[chapter.id];
         const questions = expanded
           ? chapter.questions
@@ -285,8 +282,8 @@ function CourseOutline({ chapters, copy, language }) {
                 className="lp-chapter-button"
                 _hover={{ bg: "transparent" }}
               >
-                <span className="lp-chapter-number sk-art" aria-hidden="true">
-                  {wing ? <CrewBot crew={wing.crew} size={42} /> : group}
+                <span className="lp-chapter-number" aria-hidden="true">
+                  {crew ? <WingRobot wing={wingKey} /> : group}
                 </span>
                 <span className="lp-chapter-heading">
                   <span className="lp-chapter-label">
@@ -309,7 +306,7 @@ function CourseOutline({ chapters, copy, language }) {
             </h3>
             <AccordionPanel className="lp-chapter-content">
               <p>
-                {wing && <strong>{CREW[wing.crew].name} · </strong>}
+                {crew && <strong>{crew.name} · </strong>}
                 {copy.chapterDescriptions[group]}
               </p>
               <ul>
@@ -601,11 +598,6 @@ export default function LandingSections({
             <h2 id="landing-practice-title">{copy.practiceTitle}</h2>
             <p className="lp-intro">{copy.practiceIntro}</p>
           </div>
-          <aside className="lp-signal">
-            <h3>{copy.sideQuest}</h3>
-            <p>{copy.signalDescription}</p>
-            <Launch language={userLanguage} />
-          </aside>
         </div>
         <div>
           <ExerciseDemo

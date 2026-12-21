@@ -6,6 +6,9 @@ import { expression, lightGeometry, lightUp } from "./three/painted/lights.js";
 import { PaintedSite } from "./three/painted/paint.js";
 import { glaze } from "./three/painted/pigment.js";
 import { Strokes } from "./three/painted/strokes.js";
+import { Builder, fleet } from "./three/builders.js";
+import { makeKit, V } from "./three/kit.js";
+import { Sprout, Student } from "./three/robots.js";
 
 test("painted strokes keep their full footprint when the camera culls a batch", () => {
   const parent = new THREE.Group();
@@ -36,15 +39,18 @@ test("paint hooks bind to Three’s toon shader without changing the original ma
   const original = new THREE.MeshToonMaterial();
   const dusk = { value: 0 };
   const programs = new Set([original.customProgramCacheKey()]);
+  const pavedTo = { value: -12 };
   const seconds = { value: 0 };
   const crew = ["CREW", "CASING", "VISOR", "EYE"];
   const types = [...crew, "PIECE", "WALL", "GRASS", "YARD", "ROAD"];
   for (const type of types) {
     const material = original.clone();
-    glaze(material, type, dusk, seconds);
+    glaze(material, type, dusk, seconds, { pavedTo });
     const shader = { ...THREE.ShaderLib.toon, uniforms: {} };
     material.onBeforeCompile(shader);
     assert.equal(shader.uniforms.dusk, dusk);
+    assert.equal(shader.uniforms.pavedTo, type === "YARD" ? pavedTo : undefined);
+    assert.equal(shader.uniforms.focus, undefined);
     assert.equal(shader.uniforms.seconds, crew.includes(type) ? seconds : undefined);
     assert.match(shader.vertexShader, /vPaint = /);
     assert.match(shader.fragmentShader, /gl_FragColor.rgb = pigment\(/);
@@ -131,6 +137,49 @@ test("a missed answer interrupts a smile and a happy student keeps it after the 
   assert.ok(eye.scale.y < eye.userData.radius / 2);
   expression(bot, 5, 0, 0, "happy");
   assert.equal(eye.morphTargetInfluences[0], 1);
+});
+
+test("every painted robot keeps its eyes separate and visible in front and three-quarter views", () => {
+  const material = new THREE.MeshBasicMaterial();
+  const engine = {
+    reducedMotion: true,
+    mat: () => material,
+    inked: (geometry, tone) => new THREE.Mesh(geometry, tone),
+  };
+  const kit = makeKit(engine);
+  const paint = Object.assign(Object.create(PaintedSite.prototype), { site: { kit } });
+  const shape = lightGeometry();
+  const crew = Object.keys(fleet).map((role) => {
+    const bot = new Builder(new THREE.Group(), kit, role, 0);
+    // The mast and scissor lift stand on the floor below the cab.
+    const height = bot.spec.drives ? 1 : bot.spec.climbs ? 0.54 : 0;
+    bot.aim(V(0, height, 0), V(), 1, 0, 0, 0);
+    return bot;
+  });
+  crew.push(new Sprout(engine, paint), ...Array.from({ length: 8 }, (_, i) => new Student(engine, i, paint)));
+  for (const bot of crew) {
+    const root = bot.root ?? bot;
+    const label = bot.spec?.name || bot.kind || bot.name;
+    bot.idle?.(0);
+    lightUp(bot, shape);
+    root.updateMatrixWorld(true);
+    const parts = [];
+    root.traverseVisible((part) => {
+      if (part.isMesh) parts.push(part);
+    });
+    for (const eye of bot.eyes) {
+      if (bot.eyes.length === 2) {
+        assert.ok(Math.abs(eye.position.x) > eye.scale.x * 1.4, label + " has room between its lights");
+      }
+      // Trace from the camera to each light. A helmet, rail or tool
+      // covering the eye will be the first surface hit instead.
+      const center = eye.getWorldPosition(V());
+      for (const from of [V(0, 0, 1), V(-0.36, 0.22, 1), V(0.36, 0.22, 1)]) {
+        const ray = new THREE.Raycaster(center.clone().addScaledVector(from, 5), from.negate().normalize());
+        assert.equal(ray.intersectObjects(parts, false)[0]?.object, eye, label + " has a clear line of sight");
+      }
+    }
+  }
 });
 
 test("changing jobs restores campus materials and reuses the paint on a revisit", () => {

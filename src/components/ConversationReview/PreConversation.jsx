@@ -1,13 +1,6 @@
-import Hangar from "../CourseActivity/Hangar";
 import React, { lazy, Suspense, useEffect, useState } from "react";
-import {
-  Box,
-  Button,
-  Input,
-  Text,
-  VStack,
-  HStack,
-} from "@chakra-ui/react";
+import { Box, Text, VStack } from "@chakra-ui/react";
+import "./ConversationReview.css";
 import Markdown from "react-markdown";
 import ChakraUIRenderer from "chakra-ui-markdown-renderer";
 import {
@@ -159,7 +152,8 @@ const newTheme = {
   code: CodeBlock,
 };
 
-const PreConversation = ({ game, steps, step, userLanguage, onSubmit, onBuildReady }) => {
+const PreConversation = ({ steps, step, userLanguage, onSubmit, onBuildReady }) => {
+  const es = userLanguage?.startsWith("es");
   const [idea, setIdea] = useState("");
   const edited = React.useRef(false);
   const editIdea = (value) => {
@@ -421,34 +415,26 @@ const PreConversation = ({ game, steps, step, userLanguage, onSubmit, onBuildRea
       maxWidth="600px"
       mt="20px"
     >
-      {game ? (
-        <Hangar step={step} es={userLanguage === "es"} idea={idea} setIdea={editIdea}
-          disabled={isLoading} built={Boolean(code && idea === savedIdea && hasGeneratedForCurrentStep && !isLoading)}
-          onBuild={handleSaveIdeaAndGenerate} />
-      ) : (
-        <>
-          <Text fontSize="sm" fontWeight={"bold"} mb="12px">
-            {userLanguage?.includes("es")
-              ? "¡Ingresa una idea de aplicación y constrúyela a medida que avanzas!"
-              : "Enter an app idea and build it as you make progress!"}
-          </Text>
-
-          <Input
-            placeholder={translation[userLanguage]["buildYourApp.input.label"]}
-            value={idea}
-            onChange={(e) => editIdea(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === "Enter" && idea.trim().length > 0 && !isLoading) {
-                handleSaveIdeaAndGenerate();
-              }
-            }}
-            backgroundColor="appSurface"
-            boxShadow="0.5px 0.5px 1px 0px rgba(0,0,0,0.75)"
-            marginTop="-20px"
-            width="75%"
-          />
-        </>
-      )}
+      <label className="build-idea">
+        <span>{es ? "Tu idea de app" : "Your app idea"}</span>
+        <input
+          type="text"
+          placeholder={
+            es
+              ? "Ponle nombre y di qué hace"
+              : "Name it and say what it does"
+          }
+          value={idea}
+          disabled={isLoading}
+          enterKeyHint="go"
+          onChange={(e) => editIdea(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" && idea.trim().length > 0 && !isLoading) {
+              handleSaveIdeaAndGenerate();
+            }
+          }}
+        />
+      </label>
       {isLoading && (
         <VoiceOrbLoader
           label={

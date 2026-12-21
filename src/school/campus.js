@@ -269,6 +269,8 @@ const roomName = (room) =>
     `${room.floor === 0 ? "ground" : "upper"} classroom ${room.i + 1}`,
     `el aula ${room.i + 1} de ${room.floor === 0 ? "la planta baja" : "arriba"}`,
   );
+// "del aula 1 de la planta baja", not "de el aula".
+const ofRoom = (room) => "d" + roomName(room).es;
 
 const desk = (x, y) => [
   rect(x, y, 46, 7, "wood"),
@@ -291,7 +293,7 @@ const CLASSROOMS = [
         [room.x + room.w, room.y + room.h - 4],
       ]),
     ]),
-    part("furniture", L(`the desks in ${roomName(room).en}`, `los pupitres de ${roomName(room).es}`), [
+    part("furniture", L(`the desks in ${roomName(room).en}`, `los pupitres ${ofRoom(room)}`), [
       rect(room.x + 70, room.y + 26, 102, 50, "board"),
       ink([
         [room.x + 82, room.y + 44],
@@ -338,8 +340,8 @@ const CLASSROOMS = [
 /* ------------------------------------------------------------- the face */
 
 const door = { x: MID - 30, y: G - 98, w: 60, h: 82 };
-const LETTERS = ["R", "O", "B", "O", "T", "S"];
-const AWNING_TONES = ["pink", "cyan", "yellow", "green"];
+export const SCHOOL_NAME = "RO.B.E";
+const AWNING_TONES = ["cyan", "cyan", "cyan", "cyan"];
 
 const FACE = [
   part("door", L("the front door", "la puerta principal"), [
@@ -355,7 +357,7 @@ const FACE = [
     rect(MID - 44, slabTop - 2, 88, 10, "stone", 5),
     rect(MID - 54, slabTop + 8, 108, 10, "stone", 5),
   ]),
-  part("canopy", L("the entrance canopy", "el toldo de la entrada"), [
+  part("canopy", L("the entrance canopy", "la marquesina de la entrada"), [
     poly(
       [
         [MID - 62, door.y - 22],
@@ -368,49 +370,76 @@ const FACE = [
     ),
   ]),
   ...rooms.map((room) =>
-    part("window", L(`the window of ${roomName(room).en}`, `la ventana de ${roomName(room).es}`), [
-      rect(room.x + 8, room.y + 10, room.w - 16, room.h - 40, "glass"),
-      ink([
-        [room.x + room.w / 3, room.y + 10],
-        [room.x + room.w / 3, room.y + room.h - 30],
-      ]),
-      ink([
-        [room.x + (room.w * 2) / 3, room.y + 10],
-        [room.x + (room.w * 2) / 3, room.y + room.h - 30],
-      ]),
+    // A rendered wall with three tall classroom windows punched through it.
+    part("window", L(`the windows of ${roomName(room).en}`, `las ventanas ${ofRoom(room)}`), [
+      rect(room.x + 2, room.y + 2, room.w - 4, room.h - 28, "plank", 3),
+      ...[0, 1, 2].flatMap((k) => {
+        const x = room.x + 30 + k * 66,
+          top = room.y + 22,
+          bottom = room.y + room.h - 50;
+        return [
+          rect(x, top, 50, bottom - top, "glass"),
+          ink([
+            [x + 25, top],
+            [x + 25, bottom],
+          ]),
+          ink([
+            [x, top + (bottom - top) * 0.32],
+            [x + 50, top + (bottom - top) * 0.32],
+          ]),
+          ink(
+            [
+              [x - 5, bottom + 4],
+              [x + 55, bottom + 4],
+            ],
+            "ink",
+            2,
+          ),
+        ];
+      }),
     ]),
   ),
   ...[0, 1, 2, 3].map((i) =>
     part("cornice", L(`roof trim ${i + 1}`, `la cornisa ${i + 1}`), [rect(COLS[i] - 2, L2 - 30, 264, 16, "stone", 6)]),
   ),
   ...rooms.map((room, n) =>
-    part("paint", L(`the paint in ${roomName(room).en}`, `la pintura de ${roomName(room).es}`), [
+    part("paint", L(`the mural of ${roomName(room).en}`, `el mural ${ofRoom(room)}`), [
       rect(room.x, room.y + room.h - 24, room.w, 22, ROOM_TONES[(n + 3) % ROOM_TONES.length], 5),
     ]),
   ),
   ...rooms
     .filter((room) => room.floor === 1)
     .map((room, n) =>
-      part("awning", L(`awning ${n + 1}`, `el toldo ${n + 1}`), [
+      part("awning", L(`sunshade ${n + 1}`, `el parasol ${n + 1}`), [
         poly(
           [
-            [room.x + 14, room.y + 2],
-            [room.x + room.w - 14, room.y + 2],
-            [room.x + room.w + 2, room.y + 22],
-            [room.x - 2, room.y + 22],
+            [room.x + 18, room.y + 6],
+            [room.x + room.w - 18, room.y + 6],
+            [room.x + room.w - 8, room.y + 16],
+            [room.x + 8, room.y + 16],
           ],
           AWNING_TONES[n],
-          7,
+          4,
+        ),
+        ...[0, 1, 2, 3, 4].map((k) =>
+          ink(
+            [
+              [room.x + 30 + k * 46, room.y + 6],
+              [room.x + 24 + k * 46, room.y + 16],
+            ],
+            "faint",
+          ),
         ),
       ]),
     ),
-  ...LETTERS.map((letter, i) =>
-    part("letter", L(`the letter ${letter}`, `la letra ${letter}`), [
-      text(COLS[0] + 70 + i * 66, L2 - 40, letter, 56, ["pink", "yellow", "cyan", "green", "blue", "orange"][i]),
-    ]),
-  ),
+  ...[...SCHOOL_NAME].map((character, i) => {
+    const label = character === "."
+      ? (i === 2 ? L("the first dot", "el primer punto") : L("the second dot", "el segundo punto"))
+      : L(`the letter ${character}`, `la letra ${character}`);
+    return part("letter", label, [text(MID + (i - 2.5) * 16, L1 + 29, character, 24, "ink")]);
+  }),
   ...rooms.map((room) =>
-    part("light", L(`the light in ${roomName(room).en}`, `la luz de ${roomName(room).es}`), [
+    part("light", L(`the lamps of ${roomName(room).en}`, `las lámparas ${ofRoom(room)}`), [
       ink([
         [room.x + room.w / 2, room.y + 2],
         [room.x + room.w / 2, room.y + 20],
@@ -461,7 +490,7 @@ const FACE = [
   part(
     "neon",
     L("the neon sign", "el letrero de neón"),
-    [rect(MID - 76, L1 + 6, 152, 34, "night"), text(MID, L1 + 29, "<School />", 17, "neon")],
+    [rect(MID - 76, L1 + 6, 152, 34, "night"), text(MID, L1 + 30, SCHOOL_NAME, 25, "neon")],
     { milestone: true },
   ),
 ];
@@ -697,17 +726,14 @@ const OPENING = [
       scribble(x, G - 124, 38, 42, "green"),
     ]),
   ),
-  part("bigsign", L("the school sign", "el letrero de la escuela"), [
-    ink([
-      [640, G + 70],
-      [640, G + 104],
-    ]),
-    ink([
-      [900, G + 70],
-      [900, G + 104],
-    ]),
-    rect(610, G + 34, 320, 40, "paper"),
-    text(770, G + 61, L("BUILDING EDUCATION", "CONSTRUYENDO EDUCACIÓN"), 17),
+  part("noticeboard", L("the class notice board", "el tablón de anuncios de la clase"), [
+    rect(800, G - 54, 86, 50, "wood", 6),
+    rect(808, G - 47, 31, 36, "paper"),
+    rect(847, G - 47, 31, 36, "paper"),
+    circle(824, G - 44, 2, "red"),
+    circle(862, G - 44, 2, "red"),
+    ink([[814, G - 34], [833, G - 34]], "cyan", 2),
+    ink([[853, G - 34], [872, G - 34]], "red", 2),
   ]),
   ...[MID - 120, MID + 140].map((x, n) =>
     part("lamppost", L(n ? "the east lamppost" : "the west lamppost", n ? "el farol este" : "el farol oeste"), [

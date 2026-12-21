@@ -106,15 +106,31 @@
   box-shadow: var(--lp-lift);
   transition: transform 0.25s ease;
 }
-.lp-item-art svg {
-  flex: none;
-  overflow: visible;
+/* Stills of the game's 3D robots, standing on the card's floor. */
+.robot-portrait {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
-.lp-item-art .lp-art-student {
-  margin-bottom: 2px;
+.robot-portrait img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center bottom;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  user-select: none;
 }
-.lp-item-art .lp-art-idea {
-  align-self: flex-start;
+.robot-portrait img.is-ready {
+  opacity: 1;
+}
+.lp-wing-robot {
+  width: 42px;
+  height: 42px;
+}
+.lp-wing-robot img {
+  object-position: center;
 }
 *:hover > .lp-item-art {
   transform: translateY(-5px) rotate(2deg);
@@ -166,30 +182,18 @@
   text-decoration: none;
 }
 .lp-how h3,
-.lp-why-principle h3,
-.lp-signal h3 {
+.lp-why-principle h3 {
   font-size: clamp(19px, 1.7vw, 24px);
   letter-spacing: -0.025em;
   line-height: 1.3;
 }
 .lp-how p,
-.lp-why-principle p,
-.lp-signal p {
+.lp-why-principle p {
   margin-top: 9px;
   color: var(--lp-muted);
   line-height: 1.65;
   font-size: 15px;
   text-wrap: pretty;
-}
-.lp-signal {
-  margin-top: 36px;
-  border-top: 2px dashed var(--lp-line);
-  padding-top: 29px;
-}
-.lp-signal .signal-hero {
-  margin-top: 20px;
-  border: var(--lp-edge);
-  box-shadow: var(--lp-lift);
 }
 .lp-practice {
   display: grid;
@@ -913,12 +917,6 @@ html[data-theme-mode="dark"] .landing-story {
   }
   .lp-chapter-label {
     font-size: 10px;
-  }
-  .lp-signal {
-    grid-row: 3;
-    margin-top: 0;
-    border: 0;
-    padding-top: 0;
   }
   .lp-practice-copy {
     display: contents;

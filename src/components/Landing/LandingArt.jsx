@@ -1,8 +1,8 @@
 import React from "react";
-import { BitBlock, CrewBot, Sprout, StudentBot } from "../../school/Robots.jsx";
+import { RobotPortrait } from "./RobotPortrait.jsx";
 
-// The landing page's pictures are the game's own pen drawings: Sprout from
-// the original sketch, the crew, the first class and the bit blocks.
+// The landing page's pictures are stills of the game's own 3D robots:
+// the build crew, Sprout and the first class.
 
 // A few lines of real code in the board's style.
 function CodeCard() {
@@ -24,39 +24,45 @@ function CodeCard() {
   );
 }
 
+const robots = (cast, moods) => () => <RobotPortrait cast={cast} moods={moods} />;
+
 const PLAY = [
   () => <CodeCard />,
-  () => <CrewBot crew="hoist" mood="work" size={92} />,
-  () => (
-    <>
-      <StudentBot tone={0} size={34} className="lp-art-student" />
-      <Sprout mood="happy" size={96} />
-      <StudentBot tone={2} size={34} className="lp-art-student" />
-    </>
-  ),
+  // "Watch Paver lay tiles and Helo lift beams into place."
+  robots(["P", "H"]),
+  // The first class arrives with Sprout.
+  robots(["student:0", "sprout", "student:2"]),
 ];
 
 const WHY = [
-  () => <Sprout mood="talk" size={96} />,
-  () => (
-    <>
-      <CrewBot crew="pixel" mood="happy" size={74} />
-      <CrewBot crew="relay" mood="happy" size={74} />
-    </>
-  ),
-  () => (
-    <>
-      <CrewBot crew="stencil" mood="think" size={74} />
-      <BitBlock shape="circle" tone="yellow" mood="happy" size={52} className="lp-art-idea" />
-    </>
-  ),
+  robots(["sprout"]),
+  // Burro hauls while Colibrí flies the next part over.
+  robots(["B", "C"]),
+  robots(["I"]),
 ];
+
+// The robot shown beside each wing of the course map, by fleet letter.
+// Compact builders read best at icon size.
+export const WING_CREW = {
+  tutorial: { cast: "sprout", name: "Sprout" },
+  1: { cast: "R", name: "Rivet" },
+  2: { cast: "I", name: "Inky" },
+  3: { cast: "F", name: "Spool" },
+  4: { cast: "W", name: "Wick" },
+  5: { cast: "B", name: "Burro" },
+};
+
+export function WingRobot({ wing }) {
+  const crew = WING_CREW[wing];
+  if (!crew) return null;
+  return <RobotPortrait cast={[crew.cast]} aspect={1} height={42} className="lp-wing-robot" />;
+}
 
 export function LandingArt({ set, index }) {
   const Art = (set === "why" ? WHY : PLAY)[index];
   if (!Art) return null;
   return (
-    <span className="lp-item-art sk-art" aria-hidden="true">
+    <span className="lp-item-art" aria-hidden="true">
       <Art />
     </span>
   );

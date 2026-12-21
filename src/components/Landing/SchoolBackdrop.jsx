@@ -76,7 +76,10 @@ export default function SchoolBackdrop({ language, dark, narrow, cardRef, cover 
       showRef.current = null;
       setOn(false);
     };
-  }, [language, narrow, failed, painted]); // eslint-disable-line react-hooks/exhaustive-deps
+    // Language is read once: only the workshop sign is translated, and
+    // rebuilding the whole scene on every switch stalled the page (and the
+    // click sound with it) for a second.
+  }, [narrow, failed, painted]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     showRef.current?.setDark(dark);

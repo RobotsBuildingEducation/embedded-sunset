@@ -75,12 +75,19 @@ uniform vec3 uInk;
 void main() { gl_FragColor = vec4(uInk, 1.0); }`;
 
 export class Engine {
-  constructor(host, { dark = false, mobile = false } = {}) {
+  // A `still` engine draws only when asked, into a transparent canvas that
+  // can be copied out (the robot portraits).
+  constructor(host, { dark = false, mobile = false, still = false } = {}) {
     this.host = host;
     this.mobile = mobile;
     this.dark = dark;
-    this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: "high-performance" });
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, mobile ? 1.6 : 2));
+    this.renderer = new THREE.WebGLRenderer({
+      antialias: true,
+      alpha: still,
+      preserveDrawingBuffer: still,
+      powerPreference: still ? "default" : "high-performance",
+    });
+    this.renderer.setPixelRatio(still ? 1 : Math.min(window.devicePixelRatio || 1, mobile ? 1.6 : 2));
     this.renderer.shadowMap.type = THREE.PCFShadowMap;
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer.domElement.className = "sk3-canvas";
@@ -121,6 +128,7 @@ export class Engine {
     this.applyTheme(dark);
 
     this.resize();
+    if (still) return;
     this.observer = typeof ResizeObserver !== "undefined" ? new ResizeObserver(() => this.resize()) : null;
     this.observer?.observe(host);
     this.frame = this.frame.bind(this);

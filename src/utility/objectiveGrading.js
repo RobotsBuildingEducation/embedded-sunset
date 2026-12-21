@@ -1,5 +1,12 @@
 import { getQuestionType, isNewQuestionType } from "./questionTypes.js";
 
+// For the prompts that quote only a question's text: the code shown with it,
+// which the question may refer to ("fill the blank", "the Slat below").
+export const questionCodeNote = (step) =>
+  typeof step?.question?.code === "string" && step.question.code.trim()
+    ? ` The question shows this code: ${JSON.stringify(step.question.code)}.`
+    : "";
+
 export const buildObjectiveGradingPrompt = (step, answer, userLanguage) => {
   const source = step.question.code ?? step.question.starterCode ?? step.question.template;
   const code = source

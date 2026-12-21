@@ -116,49 +116,15 @@ visible increases after every question, and the exact chapter endpoints above.
 
 ## Playing the curriculum
 
-The tutorial and all five chapters use the same course indices, scoring and
-progress handlers as before. Pip moves as players assemble an answer. Filling
-the progress meter enables **Check answer**. A correct submission lights the
-beacon and enables **Next Question**. There is no timer or automatic advance.
-**Use classic question** restores the original input before submission.
-Generated and continuing practice retain their existing controls.
+Lessons play in the school by default; **Classic view** shows the plain
+question page. Both use the same course indices, scoring and progress
+handlers. Multiple choice, multiple answer, code completion, relevant line,
+best implementation and code tracing are graded on the device by
+`src/components/CourseActivity/activity.js`; the other modes go to the tutor.
+There is no timer or automatic advance.
 
-| Game mechanic | Questions | How it works |
-| --- | ---: | --- |
-| Workshop | 35 | Fit code parts into slots, swap a part to repair it, and restore the program. |
-| Routes | 22 | Try competing snippets or hypotheses against the same examples, then leave one selected. |
-| Sequence | 17 | Build code, CSS layers and workflows one step at a time. |
-| Scanner | 9 | Probe lines and use signal strength to find a specific statement. |
-| Matching | 9 | Wire terms to meanings and revise the connections. |
-| Telemetry | 8 | Predict the output and advance through execution one step at a time. |
-| Terminal | 8 | Assemble a command and see its simulated output. |
-| Experiments | 8 | Change a scenario, inspect the result and explain the concept to the tutor. |
-| Sorting | 7 | Route every card to a bin, including rejected choices. |
-| Decoder | 7 | Reconstruct a keyword or command from scrambled characters. |
-| Project hangar | 6 | Choose an app or upgrade, edit the brief and build the actual project. |
-| Flight | 4 | Repair a gate, charge a beacon, trace object references and dock cargo. |
-| Other simulations | 9 | Inspect types, declare variables, stop a loop and test React, HTTP and Firebase. |
-
-### Implementation
-
-`src/components/CourseActivity/games.js` maps each lesson to a game and
-converts play into an answer. The `lab`, `mission`, `gameKey` and `traceKey`
-fields select specific interactions in both languages. `puzzles.js` defines
-the sockets and alternatives for workshop and terminal games. The first
-part in each row restores the authored answer. The rack is shuffled for
-play. `routes.js` describes sample results indexed by original option order.
-When changing a snippet or reordering options, update those samples too.
-
-Questions 136–138 and 143 simulate Firebase locally. Players can switch
-sessions, deliver messages, close the inbox, inspect permissions for three
-identities and compare listener counts. These exercises and the terminal
-use authored examples without executing commands or contacting services.
-
-Open responses go to the tutor. Project checkpoints update the editable
-brief in the existing app builder and use its **Create app**, **Update app**
-and **Complete chapter** actions. [Signal Run](./signal-run.md) remains
-optional practice. Four of its scenes also appear at questions 24, 32, 50
-and 88 in the course.
+The six **Build Your App** checkpoints ask for an app idea and use the app
+builder's **Create app**, **Update app** and **Complete chapter** actions.
 
 Run `npm run validate:curriculum` to check coverage of all 149 levels in
 both languages and `npm test` for the grading and progress regression tests.

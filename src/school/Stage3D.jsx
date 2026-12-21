@@ -1,25 +1,24 @@
-import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import React, { cloneElement, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useColorMode } from "@chakra-ui/react";
-import { WingBadge } from "./Storyboard.jsx";
+import Storyboard, { WingBadge } from "./Storyboard.jsx";
 import SproutNote from "./SproutNote.jsx";
 import CheckIn, { DEFAULT_SHIFT, checkInAction } from "./CheckIn.jsx";
-import { BitBlock, CrewBot } from "./Robots.jsx";
-import CodeSlab from "./Code.jsx";
+import CodeSlab, { slabTitle } from "./Code.jsx";
+import QuestionText from "../components/QuestionText/QuestionText.jsx";
 import { AssemblyRack, LanternRack, PatchBay, PowerCells, RailYard, Scanner, SocketBoard } from "./Devices.jsx";
 import { SchoolWorld } from "./three/scene.js";
-import { STATIONS, buildPlan, exhibitFor } from "./plan.js";
-import { CREW, PROLOGUE, STORYBOARDS, UI, WINGS, crewLine, lang, toolFor } from "./story.js";
+import { STATIONS, buildPlan } from "./plan.js";
+import { CREW, PROLOGUE, UI, WINGS, lang, toolFor } from "./story.js";
 import { directionFor } from "./jobs.js";
+import { lessonFrame } from "./lessonDisplay.js";
 import { buildCampus } from "./campus.js";
 import { deviceFor, initialValue } from "./devices.js";
 import { markMiss, markRepaired, readFurthest, readPatches, writeFurthest } from "./progress.js";
 import { getQuestionType } from "../utility/questionTypes.js";
 import {
-  ClassicIcon,
   DEVICE_UI,
   JobProgress,
-  MapIcon,
-  ScreenFace,
+  QuestionJumpMenu,
   Typewriter,
   play,
   useBarCover,
@@ -30,11 +29,16 @@ import {
 import "./school.css";
 import "./stage3d.css";
 
-// Lessons are built on the outdoor campus. The map looks down
-// on that same site and indexes the individual answers. The app still owns
+// Lessons move between the grounds and the school's workstations.
+// The map looks down on the campus and indexes answers. The app owns
 // grading, editors and the action bar; the bar stays on screen in every
 // scene, and during a story its button is the story's next step.
 const IN_BOARD = new Set(["scanner", "sockets", "assembly"]);
+// The 3D easel stays blank; the question is the HTML board laid over it.
+const BLANK_BOARD = { title: "", text: "", answer: null, notes: [], progress: 1 };
+// How long the board's writing takes to fade off (sk3-board-out in
+// stage3d.css). The easel waits this long before it slides away.
+const BOARD_FADE_MS = 240;
 
 function answerLines(spec) {
   switch (spec.form) {
@@ -99,7 +103,7 @@ export default function Stage3D({
   const stationName = STATIONS[job?.station]?.name[l] || "";
   const direction = directionFor(job);
   const part = campus.jobs[stepIndex]?.parts[0];
-  const partLabel = part?.label[l] || stationName;
+  const partLabel = direction?.lesson?.title[l] || part?.label[l] || stationName;
   const title = partLabel.charAt(0).toUpperCase() + partLabel.slice(1);
 
   /* ---------------------------------------------------------- scenes */
@@ -238,12 +242,24 @@ export default function Stage3D({
     if (wide) return { x: 28, y: top, w: Math.min(800, Math.round(view.w * 0.58)), h };
     return { x: 10, y: top, w: view.w - 20, h };
   }, [view.w, view.h, narrow, wide, boardBottom]);
-  const writeQuestion = useCallback(
-    (progress = 1) => {
-      world?.write({ title: `${tool.name} · ${title}`, text: question.questionText || step?.title, answer: null, progress });
-    },
-    [world, tool.name, title, question.questionText, step],
-  );
+
+  // The board leaves the way it arrived, in reverse: its writing fades off,
+  // then the blank easel slides away. While it fades, the last board stays
+  // mounted as it was, so a jump never flashes the next question.
+  const showBoard = !changingJob && boardReady && !mapOpen && shot === "work";
+  const [boardWas, setBoardWas] = useState(showBoard);
+  const [leaving, setLeaving] = useState(false);
+  if (boardWas !== showBoard) {
+    setBoardWas(showBoard);
+    setLeaving(!showBoard);
+  }
+  useEffect(() => {
+    if (!leaving) return undefined;
+    const timer = setTimeout(() => setLeaving(false), BOARD_FADE_MS);
+    return () => clearTimeout(timer);
+  }, [leaving]);
+  const boardFade = showBoard || leaving ? BOARD_FADE_MS : 0;
+  const lastBoard = useRef(null);
 
   /* -------------------------------------------------------- directing */
 
@@ -254,8 +270,10 @@ export default function Stage3D({
     if (installing && shot === "done") return undefined;
     setBoardReady(false);
     (async () => {
+      // Keep the exterior intact for the facade and campus views.
+      world.site.setCutaway(mapOpen && (mapRoom === 2 || mapRoom === 3));
       if (mapOpen) {
-        world.hideBoard();
+        world.hideBoard(boardFade);
         await world.fly(world.survey.mapShot(mapRoom), 1190, 3);
         return;
       }
@@ -264,10 +282,10 @@ export default function Stage3D({
       const scene = changingJob ? (isIntro || opening ? "story" : "arrive") : shot;
       if (isIntro) {
         if (scene === "story") {
-          world.hideBoard();
+          world.hideBoard(boardFade);
           await world.survey.opening(changingJob ? 0 : beat);
         } else {
-          world.write({ title: "", text: "", progress: 1 });
+          world.write(BLANK_BOARD);
           await world.siteBoard(plan.jobs[1], rect, view, wide);
           if (alive()) setBoardReady(true);
         }
@@ -277,19 +295,21 @@ export default function Stage3D({
       const task = world.prepareTask(job);
       if (!task) return;
       if (scene === "story" || scene === "arrive") {
-        world.hideBoard();
+        world.hideBoard(boardFade);
         world.engine.inset = cover;
         await world.fly(task.shot("arrive"), job.isFirst ? 1500 : 1100, 1.65);
         return;
       }
       if (shot === "work") {
-        writeQuestion(1);
+        // Keep the 3D canvas surface blank while flying into position; the
+        // crisp HTML question board renders right on top once settled.
+        world.write(BLANK_BOARD);
         await world.siteBoard(job, rect, view, wide);
         if (alive()) setBoardReady(true);
         return;
       }
       if (shot === "done" && !installing && !changingJob) {
-        world.hideBoard();
+        world.hideBoard(boardFade);
         world.engine.inset = doneCover;
         task.showComplete();
         await world.fly(task.shot("complete"), 650, 0.3);
@@ -342,12 +362,15 @@ export default function Stage3D({
       setPatches(readPatches(language));
       writeFurthest(language, stepIndex);
     }
-    const spec = exhibitFor(step, submission);
-    w.write({ answer: answerLines(spec), progress: 1 });
-    w.hideBoard();
+    w.hideBoard(boardFade);
     w.engine.inset = doneCover;
     await w.fly(task.shot("action"), 820, 0.58);
     if (!alive()) return;
+    if (task.lesson && w.engine.inset !== doneCoverRef.current) {
+      w.engine.inset = doneCoverRef.current;
+      await w.fly(task.shot("action"), 260, 0);
+      if (!alive()) return;
+    }
     play("paint");
     const onCue = (text) => {
       if (alive()) setCue(text);
@@ -361,7 +384,7 @@ export default function Stage3D({
     if (job.isLast) {
       setWingDone(true);
       play("success");
-      await w.parade(job.room, stepIndex === steps.length - 1 ? 12 : 7);
+      await w.parade(job.room);
     }
     if (alive()) setInstalling(false);
   };
@@ -477,12 +500,8 @@ export default function Stage3D({
     default:
       boardTool = <div className={"sk-frame sk-frame-" + type}>{children}</div>;
   }
-  const showCode = Boolean(question.code) && device && !IN_BOARD.has(device);
-  const workLine = isSending
-    ? crewLine("testing", crew, language, seed + Date.now())
-    : isCorrect === false
-      ? crewLine("miss", crew, language, seed + Math.random(), { part: partLabel })
-      : direction?.[l] || tool.hint;
+  // Typed-answer modes have no device, but may still show code to read.
+  const showCode = Boolean(question.code) && !IN_BOARD.has(device);
 
   /* -------------------------------------------------------- the map */
 
@@ -500,7 +519,6 @@ export default function Stage3D({
   /* ------------------------------------------------------------ render */
 
   const boardStyle = { left: rect.x, top: rect.y, width: rect.w, height: rect.h };
-  const showBoard = !changingJob && boardReady && !mapOpen && shot === "work";
   const prologue = PROLOGUE[Math.min(beat, PROLOGUE.length - 1)];
   const nextBeat = () => {
     if (beat < PROLOGUE.length - 1) {
@@ -525,9 +543,7 @@ export default function Stage3D({
         ? `beat-${beat}`
         : checkIn
           ? `check-${checkIn.kind}`
-          : opening
-            ? "opening"
-            : "";
+          : "";
   const storyLabel = !storyKey
     ? null
     : arriving
@@ -556,6 +572,79 @@ export default function Stage3D({
   }, [storyLabel, storyKey]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => () => onStoryAction?.(null), []); // eslint-disable-line react-hooks/exhaustive-deps
 
+  const board = showBoard ? (
+    <section key={jobKey} className="sk3-board" style={boardStyle} aria-label={step?.title}>
+      {isIntro && (
+        <div className="sk3-drawing">
+          <strong>{l === "es" ? "Plano del taller" : "Workshop plan"}</strong>
+          <svg
+            role="img"
+            viewBox="0 0 480 147"
+            aria-label={l === "es" ? "Piso, paredes y techo" : "Floor, walls and roof"}
+          >
+            <g fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinejoin="round">
+              {[0, 1, 2].map((i) => (
+                <g key={i} transform={`translate(${i * 164 + 14} 0)`}>
+                  <path fill="currentColor" fillOpacity=".09" d="M2 105L75 127L126 99L53 78Z" />
+                  {i > 0 && <path d="M2 105V61L75 82V127M75 82L126 55V99M53 78V34L126 55M53 34L2 61" />}
+                  {i === 2 && (
+                    <path
+                      fill="currentColor"
+                      fillOpacity=".14"
+                      d="M-4 63L38 38L81 85L132 55L89 11L38 38M81 85L-4 63M19 110V82L38 87V116"
+                    />
+                  )}
+                  {i < 2 && <path d="M132 77h18l-6-5m6 5l-6 5" />}
+                </g>
+              ))}
+            </g>
+          </svg>
+          <span>
+            {l === "es" ? "Primero el piso. Luego, las paredes y el techo." : "Floor first. Then the walls and roof."}
+          </span>
+        </div>
+      )}
+      <QuestionJumpMenu
+        steps={steps}
+        stepIndex={stepIndex}
+        language={l}
+        onJump={onJump}
+        canJump={canJump}
+      />
+      <div className={"sk3-board-body" + (tray ? " has-tray" : "")}>
+        <div className="sk3-board-main">
+          {question.questionText && !isIntro && (
+            <h2 className="sk-question">
+              <QuestionText text={question.questionText} />
+            </h2>
+          )}
+          {showCode && (
+            <CodeSlab
+              code={question.code}
+              title={slabTitle(question.code, type)}
+              running={isCorrect === true && type === "codeTracing"}
+            />
+          )}
+          {boardTool}
+        </div>
+        {tray && <div className={"sk-tray sk-tray-" + device}>{tray}</div>}
+      </div>
+      {example && !isIntro && <div className="sk-notes">{example}</div>}
+      {!isIntro && (
+        <SproutNote
+          state={noteState}
+          notes={cloud.notes}
+          text={cloud.text}
+          language={language}
+          nudge={isCorrect === false}
+        />
+      )}
+    </section>
+  ) : null;
+  useLayoutEffect(() => {
+    if (board) lastBoard.current = board;
+  });
+
   return (
     <div
       className={
@@ -578,31 +667,17 @@ export default function Stage3D({
             {!isIntro && job && <JobProgress job={job} built={shot === "done" && !installing} language={l} />}
           </span>
         </div>
-        <div className="sk-hud-actions">
-          <button
-            type="button"
-            className="sk-chip"
-            disabled={installing}
-            aria-label={ui.map}
-            onClick={() =>
-              mapOpen ? setMapOpen(false) : (play("modeSwitch"), setMapStation(job?.station || null), setMapOpen(true))
-            }
-            aria-pressed={mapOpen}
-          >
-            <MapIcon />
-            {!narrow && <span>{ui.map}</span>}
-          </button>
-          {onToggleClassic && (
-            <button type="button" className="sk-chip" onClick={onToggleClassic} aria-label={ui.classic}>
-              <ClassicIcon />
-              {!narrow && <span>{ui.classic}</span>}
-            </button>
-          )}
-        </div>
       </header>
 
-      {shot === "story" && !mapOpen && (
-        <section className={"sk3-story" + (isIntro && beat === 0 ? " is-title" : "")} aria-label={wing.name[l]}>
+      {shot === "story" && !mapOpen && (isIntro || checkIn) && (
+        <section
+          className={
+            "sk3-story" +
+            (isIntro && beat === 0 ? " is-title" : "") +
+            (checkIn?.kind === "idea" && (checkIn.ideaGen?.loading || checkIn.ideaGen?.code) ? " has-idea-code" : "")
+          }
+          aria-label={wing.name[l]}
+        >
           {isIntro ? (
             <>
               {beat === 0 ? (
@@ -621,7 +696,7 @@ export default function Stage3D({
                 ))}
               </span>
             </>
-          ) : checkIn ? (
+          ) : (
             <CheckIn
               kind={checkIn.kind}
               language={language}
@@ -631,37 +706,25 @@ export default function Stage3D({
               radio={checkIn.radio}
               onRadio={checkIn.onRadio}
               onFund={checkIn.onFund}
+              ideaGen={checkIn.ideaGen}
             />
-          ) : (
-            <>
-              <div className="sk3-dialogue">
-                <strong>
-                  {wing.name[l]} · {wing.subject[l]}
-                </strong>
-                <p>
-                  {STORYBOARDS[chapter]
-                    .slice(0, 2)
-                    .map((line) => line[l])
-                    .join(" ")}
-                </p>
-              </div>
-              <div className="sk-bubble-actions">
-                <details className="sk3-checklist">
-                  <summary>
-                    {job.total} {l === "es" ? "trabajos" : "jobs"}
-                  </summary>
-                  <ol>
-                    {plan.jobs
-                      .filter((j) => j.room === job.room)
-                      .map((j) => (
-                        <li key={j.index}>{campus.jobs[j.index]?.parts[0].label[l]}</li>
-                      ))}
-                  </ol>
-                </details>
-              </div>
-            </>
           )}
         </section>
+      )}
+
+      {shot === "story" && !mapOpen && opening && !checkIn && (
+        <Storyboard
+          chapter={chapter}
+          language={language}
+          campus={campus}
+          stepIndex={stepIndex}
+          dark={dark}
+          jobTitles={steps.filter((_, i) => campus.jobs[i]?.chapter === chapter).map((s) => s.title)}
+          onStart={() => {
+            play("intro");
+            intro?.onStart?.();
+          }}
+        />
       )}
 
       {shot === "arrive" && !mapOpen && (
@@ -679,123 +742,31 @@ export default function Stage3D({
       {shot === "done" && !mapOpen && !isIntro && (
         <>
           <div className="sk3-caption" role="status">
-            <strong>{wingDone ? (stepIndex === steps.length - 1 ? ui.schoolOpen : ui.wingDone) : title}</strong>
-            {installing && cue && !wingDone && <code>{cue}</code>}
-            {!installing && (
-              <span>
-                {repaired ? ui.repaired : wingDone ? wing.name[l] : l === "es" ? "Construcción lista" : "Build complete"} ✓
-              </span>
+            {direction?.lesson ? (
+              <>
+                <strong>{cue || (installing ? title : lessonFrame(direction.lesson, l, 1).cue)}</strong>
+                {!installing && repaired && <span>{ui.repaired} ✓</span>}
+              </>
+            ) : (
+              <>
+                <strong>{wingDone ? (stepIndex === steps.length - 1 ? ui.schoolOpen : ui.wingDone) : title}</strong>
+                {installing && cue && !wingDone && <code>{cue}</code>}
+                {!installing && (
+                  <span>
+                    {repaired ? ui.repaired : wingDone ? wing.name[l] : l === "es" ? "Construcción lista" : "Build complete"} ✓
+                  </span>
+                )}
+              </>
             )}
           </div>
         </>
       )}
 
       {/* The whiteboard: the writing lines up with the 3D board. */}
-      {showBoard && (
-        <section
-          className="sk3-board"
-          style={boardStyle}
-          aria-label={step?.title}
-        >
-          {isIntro && (
-            <div className="sk3-drawing">
-              <strong>{l === "es" ? "Plano del taller" : "Workshop plan"}</strong>
-              <svg
-                role="img"
-                viewBox="0 0 480 147"
-                aria-label={l === "es" ? "Piso, paredes y techo" : "Floor, walls and roof"}
-              >
-                <g fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinejoin="round">
-                  {[0, 1, 2].map((i) => (
-                    <g key={i} transform={`translate(${i * 164 + 14} 0)`}>
-                      <path fill="currentColor" fillOpacity=".09" d="M2 105L75 127L126 99L53 78Z" />
-                      {i > 0 && <path d="M2 105V61L75 82V127M75 82L126 55V99M53 78V34L126 55M53 34L2 61" />}
-                      {i === 2 && (
-                        <path
-                          fill="currentColor"
-                          fillOpacity=".14"
-                          d="M-4 63L38 38L81 85L132 55L89 11L38 38M81 85L-4 63M19 110V82L38 87V116"
-                        />
-                      )}
-                      {i < 2 && <path d="M132 77h18l-6-5m6 5l-6 5" />}
-                    </g>
-                  ))}
-                </g>
-              </svg>
-              <span>
-                {l === "es" ? "Primero el piso. Luego, las paredes y el techo." : "Floor first. Then the walls and roof."}
-              </span>
-            </div>
-          )}
-          {!isIntro && (
-            <div className="sk-order">
-              <CrewBot
-                crew={crew}
-                mood={isCorrect === false || jam ? "sad" : isCorrect === true ? "happy" : "idle"}
-                size={narrow ? 36 : 44}
-                className="sk-order-bot"
-              />
-              <div className="sk-order-text">
-                <span className="sk-order-tool">{tool.name}</span>
-                <span className={"sk-order-line" + (isCorrect === false ? " is-bad" : isCorrect === true ? " is-good" : "")}>
-                  {workLine}
-                </span>
-              </div>
-              {stationName && (
-                <span className="sk-partchip">
-                  <BitBlock
-                    shape="square"
-                    tone="green"
-                    size={20}
-                    mood={isCorrect === true ? "happy" : isCorrect === false ? "sad" : "idle"}
-                  />
-                  {title}
-                </span>
-              )}
-            </div>
-          )}
-          <div className={"sk3-board-body" + (tray ? " has-tray" : "")}>
-            <div className="sk3-board-main">
-              {question.questionText && !isIntro && <h2 className="sk-question">{question.questionText}</h2>}
-              {showCode && (
-                <CodeSlab
-                  code={question.code}
-                  title={type === "codeTracing" ? "trace.js" : "job.js"}
-                  running={isCorrect === true && type === "codeTracing"}
-                />
-              )}
-              {boardTool}
-            </div>
-            {tray && <div className={"sk-tray sk-tray-" + device}>{tray}</div>}
-          </div>
-          {example && !isIntro && <div className="sk-notes">{example}</div>}
-          {!isIntro && (
-            <SproutNote
-              state={noteState}
-              notes={cloud.notes}
-              text={cloud.text}
-              language={language}
-              nudge={isCorrect === false}
-            />
-          )}
-        </section>
-      )}
-
-      {showBoard && (
-        <div className="sk3-board-sprout" style={{ left: rect.x + rect.w - 140, top: rect.y - 44 }} aria-hidden="true">
-          <ScreenFace
-            mood={
-              isSending || noteState === "thinking"
-                ? "think"
-                : isCorrect === true
-                  ? "happy"
-                  : jam || isCorrect === false
-                    ? "sad"
-                    : "idle"
-            }
-          />
-        </div>
-      )}
+      {board ||
+        (leaving &&
+          lastBoard.current &&
+          cloneElement(lastBoard.current, { className: "sk3-board is-leaving", "aria-hidden": true }))}
 
 
       {/* The same construction site, indexed by topic. */}
@@ -834,8 +805,8 @@ export default function Stage3D({
           {furthest > placed && (
             <p className="sk3-map-note">
               {l === "es"
-                ? `La obra se muestra en el trabajo ${stepIndex}. Tu progreso está guardado hasta el ${furthest}.`
-                : `Viewing the site at job ${stepIndex}. Your progress is saved through job ${furthest}.`}
+                ? `La obra se muestra en la pregunta ${stepIndex}. Tu progreso está guardado hasta la pregunta ${furthest}.`
+                : `Viewing the school at question ${stepIndex}. Your progress is saved through question ${furthest}.`}
             </p>
           )}
           {mapRoom > (job?.room ?? 0) && (
@@ -871,7 +842,7 @@ export default function Stage3D({
                 {mapJobs.map((j) => (
                   <li key={j.index} className={j.index === stepIndex ? "is-here" : j.index <= furthest ? "is-built" : ""}>
                     <span>
-                      {j.index}. {campus.jobs[j.index]?.parts[0].label[l]} · {steps[j.index]?.title}
+                      {j.index}. {directionFor(j)?.lesson?.title[l] || campus.jobs[j.index]?.parts[0].label[l]} · {steps[j.index]?.title}
                       {world?.exhibits.has(j.index) && (
                         <code className="sk3-record">{answerLines(world.exhibits.get(j.index)).join(" · ")}</code>
                       )}

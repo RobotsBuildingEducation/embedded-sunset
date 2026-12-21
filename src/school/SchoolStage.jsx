@@ -1,14 +1,16 @@
-import React, { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import React, { Suspense, lazy, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useColorMode } from "@chakra-ui/react";
 import Campus from "./Campus.jsx";
 import IdeaCloud from "./IdeaCloud.jsx";
 import Storyboard, { WingBadge } from "./Storyboard.jsx";
 import { BitBlock, CrewBot, Sprout, StudentBot, blockFor } from "./Robots.jsx";
-import CodeSlab from "./Code.jsx";
+import CodeSlab, { slabTitle } from "./Code.jsx";
+import QuestionText from "../components/QuestionText/QuestionText.jsx";
 import { AssemblyRack, LanternRack, PatchBay, PowerCells, RailYard, Scanner, SocketBoard } from "./Devices.jsx";
 import { buildCampus, cameraFor, overviewCamera, screenPoint, wingBox, WORLD } from "./campus.js";
-import { CREW, PROLOGUE, UI, WINGS, crewLine, lang, toolFor } from "./story.js";
+import { CREW, PROLOGUE, UI, WINGS, crewLine, lang } from "./story.js";
 import { directionFor } from "./jobs.js";
+import { drawLesson, lessonDuration, lessonFrame, SCREEN } from "./lessonDisplay.js";
 import { deviceFor, initialValue } from "./devices.js";
 import { markMiss, markRepaired, readPatches } from "./progress.js";
 import { getQuestionType } from "../utility/questionTypes.js";
@@ -17,7 +19,7 @@ import "./skin.css";
 import "./stage3d.css";
 import CheckIn, { DEFAULT_SHIFT, checkInAction } from "./CheckIn.jsx";
 import SproutNote from "./SproutNote.jsx";
-import { Bubble, ClassicIcon, DEVICE_UI, JobProgress, MapIcon, ScreenFace, play, reducedMotion, useBarCover, useSchoolFont, useViewport } from "./shared.jsx";
+import { Bubble, DEVICE_UI, JobProgress, QuestionJumpMenu, play, reducedMotion, useBarCover, useSchoolFont, useViewport } from "./shared.jsx";
 
 // The lesson as a construction job. Each question is a scene sequence:
 // arrive at the part of the school being built, work on Sprout's screen,
@@ -27,6 +29,33 @@ import { Bubble, ClassicIcon, DEVICE_UI, JobProgress, MapIcon, ScreenFace, play,
 let lastCamera = null;
 
 const IN_SCREEN = new Set(["scanner", "sockets", "assembly"]);
+
+function SketchDisplay({ lesson, stepIndex, language, solved, installing }) {
+  const canvas = useRef(null);
+  const [cue, setCue] = useState("");
+  useLayoutEffect(() => {
+    const ctx = canvas.current.getContext("2d");
+    const start = performance.now();
+    let frameId;
+    const draw = (time) => {
+      const progress = !solved ? 0 : installing && !reducedMotion()
+        ? Math.min(1, (time - start) / lessonDuration(lesson))
+        : 1;
+      const frame = lessonFrame(lesson, language, progress);
+      drawLesson(ctx, lesson, frame, stepIndex);
+      setCue(frame.cue);
+      if (solved && progress < 1) frameId = requestAnimationFrame(draw);
+    };
+    draw(start);
+    return () => cancelAnimationFrame(frameId);
+  }, [lesson, language, stepIndex, solved, installing]);
+  return (
+    <div className="sk-desk">
+      <canvas ref={canvas} {...SCREEN} aria-label={lesson.title[language]} />
+      <strong role="status">{cue}</strong>
+    </div>
+  );
+}
 
 // The 2D sketch of the school, used when the device cannot draw 3D.
 export function SketchStage({
@@ -69,9 +98,9 @@ export function SketchStage({
   const opening = Boolean(intro?.show || checkIn) && !isIntro;
   const question = step?.question || {};
   const seed = `${l}-${stepIndex}-${step?.title}`;
-  const partLabel = job?.parts?.[0]?.label?.[l] || "";
+  const lesson = directionFor(job)?.lesson;
+  const partLabel = lesson?.title[l] || job?.parts?.[0]?.label?.[l] || "";
   const [choice, setChoice] = useState(DEFAULT_SHIFT);
-  const tool = toolFor(type, language);
 
   /* ---------------------------------------------------------- scenes */
 
@@ -131,7 +160,7 @@ export function SketchStage({
         setPatches(readPatches(language));
       }
       const sparkle = setTimeout(() => play("sparkle"), reducedMotion() ? 0 : 1300);
-      const done = setTimeout(() => setInstalling(false), reducedMotion() ? 300 : 2900);
+      const done = setTimeout(() => setInstalling(false), reducedMotion() ? 300 : lesson ? lessonDuration(lesson) : 2900);
       if (job?.isLast) setTimeout(() => play("success"), 2200);
       return () => {
         clearTimeout(sparkle);
@@ -236,11 +265,6 @@ export function SketchStage({
 
   const crewMood = isSending ? "think" : isCorrect === true ? "happy" : jam || isCorrect === false ? "sad" : shot === "arrive" ? "talk" : "idle";
   const sproutMood = crewMood === "talk" && crew !== "sprout" ? "idle" : crewMood;
-  const workLine = useMemo(() => {
-    if (isSending) return crewLine("testing", crew, language, seed + Date.now());
-    if (isCorrect === false) return crewLine("miss", crew, language, seed + Math.random(), { part: partLabel });
-    return tool.hint;
-  }, [isSending, isCorrect, crew, language, seed, partLabel, tool.hint]);
   const doneLine = useMemo(() => crewLine("success", crew, language, seed, { part: partLabel }), [crew, language, seed, partLabel]);
   const lastOfCourse = stepIndex === steps.length - 1;
 
@@ -255,7 +279,7 @@ export function SketchStage({
   const standing = Math.round(Math.min(view.h * 0.5, Math.max(dock + (narrow ? 4 : 10), view.h - groundAt - 4)));
   const sproutBox = { x: narrow ? 6 : 24, bottom: standing };
   const flight = useMemo(() => {
-    if (!installing || !job) return null;
+    if (!installing || !job || lesson) return null;
     const center = [job.box.x + job.box.w / 2, job.box.y + job.box.h / 2];
     const part = screenPoint(center, target);
     const hand = { x: sproutBox.x + sproutSize * 0.88, y: view.h - sproutBox.bottom - sproutSize * 1.21 * 0.38 };
@@ -319,7 +343,8 @@ export function SketchStage({
     default:
       screenTool = <div className={"sk-frame sk-frame-" + type}>{children}</div>;
   }
-  const showCode = hasCode && !IN_SCREEN.has(device) && device;
+  // Typed-answer modes have no device, but may still show code to read.
+  const showCode = hasCode && !IN_SCREEN.has(device);
   const [blockShape, blockTone] = blockFor(type);
 
   /* --------------------------------------------------------- the map */
@@ -377,7 +402,9 @@ export function SketchStage({
       style={{ "--dock": `${dock}px`, "--cloud": `${cloudSize}px`, "--lift": `${standing + Math.round(sproutSize * 1.3) + 18}px` }}
     >
       <div className="sk-paper" aria-hidden="true" />
-      <Campus
+      {lesson && !mapOpen && shot !== "story" ? (
+        <SketchDisplay lesson={lesson} stepIndex={stepIndex} language={l} solved={shot === "done"} installing={installing} />
+      ) : <Campus
         campus={campus}
         stepIndex={isIntro ? 0 : stepIndex}
         solved={isIntro ? beat >= 4 || shot !== "story" : isCorrect === true}
@@ -392,7 +419,7 @@ export function SketchStage({
           setPicked(index);
         }}
         picked={picked}
-      />
+      />}
 
       {/* -------- heads-up display -------- */}
       <header className="sk-hud">
@@ -402,18 +429,6 @@ export function SketchStage({
             <span className="sk-hud-name">{wing.name[l]}</span>
             {!isIntro && job && <JobProgress job={job} built={shot === "done" && !installing} language={l} />}
           </span>
-        </div>
-        <div className="sk-hud-actions">
-          <button type="button" className="sk-chip" onClick={mapOpen ? () => setMapOpen(false) : openMap} aria-pressed={mapOpen}>
-            <MapIcon />
-            {!narrow && <span>{ui.map}</span>}
-          </button>
-          {onToggleClassic && (
-            <button type="button" className="sk-chip" onClick={onToggleClassic} aria-label={ui.classic}>
-              <ClassicIcon />
-              {!narrow && <span>{ui.classic}</span>}
-            </button>
-          )}
         </div>
       </header>
 
@@ -452,7 +467,7 @@ export function SketchStage({
           </button>
         </>
       )}
-      {!mapOpen && shot === "done" && (
+      {!mapOpen && shot === "done" && !lesson && (
         <Bubble text={doneLine} who={CREW[crew].name} side={crew === "sprout" ? "left" : "right"} tone="good">
           {repaired && <span className="sk-stamp">{ui.repaired}</span>}
         </Bubble>
@@ -516,7 +531,12 @@ export function SketchStage({
       {/* -------- chapter opening -------- */}
       {checkIn && !isIntro && shot === "story" && (
         <div className="sk-prologue">
-          <section className="sk3-story">
+          <section
+            className={
+              "sk3-story" +
+              (checkIn?.kind === "idea" && (checkIn.ideaGen?.loading || checkIn.ideaGen?.code) ? " has-idea-code" : "")
+            }
+          >
             <CheckIn
               kind={checkIn.kind}
               language={language}
@@ -526,6 +546,7 @@ export function SketchStage({
               radio={checkIn.radio}
               onRadio={checkIn.onRadio}
               onFund={checkIn.onFund}
+              ideaGen={checkIn.ideaGen}
             />
             <div className="sk-bubble-actions">
               <span />
@@ -581,31 +602,22 @@ export function SketchStage({
       {showSheet && (
         <section className="sk-sheet" aria-label={step?.title}>
           <div className="sk-sheet-inner">
-            {!isIntro && (
-              <div className="sk-order">
-                <CrewBot crew={crew} mood={crewMood} size={narrow ? 38 : 46} className="sk-order-bot" />
-                <div className="sk-order-text">
-                  <span className="sk-order-tool">
-                    {tool.name}
-                    {narrow ? "" : ` · ${CREW[crew].name}`}
-                  </span>
-                  <span className={"sk-order-line" + (isCorrect === false ? " is-bad" : isCorrect === true ? " is-good" : "")}>{workLine}</span>
-                </div>
-                <span className="sk-partchip">
-                  <BitBlock shape={blockShape} tone={blockTone} size={20} mood={isCorrect === true ? "happy" : isCorrect === false ? "sad" : "idle"} />
-                  {partLabel}
-                </span>
-              </div>
-            )}
+            <QuestionJumpMenu
+              steps={steps}
+              stepIndex={stepIndex}
+              language={l}
+              onJump={onJump}
+              canJump={canJump}
+            />
             <div className={"sk-bench" + (tray ? " has-tray" : "") + (tray && !showCode ? " is-short" : "")}>
-              <div className={"sk-screen" + (isSending ? " is-running" : "") + (isCorrect === true ? " is-good" : "")}>
-                <div className="sk-screen-bar">
-                  <ScreenFace mood={sproutMood === "talk" ? "idle" : sproutMood} />
-                  <span>{isIntro ? toolFor("studyGuide", language).name : ui.screen}</span>
-                </div>
+              <div className={"sk-screen" + (isCorrect === true ? " is-good" : "")}>
                 <div className="sk-screen-body">
-                  {question.questionText && !isIntro && <h2 className="sk-question">{question.questionText}</h2>}
-                  {showCode && <CodeSlab code={question.code} title={type === "codeTracing" ? "trace.js" : "job.js"} running={isCorrect === true && type === "codeTracing"} />}
+                  {question.questionText && !isIntro && (
+                    <h2 className="sk-question">
+                      <QuestionText text={question.questionText} />
+                    </h2>
+                  )}
+                  {showCode && <CodeSlab code={question.code} title={slabTitle(question.code, type)} running={isCorrect === true && type === "codeTracing"} />}
                   {screenTool}
                 </div>
               </div>
@@ -646,7 +658,7 @@ export function SketchStage({
               <strong>
                 {picked}. {pickedStep.title}
               </strong>
-              <span className="sk-map-part">{campus.jobs[picked]?.parts?.[0]?.label?.[l]}</span>
+              <span className="sk-map-part">{directionFor(campus.jobs[picked])?.lesson?.title[l] || campus.jobs[picked]?.parts?.[0]?.label?.[l]}</span>
               {picked !== stepIndex &&
                 (canJump?.(picked) ? (
                   <button type="button" className="sk-primary is-small" onClick={() => jump(picked)}>
@@ -696,7 +708,20 @@ export function SketchStage({
 
 /* ---------------------------------------------------------- the chooser */
 
-const Stage3D = lazy(() => import("./Stage3D.jsx"));
+// The 3D school is its own chunk. The app starts fetching it as soon as a
+// signed-in learner opens it, so the first lesson rarely waits on it.
+export const preloadStage3D = () => import("./Stage3D.jsx");
+const Stage3D = lazy(preloadStage3D);
+
+// Until the 3D school arrives, the page is already the school: its sky and
+// ground, its skin on the app's controls, and no bar (the bar would show a
+// classic label for a moment before the school gives it its own).
+function StageLoading({ dark, onShotChange }) {
+  useLayoutEffect(() => {
+    onShotChange?.("scene");
+  }, [onShotChange]);
+  return <div className={"sk-stage sk3-loading" + (dark ? " is-dark" : "")} aria-busy="true" />;
+}
 
 function canDraw3D() {
   try {
@@ -711,7 +736,15 @@ function canDraw3D() {
 // Lessons play in the 3D school; devices without WebGL get the 2D sketch.
 export default function SchoolStage(props) {
   const [mode, setMode] = useState(() => (typeof window !== "undefined" && canDraw3D() ? "3d" : "2d"));
-  const { onShotChange } = props;
+  const { onShotChange, enabled } = props;
+  const { colorMode } = useColorMode();
+  // The school's skin goes on before the first paint, not after the stage
+  // loads, so the app never shows a frame of the classic look.
+  useLayoutEffect(() => {
+    if (enabled === false) return undefined;
+    document.documentElement.classList.add("sk-lock", "sk-school");
+    return () => document.documentElement.classList.remove("sk-lock", "sk-school");
+  }, [enabled]);
   const sketchShot = useCallback(
     (shot) => onShotChange?.(shot === "story" || shot === "arrive" ? "scene" : shot),
     [onShotChange],
@@ -719,7 +752,7 @@ export default function SchoolStage(props) {
   if (props.enabled === false) return <>{props.children}</>;
   if (mode === "3d") {
     return (
-      <Suspense fallback={<div className="sk-stage sk3-loading" aria-busy="true" />}>
+      <Suspense fallback={<StageLoading dark={colorMode === "dark"} onShotChange={onShotChange} />}>
         <Stage3D {...props} onFallback={() => setMode("2d")} />
       </Suspense>
     );

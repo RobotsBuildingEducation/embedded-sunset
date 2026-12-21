@@ -1,13 +1,66 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
+import {
+  Box,
+  Button,
+  ChakraProvider,
+  Flex,
+  FormControl,
+  FormLabel,
+  Heading,
+  HStack,
+  Input,
+  Link,
+  List,
+  ListItem,
+  Select,
+  Text,
+  Textarea,
+  UnorderedList,
+  VStack,
+  useToast,
+} from "@chakra-ui/react";
+import { LiveError, LivePreview, LiveProvider } from "react-live";
 import { ScreenFace, play } from "./shared.jsx";
+import CodeSlab from "./Code.jsx";
+import { normalizeGeneratedReactCode } from "../utility/generatedReactCode.js";
 
-// Account setup, told on the building site. In the classic view setup
-// pages sit between the first questions; in the school the same choices
-// arrive as short check-ins at the next job: the shift schedule (pace and
-// daily goal), the site radio (reminders) and the scholarship fund
-// (Bitcoin). Each one is a single decision, and the bar's button moves on.
+const stripCodeFences = (input = "") =>
+  String(input).replace(/```(?:jsx|javascript|js|html)?\s*\n?([\s\S]*?)\n?```/gi, "$1");
 
-export const CHECK_INS = ["shift", "radio", "fund"];
+const isReactCode = (txt) => /render\s*\(\s*<\w/.test(txt);
+const isHTMLCode = (txt) => /<[^>]+>/.test(txt);
+
+const LIVE_SCOPE = {
+  React,
+  useState: React.useState,
+  useEffect: React.useEffect,
+  useToast,
+  Button,
+  Input,
+  Text,
+  Box,
+  Link,
+  Heading,
+  UnorderedList,
+  FormControl,
+  FormLabel,
+  List,
+  ListItem,
+  Flex,
+  VStack,
+  HStack,
+  Textarea,
+  Select,
+};
+
+// Account setup inside the school. In the classic view setup pages sit
+// between the first questions; in the school the same choices arrive as
+// short cards before the next question: your app idea, your daily goal,
+// notifications and the scholarship fund (Bitcoin). The words stay the
+// familiar ones (goal, streak, questions, notifications), not site jargon.
+// Each card is a single decision, and the bar's button moves on.
+
+export const CHECK_INS = ["idea", "shift", "radio", "fund"];
 
 export const PACES = [1440, 2880, 4320];
 
@@ -16,31 +69,46 @@ export const DEFAULT_SHIFT = { interval: 2880, goals: 5 };
 const COPY = {
   en: {
     setup: "Setup",
+    idea: {
+      title: "Your app idea",
+      line: "What would you like to build? Name a small app idea and watch AI write a live starter sketch.",
+      label: "Your app idea",
+      placeholder: "For example: a study timer or a recipe box",
+      build: "Build my idea",
+      rebuild: "Try another idea",
+      generating: "Writing your app…",
+      preview: "Preview",
+      code: "Code",
+      ready: "Here’s a live sketch of your idea! Tap Continue when you’re ready.",
+      error: "Couldn’t generate code just now. Try again or tap Continue.",
+      note: "You can skip this and decide later.",
+      action: "Continue",
+    },
     shift: {
-      title: "Shift schedule",
-      line: "Good work! Crews build in shifts. How often will you clock in?",
+      title: "Daily goal",
+      line: "Nice start! How often do you want to practice?",
       paces: { 1440: ["Every day", "Grind"], 2880: ["Every 2 days", "Motivated"], 4320: ["Every 3 days", "Casual"] },
-      goals: "Daily goal: jobs a day",
-      fewer: "Fewer jobs",
-      more: "More jobs",
-      estimate: "At this pace the school opens around {date}.",
-      streak: "Come back before your shift ends to keep your streak.",
-      action: "Clock in",
+      goals: "Questions per day",
+      fewer: "Fewer questions",
+      more: "More questions",
+      estimate: "At this pace you’ll finish the course around {date}.",
+      streak: "Practice again before your time runs out to keep your streak.",
+      action: "Save my goal",
     },
     radio: {
-      title: "Site radio",
-      line: "Want a radio call when your next shift starts? Just a reminder, no spam.",
-      button: "Turn on the radio",
-      asking: "Calling…",
-      on: "Radio on. We'll call you when it's time.",
-      blocked: "Your browser said no. You can turn reminders on later in settings.",
+      title: "Notifications",
+      line: "Want a reminder when it’s time to practice? We’ll only notify you to help keep your streak.",
+      button: "Turn on notifications",
+      asking: "Asking…",
+      on: "Notifications are on. We’ll remind you when it’s time to practice.",
+      blocked: "Your browser blocked notifications. You can turn them on later in Settings.",
       unsupported:
-        "This browser can't take radio calls. Add the app to your home screen from the browser menu, then turn reminders on in settings.",
+        "This browser can’t show notifications. Add the app to your home screen from the browser menu, then turn on reminders in Settings.",
       action: "Continue",
     },
     fund: {
-      title: "Scholarship fund",
-      line: "Optional: pick a scholarship recipient and deposit about $0.10 in Bitcoin. As you build, it goes to them a little at a time.",
+      title: "Create Scholarships With Learning",
+      line: "Optional: pick a scholarship recipient and deposit about $0.10 in Bitcoin. As you answer questions, it goes to them a little at a time.",
       button: "Set up the fund",
       later: "Experimental. You can also do this later from the menu.",
       action: "Continue",
@@ -48,31 +116,46 @@ const COPY = {
   },
   es: {
     setup: "Configuración",
+    idea: {
+      title: "Tu idea de app",
+      line: "¿Qué te gustaría construir? Nombra una idea pequeña de app y mira cómo la IA escribe un boceto en vivo.",
+      label: "Tu idea de app",
+      placeholder: "Por ejemplo: un temporizador de estudio o un recetario",
+      build: "Construir mi idea",
+      rebuild: "Probar otra idea",
+      generating: "Escribiendo tu app…",
+      preview: "Vista previa",
+      code: "Código",
+      ready: "¡Aquí tienes un boceto en vivo de tu idea! Toca Continuar cuando estés listo.",
+      error: "No se pudo generar código ahora mismo. Inténtalo de nuevo o toca Continuar.",
+      note: "Puedes saltarte esto y decidir más tarde.",
+      action: "Continuar",
+    },
     shift: {
-      title: "Horario de turnos",
-      line: "¡Buen trabajo! El equipo construye por turnos. ¿Cada cuánto vendrás a trabajar?",
+      title: "Meta diaria",
+      line: "¡Buen comienzo! ¿Cada cuánto quieres practicar?",
       paces: { 1440: ["Cada día", "Esfuerzo"], 2880: ["Cada 2 días", "Motivado"], 4320: ["Cada 3 días", "Casual"] },
-      goals: "Meta diaria: trabajos al día",
-      fewer: "Menos trabajos",
-      more: "Más trabajos",
-      estimate: "A este ritmo la escuela abre alrededor del {date}.",
-      streak: "Vuelve antes de que termine tu turno para mantener tu racha.",
-      action: "Empezar turno",
+      goals: "Preguntas por día",
+      fewer: "Menos preguntas",
+      more: "Más preguntas",
+      estimate: "A este ritmo terminarás el curso alrededor del {date}.",
+      streak: "Vuelve a practicar antes de que se acabe tu tiempo para mantener tu racha.",
+      action: "Guardar mi meta",
     },
     radio: {
-      title: "Radio de la obra",
-      line: "¿Quieres una llamada por radio cuando empiece tu próximo turno? Solo un recordatorio, nada de spam.",
-      button: "Encender la radio",
-      asking: "Llamando…",
-      on: "Radio encendida. Te avisaremos cuando sea hora.",
-      blocked: "Tu navegador no lo permitió. Puedes activar los recordatorios más tarde en ajustes.",
+      title: "Notificaciones",
+      line: "¿Quieres un recordatorio cuando sea hora de practicar? Solo te avisaremos para ayudarte a mantener tu racha.",
+      button: "Activar notificaciones",
+      asking: "Preguntando…",
+      on: "Las notificaciones están activadas. Te recordaremos cuando sea hora de practicar.",
+      blocked: "Tu navegador bloqueó las notificaciones. Puedes activarlas más tarde en Ajustes.",
       unsupported:
-        "Este navegador no recibe llamadas de radio. Agrega la app a tu pantalla de inicio desde el menú del navegador y luego activa los recordatorios en ajustes.",
+        "Este navegador no puede mostrar notificaciones. Agrega la app a tu pantalla de inicio desde el menú del navegador y luego activa los recordatorios en Ajustes.",
       action: "Continuar",
     },
     fund: {
-      title: "Fondo de becas",
-      line: "Opcional: elige a quién recibirá la beca y deposita unos $0.10 en Bitcoin. Mientras construyes, se le envía poco a poco.",
+      title: "Crea becas aprendiendo",
+      line: "Opcional: elige a quién recibirá la beca y deposita unos $0.10 en Bitcoin. Mientras respondes preguntas, se le envía poco a poco.",
       button: "Configurar el fondo",
       later: "Experimental. También puedes hacerlo más tarde desde el menú.",
       action: "Continuar",
@@ -86,20 +169,26 @@ export const checkInCopy = (kind, language) => COPY[language === "es" ? "es" : "
 export const checkInAction = (kind, language) => `${checkInCopy(kind, language)?.action || "Continue"} →`;
 
 const ICONS = {
-  // A punch clock.
-  shift: (
+  // A light bulb.
+  idea: (
     <>
-      <circle cx="24" cy="24" r="17" />
-      <path d="M24 13v11l8 5" />
-      <path d="M12 6l-5 5M36 6l5 5" />
+      <path d="M17 30c-3-3-5-6-5-11a12 12 0 0 1 24 0c0 5-2 8-5 11v4H17z" />
+      <path d="M18 39h12M20 44h8M24 34v-9l-4-4M24 25l4-4" />
     </>
   ),
-  // A walkie-talkie.
+  // A target.
+  shift: (
+    <>
+      <circle cx="24" cy="24" r="18" />
+      <circle cx="24" cy="24" r="11" />
+      <circle cx="24" cy="24" r="4" />
+    </>
+  ),
+  // A bell.
   radio: (
     <>
-      <rect x="14" y="13" width="20" height="30" rx="4" />
-      <path d="M20 13V4M19 21h10M19 27h10M19 33h6" />
-      <path d="M38 9c3 3 3 9 0 12M41 5c5 5 5 15 0 20" />
+      <path d="M12 35c3-3 4-6 4-12a8 8 0 0 1 16 0c0 6 1 9 4 12z" />
+      <path d="M20 39a4 4 0 0 0 8 0M24 11v4" />
     </>
   ),
   // A jar of coins.
@@ -113,16 +202,148 @@ const ICONS = {
   ),
 };
 
-export default function CheckIn({ kind, language = "en", choice, onChoice, total = 141, radio = "idle", onRadio, onFund }) {
+export default function CheckIn({ kind, language = "en", choice, onChoice, total = 141, radio = "idle", onRadio, onFund, ideaGen }) {
   const l = language === "es" ? "es" : "en";
   const copy = checkInCopy(kind, l);
+  const [ideaView, setIdeaView] = useState("code");
+
+  const rawCode = ideaGen?.code || "";
+  const isGenerating = Boolean(ideaGen?.loading);
+
+  useEffect(() => {
+    if (isGenerating) {
+      setIdeaView("code");
+    } else if (rawCode) {
+      setIdeaView("preview");
+    }
+  }, [isGenerating, Boolean(rawCode)]); // eslint-disable-line react-hooks/exhaustive-deps
+
   if (!copy) return null;
   const index = CHECK_INS.indexOf(kind);
   const shift = { ...DEFAULT_SHIFT, ...(choice || {}) };
   const setShift = (next) => onChoice?.({ ...shift, ...next });
 
   let body = null;
-  if (kind === "shift") {
+  if (kind === "idea") {
+    const saved = typeof localStorage === "undefined" ? "" : localStorage.getItem("userBuild") || "";
+    const currentIdea = choice?.idea ?? saved;
+    const trimmedIdea = currentIdea.trim();
+    const cleanedCode = rawCode ? normalizeGeneratedReactCode(stripCodeFences(rawCode)) : "";
+    const reactPreview = cleanedCode ? isReactCode(cleanedCode) : false;
+    const htmlPreview = cleanedCode && !reactPreview ? isHTMLCode(cleanedCode) : false;
+    const canPreview = reactPreview || htmlPreview;
+    const triggerBuild = () => {
+      if (!trimmedIdea || isGenerating || !ideaGen?.onBuild) return;
+      play("click");
+      ideaGen.onBuild(trimmedIdea);
+    };
+    body = (
+      <>
+        <div className="sk-idea-row">
+          <input
+            className="sk-checkin-input"
+            type="text"
+            aria-label={copy.label}
+            placeholder={copy.placeholder}
+            maxLength={160}
+            value={currentIdea}
+            onChange={(event) => onChoice?.({ ...(choice || {}), idea: event.target.value })}
+            onKeyDown={(event) => {
+              if (event.key === "Enter" && ideaGen?.onBuild) {
+                event.preventDefault();
+                triggerBuild();
+              }
+            }}
+          />
+          {ideaGen?.onBuild && (
+            <button
+              type="button"
+              className="sk-chip sk-checkin-do sk-idea-build"
+              disabled={!trimmedIdea || isGenerating}
+              onClick={triggerBuild}
+            >
+              {isGenerating ? copy.generating : cleanedCode ? copy.rebuild : copy.build}
+            </button>
+          )}
+        </div>
+        {isGenerating && !cleanedCode && (
+          <p className="sk-idea-status" role="status" aria-live="polite">
+            <span className="sk-idea-pulse" aria-hidden="true" />
+            {copy.generating}
+          </p>
+        )}
+        {ideaGen?.error && (
+          <p className="sk-checkin-note is-error" role="alert">
+            {copy.error}
+          </p>
+        )}
+        {cleanedCode && (
+          <div className="sk-idea-output">
+            <div className="sk-idea-tabs" role="tablist" aria-label={copy.title}>
+              {canPreview && (
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={ideaView === "preview"}
+                  className={"sk-chip" + (ideaView === "preview" ? " is-active" : "")}
+                  onClick={() => {
+                    play("select");
+                    setIdeaView("preview");
+                  }}
+                >
+                  {copy.preview}
+                </button>
+              )}
+              <button
+                type="button"
+                role="tab"
+                aria-selected={ideaView === "code" || !canPreview}
+                className={"sk-chip" + (ideaView === "code" || !canPreview ? " is-active" : "")}
+                onClick={() => {
+                  play("select");
+                  setIdeaView("code");
+                }}
+              >
+                {copy.code}
+              </button>
+              {isGenerating && (
+                <span className="sk-idea-status is-inline" role="status">
+                  <span className="sk-idea-pulse" aria-hidden="true" />
+                  {copy.generating}
+                </span>
+              )}
+            </div>
+            {ideaView === "preview" && canPreview && !isGenerating ? (
+              <div className="sk-idea-preview">
+                {reactPreview ? (
+                  <ChakraProvider>
+                    <LiveProvider code={cleanedCode} noInline scope={LIVE_SCOPE}>
+                      <LivePreview />
+                      <LiveError className="sk-idea-live-error" />
+                    </LiveProvider>
+                  </ChakraProvider>
+                ) : (
+                  <iframe
+                    title={copy.preview}
+                    srcDoc={cleanedCode}
+                    sandbox="allow-scripts"
+                    className="sk-idea-iframe"
+                  />
+                )}
+              </div>
+            ) : (
+              <div className="sk-idea-code">
+                <CodeSlab code={cleanedCode} title="my-app.jsx" scanning={isGenerating} />
+              </div>
+            )}
+          </div>
+        )}
+        <p className={"sk-checkin-note" + (cleanedCode && !isGenerating ? " is-good" : "")}>
+          {cleanedCode && !isGenerating ? `✓ ${copy.ready}` : copy.note}
+        </p>
+      </>
+    );
+  } else if (kind === "shift") {
     const days = Math.max(1, Math.ceil(total / shift.goals));
     const opening = new Date(Date.now() + days * 86400000).toLocaleDateString(l === "es" ? "es" : "en", {
       month: "long",

@@ -28,6 +28,9 @@ export function ready(step, value) {
   if (step.lab === "status") return /^\d{3}$/.test(value);
   if (step.lab === "counter" || step.lab === "cleanup")
     return value !== q.starterCode;
+  // Code writing opens on its signature; an untouched signature is no answer.
+  if (step.isCode && !step.isTerminal && typeof q.starterCode === "string")
+    return typeof value === "string" && !!value.trim() && value.trim() !== q.starterCode.trim();
   return typeof value === "string" ? !!value.trim() : value.length > 0;
 }
 
@@ -184,12 +187,12 @@ const messages = {
   ],
   rules: [
     [
-      "The signed-in user ID must match the profile ID.",
-      "El ID de la sesión debe coincidir con el del perfil.",
+      "The signed-in student’s ID must match the record ID.",
+      "El ID de la sesión debe coincidir con el del registro.",
     ],
     [
-      "Only the owner should be able to open the profile.",
-      "Solo el titular debe poder abrir el perfil.",
+      "Only the student should be able to open their record.",
+      "Solo el estudiante debe poder abrir su registro.",
     ],
   ],
   cleanup: [

@@ -91,8 +91,9 @@ import SettingsMenu from "./components/SettingsMenu/SettingsMenu";
 import BottomActionBar from "./components/BottomActionBar/BottomActionBar";
 import WaveBar from "./components/WaveBar";
 import ChapterReview from "./components/ChapterReview";
-import CourseActivity, { LessonGuide, ChapterScene } from "./components/CourseActivity/CourseActivity";
-import SchoolStage from "./school/SchoolStage.jsx";
+import SchoolStage, { preloadStage3D } from "./school/SchoolStage.jsx";
+import QuestionText from "./components/QuestionText/QuestionText.jsx";
+import { stripInlineCode } from "./utility/inlineCode.js";
 import { readSchoolPreference, writeSchoolPreference } from "./school/progress.js";
 import { DEFAULT_SHIFT } from "./school/CheckIn.jsx";
 import { enableReminders, remindersSupported } from "./utility/reminders.js";
@@ -100,13 +101,11 @@ import {
   checkAnswer as checkQuestAnswer,
   deviceFeedback as questFeedback,
   deviceFor as questDeviceFor,
+  skillSummary,
   isReady as isQuestReady,
   LOCAL_MISS_TYPES as QUEST_LOCAL_MISS,
 } from "./school/devices.js";
-import { gameKind, gameReady, gameGrade, gameAnswer } from "./components/CourseActivity/games";
-import { activityGrade, instructions, ready } from "./components/CourseActivity/activity";
-import Launch from "./signal/Launch.jsx";
-import { missionAnswer } from "./signal/missions.js";
+import { activityGrade, ready } from "./components/CourseActivity/activity";
 import { Landing } from "./components/Landing/Landing.jsx";
 import DailyGoalCelebrationModal from "./components/DailyGoalCelebrationModal/DailyGoalCelebrationModal";
 import { MiniKitContextProvider } from "./providers/MiniKitProvider.jsx";
@@ -240,7 +239,6 @@ import SelectOrderQuestion from "./components/SelectOrder/SelectOrder";
 
 import Confetti from "react-confetti";
 const About = lazy(() => import("./About").then((m) => ({ default: m.About })));
-const SignalRun = lazy(() => import("./signal/SignalRun.jsx"));
 const ConversationReview = lazy(
   () => import("./components/ConversationReview/ConversationReview"),
 );
@@ -298,9 +296,11 @@ import ChakraUIRenderer from "chakra-ui-markdown-renderer";
 import {
   useAdaptiveLearningGeminiChat,
   useGeminiGradingChatCompletion,
+  useKnowledgeLedgerOnboardingGeminiChat,
   useQuestionGenerationGeminiChat,
   useSimpleGeminiChat,
 } from "./hooks/useGeminiChat";
+import { GENERATED_REACT_RUNTIME_REQUIREMENTS } from "./utility/generatedReactCode";
 
 import { logEvent } from "firebase/analytics";
 const BitcoinOnboarding = lazy(
@@ -347,7 +347,7 @@ import AppLoadingScreen from "./components/AppLoadingScreen.jsx";
 import { achievementText } from "./achievements/copy.js";
 import PromptWritingQuestion from "./components/PromptWritingQuestion/PromptWritingQuestion";
 import QuestionMode, {
-  OptionalExample,
+  PlayExample,
   CodePanel,
 } from "./components/QuestionModes/QuestionMode";
 import {
@@ -378,7 +378,7 @@ import {
   getInstantSurfacePressProps,
   runImmediateSurfaceUpdate,
 } from "./utility/instantSurface";
-import { buildObjectiveGradingPrompt } from "./utility/objectiveGrading.js";
+import { buildObjectiveGradingPrompt, questionCodeNote } from "./utility/objectiveGrading.js";
 
 async function nameForSignedInAccount(npub) {
   const pubkey = toHexPubkey(npub);
@@ -439,8 +439,30 @@ const markActionBarTourPending = (npub) => {
 const shouldStartActionBarTour = () => false;
 
 // Setup check-ins in the school, by the classic onboarding page they
-// stand in for.
-const SCHOOL_CHECK_INS = { 3: "shift", 5: "radio", 6: "fund" };
+// stand in for. Page 2, the course overview, is the school's prologue, so
+// its card asks for the app idea from page 1 instead.
+const SCHOOL_CHECK_INS = { 2: "idea", 3: "shift", 5: "radio", 6: "fund" };
+
+// Where a new account starts: the school takes setup from its first page.
+const firstSetupPath = () => (readSchoolPreference() ? "/q/0" : "/onboarding/1");
+
+const isLocalhostDev = () =>
+  Boolean(
+    import.meta.env.DEV &&
+      typeof window !== "undefined" &&
+      ["localhost", "127.0.0.1", "[::1]"].includes(window.location.hostname),
+  );
+
+// A classic setup page opened while the school is on goes to the question
+// it stands before; the school shows that page's check-in there.
+const OnboardingGate = ({ children }) => {
+  const { step } = useParams();
+  const page = Number(step);
+  if (readSchoolPreference() && page >= 1 && page <= 6) {
+    return <Navigate to={`/q/${Math.max(0, page - 1)}`} replace />;
+  }
+  return children;
+};
 
 const runAfterNextPaint = (callback) => {
   if (typeof window === "undefined") {
@@ -876,6 +898,13 @@ export const VoiceInput = ({
   currentStep,
   steps = [],
   isSingleLineText = false,
+  editorHeight = 400,
+  placeholder,
+  // With `customInput` the caller draws the input, and `voiceAdapter`
+  // ({ instructions, parse(reply, value) }) says what to ask the AI and how to
+  // turn its finished reply into the next value. Used by fill-in-the-blank.
+  customInput,
+  voiceAdapter,
 }) => {
   const {
     transcript,
@@ -899,7 +928,13 @@ export const VoiceInput = ({
   //   response_format: { type: "json_object" },
   // });
 
-  const { resetMessages, messages, submitPrompt } = useSimpleGeminiChat();
+  const {
+    resetMessages,
+    messages,
+    submitPrompt,
+    loading: requestLoading,
+  } = useSimpleGeminiChat();
+  const appliedReplyRef = useRef(null);
   const [isWarningNotDismissed, setIsWarningNotDismissed] = useState(true);
 
   // New variables for educational material
@@ -946,10 +981,12 @@ export const VoiceInput = ({
     }
 
     if (listening && !aiListening) {
-      onChange(modifiedTranscript);
+      if (!voiceAdapter) onChange(modifiedTranscript);
     } else if (listening && aiListening) {
       setAiTranscript(modifiedTranscript);
-      onChange(modifiedTranscript); // Display AI transcript in the input field
+      // Display AI transcript in the input field (an adapter's input shows it
+      // in the listening bubble instead).
+      if (!voiceAdapter) onChange(modifiedTranscript);
     }
 
     // Reset the timeout whenever the transcript changes
@@ -1035,7 +1072,7 @@ export const VoiceInput = ({
     }
     resetTranscript();
     resetMessages();
-    onChange(finalTranscript.toLocaleLowerCase());
+    if (!voiceAdapter) onChange(finalTranscript.toLocaleLowerCase());
   };
 
   const handleAiStart = () => {
@@ -1050,7 +1087,9 @@ export const VoiceInput = ({
     setIsListening(false);
     resetTranscript();
     resetMessages();
-    onChange(""); // Clear input when starting AI
+    // Clear input when starting AI; an adapter keeps what is there until the
+    // reply fills it in.
+    if (!voiceAdapter) onChange("");
     SpeechRecognition.startListening({
       continuous: true,
       language: userLanguage.includes("en") ? "en-US" : "es-MX",
@@ -1090,7 +1129,13 @@ export const VoiceInput = ({
   }
   const handleGenerateResponse = async () => {
     try {
-      if (step.isConversationReview) {
+      if (voiceAdapter) {
+        submitPrompt(
+          `${aiTranscript}\n\n${voiceAdapter.instructions}\nLastly the user is speaking in ${
+            userLanguage.includes("en") ? "english" : "spanish"
+          }`,
+        );
+      } else if (step.isConversationReview) {
         const relevantSteps = getObjectsByGroup(
           step?.group,
           steps[userLanguage],
@@ -1137,6 +1182,28 @@ export const VoiceInput = ({
   useEffect(() => {
     if (messages?.length > 0) {
       const lastMessage = messages[messages.length - 1];
+
+      if (voiceAdapter) {
+        // Fill once, from the finished reply, so later edits are kept.
+        if (!lastMessage?.meta?.done) return;
+        if (appliedReplyRef.current === lastMessage.id) return;
+        appliedReplyRef.current = lastMessage.id;
+        const next = voiceAdapter.parse(lastMessage.content, value);
+        if (next !== undefined) {
+          onChange(next);
+        } else {
+          toast({
+            title: userLanguage.includes("en")
+              ? "Couldn't fill the blanks from that request. Try asking again."
+              : "No se pudieron llenar los espacios con esa petición. Inténtalo de nuevo.",
+            status: "warning",
+            duration: 3000,
+            isClosable: true,
+            position: "top",
+          });
+        }
+        return;
+      }
 
       // const isLastMessage =
       //   lastMessage.meta.chunks[lastMessage.meta.chunks.length - 1]?.final;
@@ -1352,12 +1419,26 @@ export const VoiceInput = ({
           </FadeInComponent>
         </HStack>
       )}
-      {isCodeEditor ? (
+      {voiceAdapter && aiListening && aiTranscript ? (
+        <Text fontSize="sm" color="appText" fontStyle="italic" textAlign="center">
+          “{aiTranscript}”
+        </Text>
+      ) : null}
+      {customInput ? (
+        <>
+          {voiceAdapter && (generateResponse || requestLoading) ? (
+            <Box width="100%">
+              <CloudCanvas isLoader={true} regulateWidth={false} />
+            </Box>
+          ) : null}
+          {customInput}
+        </>
+      ) : isCodeEditor ? (
         <>
           {" "}
           <Box
             width="100%"
-            height="400px"
+            height={`${editorHeight}px`}
             // bg="white"
             style={{
               borderRadius: "8px",
@@ -1411,7 +1492,7 @@ export const VoiceInput = ({
                 <CodeEditor
                   value={value}
                   onChange={(v) => onChange(v, resetMessages)}
-                  height={400}
+                  height={editorHeight}
                   userLanguage={userLanguage}
                 />
               </Suspense>
@@ -1426,7 +1507,9 @@ export const VoiceInput = ({
             generateResponse ? translation[userLanguage]["thinking"] : value
           }
           onChange={(e) => onChange(e.target.value)}
-          placeholder={translation[userLanguage]["app.input.placeholder"]}
+          placeholder={
+            placeholder || translation[userLanguage]["app.input.placeholder"]
+          }
           maxWidth="400px"
           width="100%"
           boxShadow={inputShadow}
@@ -1693,7 +1776,7 @@ function TerminalComponent({
   };
 
   useEffect(() => {
-    const commands = ["mkdir new_folder"];
+    const commands = ["mkdir workshop"];
 
     commands.forEach((command) => {
       const parts = command.split(" ");
@@ -2031,9 +2114,6 @@ const Step = ({
       localStorage.getItem("aiLearningMode") === "true");
   const [step, setStep] = useState(steps[userLanguage][currentStep]);
   const [classic, setClassic] = useState(false);
-  const [labDraft, setLabDraft] = useState(null);
-  const labAnswer = labDraft?.step === step ? labDraft?.value : null;
-  const [missionActionTarget, setMissionActionTarget] = useState(null);
   const choiceStep = useMemo(() => {
     const q = step?.question;
     if (!Array.isArray(q?.options) || step.isSelectOrder) return step;
@@ -2067,22 +2147,25 @@ const Step = ({
   // page between two questions becomes a check-in at the next job.
   const [schoolCheckIn, setSchoolCheckIn] = useState(null);
   const [schoolRadio, setSchoolRadio] = useState("idle");
+  const {
+    submitPrompt: submitSchoolIdeaPrompt,
+    messages: schoolIdeaMessages,
+    resetMessages: resetSchoolIdeaMessages,
+  } = useKnowledgeLedgerOnboardingGeminiChat();
+  const [schoolIdeaLoading, setSchoolIdeaLoading] = useState(false);
+  const [schoolIdeaError, setSchoolIdeaError] = useState("");
   // The earlier activity layer stays off in lessons; the school replaces it.
-  const mission = null;
-  const lab = null;
   const es = userLanguage === "es";
-  const guide = null;
   const localChoice = courseStep && !questDevice && (step.isMultipleChoice || step.isCodeCompletion ||
     step.isMultipleAnswerChoice || step.isRelevantLine || step.isBestImplementation || step.isCodeTracing);
   const draft = questDevice ? questValue
-    : lab ? labAnswer
     : step?.isSelectOrder ? items
     : step?.isMultipleAnswerChoice ? selectedOptions
     : step?.isMultipleChoice || step?.isCodeCompletion ? selectedOption
     : isNewQuestionType(step) ? modeAnswer
     : inputValue;
   const canCheck = !courseStep || step.isStudyGuide || step.isConversationReview ||
-    (questDevice ? isQuestReady(step, draft) : lab ? gameReady(step, draft, es) : ready(step, draft));
+    (questDevice ? isQuestReady(step, draft) : ready(step, draft));
   const [isContinuingQuestionRestoring, setIsContinuingQuestionRestoring] =
     useState(shouldInitiallyRestoreContinuingQuestion);
   const [continuingLearningState, setContinuingLearningState] = useState(
@@ -2706,10 +2789,12 @@ const Step = ({
 
   // Classic onboarding page -> the check-in that stands in for it at the
   // job after it (page N comes before question N - 1). Page 2, the course
-  // overview, is the school's own prologue, and page 4 no longer exists.
+  // overview, is the school's own prologue; its card asks for the app idea
+  // (classic page 1) unless the learner already gave one. Page 4 no longer
+  // exists.
   const openSchoolSetup = useCallback((page, at) => {
     const npub = localStorage.getItem("local_npub");
-    const kind = SCHOOL_CHECK_INS[page];
+    const kind = page === 2 && localStorage.getItem("userBuild") ? null : SCHOOL_CHECK_INS[page];
     if (kind) {
       setSchoolRadio(kind === "radio" && !remindersSupported() ? "unsupported" : "idle");
       setSchoolCheckIn({ page, kind, at });
@@ -2732,7 +2817,8 @@ const Step = ({
     let live = true;
     getOnboardingStep(npub)
       .then((progress) => {
-        const page = parseInt(progress, 10);
+        // A new account starts at page 1, which the school asks on page 2's card.
+        const page = Math.max(2, parseInt(progress, 10));
         if (live && progress !== "done" && page === schoolIndex + 1) openSchoolSetup(page, schoolIndex);
       })
       .catch(() => {});
@@ -2741,12 +2827,67 @@ const Step = ({
     };
   }, [quest, schoolIndex, openSchoolSetup]);
 
+  const handleSchoolIdeaBuild = useCallback(async (rawIdea) => {
+    const idea = String(rawIdea || "").trim();
+    if (!idea) return;
+    setSchoolIdeaError("");
+    setSchoolIdeaLoading(true);
+    resetSchoolIdeaMessages();
+    try {
+      localStorage.setItem("userBuild", idea);
+      const npub = localStorage.getItem("local_npub");
+      if (npub) {
+        updateDoc(doc(database, "users", npub), { userBuild: idea }).catch((error) => {
+          console.error("School idea save:", error);
+        });
+      }
+      const prompt = `The user wants to build an app with a great UI/UX with React. Build the app around the user's idea: ${idea}. The user is speaking in ${userLanguage.includes("en") ? "English" : "Spanish"}.
+
+When generating your response, you must format your software in this manner:
+
+1. Never use imports. When writing React, do NOT include any import statements or define dependencies.
+
+2. Your code should conclude with the line: render(<TheComponentYouCreated />)
+
+3. Use the React object for useState and useEffect (React.useState, React.useEffect) without importing. Do not use it for createElement, just use the jsx notation instead.
+
+${GENERATED_REACT_RUNTIME_REQUIREMENTS}
+
+4. Print width of 80.
+
+5. The component should be aesthetically pleasing and beautiful minimalist theme with interactivity and thoughtful spacing. This means that buttons, elements and all other visuals should make sense using proper color theory and responsive design. The background should be white and do not use green or green tones for any elements or buttons.
+
+6. Your code will be rendered inside of an already existing container on both mobile and desktop web browsers, so make certain that your outcome works responsively using margins and max widths and sensible wrapping. Never use table elements, since they create unresponsive designs.
+
+7. Do not return anything other than code. Do not include markdown template with triple backticks for jsx or javascript either. This is a strict and absolute rule. Only return code that can be executed because it will be executed, anything else is unnecessary and unwanted and will break the feature.`;
+      await submitSchoolIdeaPrompt(prompt);
+    } catch (error) {
+      console.error("School idea generation:", error);
+      setSchoolIdeaError("failed");
+    } finally {
+      setSchoolIdeaLoading(false);
+    }
+  }, [resetSchoolIdeaMessages, submitSchoolIdeaPrompt, userLanguage]);
+
   const finishSchoolCheckIn = async (checkIn, choice) => {
     setSchoolCheckIn(null);
+    if (checkIn.kind === "idea") {
+      setSchoolIdeaError("");
+      setSchoolIdeaLoading(false);
+      resetSchoolIdeaMessages();
+    }
     const npub = localStorage.getItem("local_npub");
     if (!npub) return;
     try {
-      if (checkIn.kind === "shift") {
+      if (checkIn.kind === "idea") {
+        // The same save as the classic app idea page.
+        const idea = String(choice?.idea ?? localStorage.getItem("userBuild") ?? "").trim();
+        if (idea) {
+          await updateDoc(doc(database, "users", npub), { userBuild: idea });
+          localStorage.setItem("userBuild", idea);
+        }
+        await setUserOnboardingStep(npub, 3);
+      } else if (checkIn.kind === "shift") {
         // The same save as the classic daily-goals page.
         const pace = { ...DEFAULT_SHIFT, ...(choice || {}) };
         const user = (await getUserData(npub)) || {};
@@ -3196,7 +3337,7 @@ const Step = ({
 
       if (allowPosts) {
         postNostrContent(
-          `${translation[userLanguage]["nostrContent.answeredQuestion.1"]} ${currentStep} ${translation[userLanguage]["nostrContent.answeredQuestion.2"]} ${grade}% ${translation[userLanguage]["nostrContent.answeredQuestion.3"]} https://robotsbuildingeducation.com \n\n${step.question?.questionText} #LearnWithNostr`,
+          `${translation[userLanguage]["nostrContent.answeredQuestion.1"]} ${currentStep} ${translation[userLanguage]["nostrContent.answeredQuestion.2"]} ${grade}% ${translation[userLanguage]["nostrContent.answeredQuestion.3"]} https://robotsbuildingeducation.com \n\n${stripInlineCode(step.question?.questionText)} #LearnWithNostr`,
         );
       }
     }
@@ -3305,7 +3446,7 @@ In addition to the grading fields already requested, return updatedLearningSumma
   }, []);
 
   const handleAnswerClick = async () => {
-    if (isSending || isCorrect || mission || !canCheck) return;
+    if (isSending || isCorrect || !canCheck) return;
     if (step?.isConversationReview) {
       soundManager?.resume?.();
       soundManager?.play?.("correct");
@@ -3348,7 +3489,7 @@ In addition to the grading fields already requested, return updatedLearningSumma
 
       if (allowPosts) {
         postNostrContent(
-          `${translation[userLanguage]["nostrContent.answeredQuestion.1"]} ${currentStep} ${translation[userLanguage]["nostrContent.answeredQuestion.2"]} 100% ${translation[userLanguage]["nostrContent.answeredQuestion.3"]} https://robotsbuildingeducation.com \n\n${step.question?.questionText} #LearnWithNostr`,
+          `${translation[userLanguage]["nostrContent.answeredQuestion.1"]} ${currentStep} ${translation[userLanguage]["nostrContent.answeredQuestion.2"]} 100% ${translation[userLanguage]["nostrContent.answeredQuestion.3"]} https://robotsbuildingeducation.com \n\n${stripInlineCode(step.question?.questionText)} #LearnWithNostr`,
         );
       }
 
@@ -3390,7 +3531,7 @@ In addition to the grading fields already requested, return updatedLearningSumma
     setStopListening(true);
 
     // Generated Parsons questions may render the source before initialization.
-    const answer = lab ? gameAnswer(step, draft, es) : step.isParsonsProblem && !Array.isArray(draft)
+    const answer = step.isParsonsProblem && !Array.isArray(draft)
       ? step.question?.lines || []
       : draft;
 
@@ -3409,9 +3550,9 @@ In addition to the grading fields already requested, return updatedLearningSumma
         return;
       }
     }
-    if ((lab && lab !== "experiment") || localChoice) {
+    if (localChoice) {
       setResetVoiceState(false);
-      applyGrade(lab ? gameGrade(step, draft, es) : activityGrade(step, draft, es));
+      applyGrade(activityGrade(step, draft, es));
       return;
     }
     if (isNewQuestionType(step)) {
@@ -3469,7 +3610,7 @@ In addition to the grading fields already requested, return updatedLearningSumma
           {
             content: `The user is answering the following question "${
               step.question.questionText
-            }". The answer to the question is defined as ${
+            }".${questionCodeNote(step)} The answer to the question is defined as ${
               step.question.answer
             } and the user submitted the following answer: ${answer}. Is this answer correct or logically equivalent? Determine by comparing the defined answer and the submitted answer. Return the response using a json interface like { isCorrect: boolean, feedback: string, grade: string }. Do not include the answer or solution in your feedback but suggest or direct the user in the right direction. Your feedback will include a grade ranging from 0-100 based on the quality of the answer  -  however if the answer is correct just reward a 100. The user is speaking ${
               userLanguage === "es" ? "spanish" : "english"
@@ -3486,7 +3627,7 @@ In addition to the grading fields already requested, return updatedLearningSumma
           {
             content: `The user is answering the following question "${
               step.question.questionText
-            }". The answer to the question is defined as ${JSON.stringify(
+            }".${questionCodeNote(step)} The answer to the question is defined as ${JSON.stringify(
               step.question.answer,
             )} and the user submitted the following answer array ${JSON.stringify(
               answer,
@@ -3505,7 +3646,7 @@ In addition to the grading fields already requested, return updatedLearningSumma
           {
             content: `The user is answering the following question "${
               step.question.questionText
-            }" with the following answer "${answer}". Is this answer correct? Return the response using a json interface like { isCorrect: boolean, feedback: string, grade: string, comprehensive: boolean }. Do not include the answer or solution in your feedback but suggest or direct the user in the right direction. Do not be super opinionated - if the user essentially got the answer right then just accept it. If it appears the user provided or attempted depth of understanding, provide a score of 100. Your feedback will include a grade ranging from 0-100 based on the quality of the answer  - however award a grade of 100 if comprehensive boolean is true. If the answer is correct but lazy, award a grade of less than an 80 but higher than a 50 . The user is speaking ${
+            }" with the following answer "${answer}".${questionCodeNote(step)} Is this answer correct? Return the response using a json interface like { isCorrect: boolean, feedback: string, grade: string, comprehensive: boolean }. Do not include the answer or solution in your feedback but suggest or direct the user in the right direction. Do not be super opinionated - if the user essentially got the answer right then just accept it. If it appears the user provided or attempted depth of understanding, provide a score of 100. Your feedback will include a grade ranging from 0-100 based on the quality of the answer  - however award a grade of 100 if comprehensive boolean is true. If the answer is correct but lazy, award a grade of less than an 80 but higher than a 50 . The user is speaking ${
               userLanguage === "es" ? "spanish" : "english"
             }.`,
             role: "user",
@@ -3519,7 +3660,7 @@ In addition to the grading fields already requested, return updatedLearningSumma
         {
           content: `The user is answering the following question "${
             step.question.questionText
-          }" with the following terminal command "${answer}". Is this answer correct? Return the response using a json interface like { isCorrect: boolean, feedback: string, grade: string, terminalOutput: string }. In terminalOutput, provide 1-4 lines of realistic terminal output/logs produced by running this command in bash (e.g. build logs, deploy status, git confirmation, or command output). The user is speaking ${
+          }" with the following terminal command "${answer}".${questionCodeNote(step)} Is this answer correct? Return the response using a json interface like { isCorrect: boolean, feedback: string, grade: string, terminalOutput: string }. In terminalOutput, provide 1-4 lines of realistic terminal output/logs produced by running this command in bash (e.g. build logs, deploy status, git confirmation, or command output). The user is speaking ${
             userLanguage === "es" ? "spanish" : "english"
           }.`,
           role: "user",
@@ -3531,7 +3672,7 @@ In addition to the grading fields already requested, return updatedLearningSumma
           {
             content: `The user is answering the following question "${
               step.question.questionText
-            }" with the following answer "${answer}". Is this answer correct? Return the response using a json interface like { isCorrect: boolean,  feedback: string, grade: string, comprehensive: boolean }. Do not include the answer or solution in your feedback but suggest or direct the user in the right direction, also dont be super opinionated - if the user essentially got the answer right then just accept it. Your feedback will include a grade ranging from 0-100 based on the quality of the answer  - however if the answer is correct, provide a grade of 100. The user is speaking ${
+            }" with the following answer "${answer}".${questionCodeNote(step)} Is this answer correct? Return the response using a json interface like { isCorrect: boolean,  feedback: string, grade: string, comprehensive: boolean }. Do not include the answer or solution in your feedback but suggest or direct the user in the right direction, also dont be super opinionated - if the user essentially got the answer right then just accept it. Your feedback will include a grade ranging from 0-100 based on the quality of the answer  - however if the answer is correct, provide a grade of 100. The user is speaking ${
               userLanguage === "es" ? "spanish" : "english"
             }.`,
             role: "user",
@@ -3850,8 +3991,13 @@ In addition to the grading fields already requested, return updatedLearningSumma
   useEffect(() => {
     nextQuestionPressLockRef.current = false;
     setClassic(false);
-    setLabDraft(null);
-    setInputValue("");
+    // Code-writing questions open on their function signature, like the
+    // fix-the-bug and refactoring editors do.
+    setInputValue(
+      step.isCode && !step.isTerminal && typeof step.question?.starterCode === "string"
+        ? step.question.starterCode
+        : "",
+    );
     setSelectedOption("");
     setSelectedOptions([]);
     setItems(
@@ -4007,12 +4153,12 @@ In addition to the grading fields already requested, return updatedLearningSumma
             : `/q/${currentStep + 1}`;
 
     if (currentStep === 0) {
+      clearQuestionState();
       setCurrentStep(nextStep);
       navigate(schoolSetupPath(`/onboarding/${currentStep + 2}`));
 
       runAfterTransitionPaint(async () => {
         recordQuestionCompletion();
-        clearQuestionState();
         await incrementUserStep(npub, currentStep);
       });
       return;
@@ -4025,14 +4171,19 @@ In addition to the grading fields already requested, return updatedLearningSumma
 
     const nextTransitionStats = buildTransitionStats();
     // In the school the camera travels to the next job instead.
-    if (!quest && isNextTransitionDue(currentStep)) {
+    const willShowTransition = !quest && isNextTransitionDue(currentStep);
+    if (willShowTransition) {
       showImmediateTransitionShell();
+    } else {
+      clearQuestionState();
     }
     navigateWithTransition(schoolSetupPath(nextPath), nextStep, nextTransitionStats, currentStep, quest);
 
     runAfterTransitionPaint(async () => {
       recordQuestionCompletion();
-      clearQuestionState();
+      if (willShowTransition) {
+        clearQuestionState();
+      }
 
       if (shouldGoToSubscription) {
         await incrementToSubscription(npub, currentStep);
@@ -4579,7 +4730,6 @@ In addition to the grading fields already requested, return updatedLearningSumma
 
   function toggleClassic() {
     setClassic(!classic);
-    setLabDraft(null);
     setModeAnswer(null);
     if (step.isSelectOrder) setItems(scrambleArray(step.question.options));
     dismissIncorrectFeedback();
@@ -4882,10 +5032,10 @@ In addition to the grading fields already requested, return updatedLearningSumma
 
                     {/* the question title */}
                     <Text
-                      fontSize={mission ? { base: "xl", md: "3xl" } : { base: "2xl", sm: "3xl", md: "4xl" }}
+                      fontSize={{ base: "2xl", sm: "3xl", md: "4xl" }}
                       fontWeight="bold"
                       overflowWrap="anywhere"
-                      sx={mission ? {} : {
+                      sx={{
                         "@media (min-width: 390px) and (max-width: 479px)": {
                           fontSize: "var(--chakra-fontSizes-3xl)",
                         },
@@ -4897,7 +5047,7 @@ In addition to the grading fields already requested, return updatedLearningSumma
                 </HStack>
             </Box>
 
-            {step.question && !quest && !mission && !step.isStudyGuide && (
+            {step.question && !quest && !step.isStudyGuide && (
               <Text
                 width="100%"
                 maxWidth={step.isStudyGuide ? 600 : 600}
@@ -4910,20 +5060,20 @@ In addition to the grading fields already requested, return updatedLearningSumma
                 color="appText"
                 textAlign={"left"}
               >
-                {step.question.questionText}
+                <QuestionText text={step.question.questionText} />
               </Text>
             )}
-            {step.question?.code && !quest && !lab && !isNewQuestionType(step) && (
+            {step.question?.code && !quest && !isNewQuestionType(step) && (
               <Box width="100%" maxWidth="600px" mt={4}>
                 <CodePanel code={step.question.code} />
               </Box>
             )}
             {Boolean(
-              !quest && !lab && (step.showPreview || step.question?.showPreview) &&
+              !quest && (step.showPreview || step.question?.showPreview) &&
               !isNewQuestionType(step) &&
               (step.question?.previewCode || step.question?.starterCode),
             ) && (
-              <OptionalExample
+              <PlayExample
                 key={step.title}
                 es={es}
                 code={step.question.previewCode || step.question.starterCode}
@@ -4976,6 +5126,15 @@ In addition to the grading fields already requested, return updatedLearningSumma
                     },
                     onFund: () => openSurfaceModal("bitcoin", { userLanguage }, "bitcoin"),
                     onDone: (choice) => finishSchoolCheckIn(schoolCheckIn, choice),
+                    ideaGen:
+                      schoolCheckIn.kind === "idea"
+                        ? {
+                            loading: schoolIdeaLoading,
+                            error: schoolIdeaError,
+                            code: schoolIdeaMessages[0]?.content || "",
+                            onBuild: handleSchoolIdeaBuild,
+                          }
+                        : null,
                   }
                 : null
             }
@@ -4992,7 +5151,7 @@ In addition to the grading fields already requested, return updatedLearningSumma
               (step.showPreview || step.question?.showPreview) &&
               (questDevice || !isNewQuestionType(step)) &&
               (step.question?.previewCode || step.question?.starterCode) ? (
-                <OptionalExample
+                <PlayExample
                   key={step.title}
                   es={es}
                   code={step.question.previewCode || step.question.starterCode}
@@ -5000,37 +5159,14 @@ In addition to the grading fields already requested, return updatedLearningSumma
               ) : null
             }
           >
-            {guide && <LessonGuide step={step} es={es} solved={isCorrect}>{guide}</LessonGuide>}
-            {mission && (
-              <Suspense fallback={<Text>…</Text>}>
-                <SignalRun
-                  key={userLanguage + step.title}
-                  mission={mission}
-                  language={userLanguage}
-                  onComplete={(_, values) => {
-                    const answer = missionAnswer(step, values);
-                    if (!isCorrect && gradeStructuredQuestion(step, answer)) {
-                      setModeAnswer(answer);
-                      applyGrade({ isCorrect: true, feedback: es ? "¡Correcto!" : "Correct!", grade: "100" });
-                    }
-                  }}
-                  actionTarget={missionActionTarget}
-                  blocked={isSending || isActionBarTourActive || isPostingWithNostr || (incorrectAttempts >= 5 && !isTimerExpired)}
-                  done={es ? "Resuelto" : "Solved"}
-                />
-              </Suspense>
-            )}
             {step.isStudyGuide && (
               <VStack width="100%" align="center" my={2}>
-                <Text>{step.question.questionText}</Text>
+                <Text><QuestionText text={step.question.questionText} /></Text>
                 {!quest && (
-                  <>
-                    <LessonGuide step={steps[userLanguage][1]} es={es}>
-                      {es ? "Elige tu respuesta, pulsa Comprobar y luego Siguiente pregunta. Tú decides cuándo avanzar." :
-                        "Choose your answer, press Check answer, then Next question. You set the pace."}
-                    </LessonGuide>
-                    <Launch language={userLanguage} />
-                  </>
+                  <Text fontSize="sm" color="appTextMuted" textAlign="center" maxW="480px">
+                    {es ? "Elige tu respuesta, pulsa Comprobar y luego Siguiente pregunta. Tú decides cuándo avanzar." :
+                      "Choose your answer, press Check answer, then Next question. You set the pace."}
+                  </Text>
                 )}
                 <Button
                   boxShadow="0.5px 0.5px 1px 0px rgba(0,0,0,0.75)"
@@ -5067,60 +5203,130 @@ In addition to the grading fields already requested, return updatedLearningSumma
               </VStack>
             )}
 
-            {lab ? (
-              <CourseActivity
-                key={userLanguage + currentStep + step.title}
-                number={currentStep}
-                step={step} es={es} options={choiceStep.question.options}
-                value={labAnswer} change={(value) => setLabDraft({ step, value })} solved={isCorrect}
-                locked={isSending || isCorrect === true}
+            {step.isSingleLineText && (
+              <VoiceInput
+                value={inputValue}
+                onChange={setInputValue}
+                isCodeEditor={false}
+                isTextInput={false}
+                isSingleLineText={true}
+                resetVoiceState={resetVoiceState}
+                useVoice={true}
+                stopListening={stopListening}
+                setFeedback={setFeedback}
+                resetFeedbackMessages={resetGradingMessages}
+                step={step}
+                userLanguage={userLanguage}
               />
-            ) : (
-              <>
-                {step.isSingleLineText && (
+            )}
+            {step.isText && (
+              <VoiceInput
+                value={inputValue}
+                onChange={setInputValue}
+                isCodeEditor={false}
+                isTextInput={true}
+                resetVoiceState={resetVoiceState}
+                useVoice={true}
+                stopListening={stopListening}
+                setFeedback={setFeedback}
+                resetFeedbackMessages={resetGradingMessages}
+                step={step}
+                userLanguage={userLanguage}
+              />
+            )}
+            {step.isCodeCompletion && (
+              <CodeCompletionQuestion
+                step={choiceStep}
+                question={choiceStep.question}
+                selectedOption={selectedOption}
+                setSelectedOption={isCorrect && localChoice ? () => {} : setSelectedOption}
+              />
+            )}
+            {Boolean(step.isCode && !step.isTerminal) && (
+              <VoiceInput
+                value={inputValue}
+                onChange={setInputValue}
+                isCodeEditor={true}
+                resetVoiceState={resetVoiceState}
+                useVoice={true}
+                stopListening={stopListening}
+                setFeedback={setFeedback}
+                resetFeedbackMessages={resetGradingMessages}
+                step={step}
+                userLanguage={userLanguage}
+                currentStep={currentStep}
+              />
+            )}
+            {Boolean(step.isTerminal) && (
+              <Box
+                width="100%"
+                justifyContent="center"
+                style={{
+                  display: "flex",
+                  flexDirection: "column",
+                  alignItems: "center",
+                }}
+              >
+                <TerminalComponent
+                  inputValue={inputValue}
+                  setInputValue={setInputValue}
+                  isSending={isSending}
+                  isTerminal={true}
+                  stopListening={stopListening}
+                  resetVoiceState={resetVoiceState}
+                  setFeedback={setFeedback}
+                  resetFeedbackMessages={resetGradingMessages}
+                  step={step}
+                  userLanguage={userLanguage}
+                  handleModalCheck={handleModalCheck}
+                  simulatedTerminalOutput={simulatedTerminalOutput}
+                />
+              </Box>
+            )}
+            {step.isMultipleChoice && (
+              <MultipleChoiceQuestion
+                question={choiceStep.question}
+                selectedOption={selectedOption}
+                setSelectedOption={isCorrect && localChoice ? () => {} : setSelectedOption}
+              />
+            )}
+            {step.isMultipleAnswerChoice && (
+              <MultipleAnswerQuestion
+                question={choiceStep.question}
+                selectedOptions={selectedOptions}
+                setSelectedOptions={isCorrect && localChoice ? () => {} : setSelectedOptions}
+              />
+            )}
+            {step.isSelectOrder && (
+              <SelectOrderQuestion
+                items={items}
+                setItems={setItems}
+                step={step}
+              />
+            )}
+            {step.isPromptWriting && (
+              <PromptWritingQuestion
+                question={step.question}
+                onSubmitPrompt={handleAnswerClick}
+              />
+            )}
+            {isNewQuestionType(step) && (
+              <QuestionMode
+                key={`${currentStep}-${step.title}-${userLanguage}`}
+                step={choiceStep}
+                value={modeAnswer}
+                onChange={isCorrect && localChoice ? () => {} : setModeAnswer}
+                userLanguage={userLanguage}
+                renderTypedInput={({ kind, value, onChange, height, placeholder, input, voice }) => (
                   <VoiceInput
-                    value={inputValue}
-                    onChange={setInputValue}
-                    isCodeEditor={false}
-                    isTextInput={false}
-                    isSingleLineText={true}
-                    resetVoiceState={resetVoiceState}
-                    useVoice={true}
-                    stopListening={stopListening}
-                    setFeedback={setFeedback}
-                    resetFeedbackMessages={resetGradingMessages}
-                    step={step}
-                    userLanguage={userLanguage}
-                  />
-                )}
-                {step.isText && (
-                  <VoiceInput
-                    value={inputValue}
-                    onChange={setInputValue}
-                    isCodeEditor={false}
-                    isTextInput={true}
-                    resetVoiceState={resetVoiceState}
-                    useVoice={true}
-                    stopListening={stopListening}
-                    setFeedback={setFeedback}
-                    resetFeedbackMessages={resetGradingMessages}
-                    step={step}
-                    userLanguage={userLanguage}
-                  />
-                )}
-                {step.isCodeCompletion && (
-                  <CodeCompletionQuestion
-                    step={choiceStep}
-                    question={choiceStep.question}
-                    selectedOption={selectedOption}
-                    setSelectedOption={isCorrect && localChoice ? () => {} : setSelectedOption}
-                  />
-                )}
-                {Boolean(step.isCode && !step.isTerminal) && (
-                  <VoiceInput
-                    value={inputValue}
-                    onChange={setInputValue}
-                    isCodeEditor={true}
+                    value={value}
+                    onChange={onChange}
+                    isCodeEditor={kind === "code"}
+                    isSingleLineText={kind === "line"}
+                    editorHeight={height}
+                    placeholder={placeholder}
+                    customInput={input}
+                    voiceAdapter={voice}
                     resetVoiceState={resetVoiceState}
                     useVoice={true}
                     stopListening={stopListening}
@@ -5131,69 +5337,7 @@ In addition to the grading fields already requested, return updatedLearningSumma
                     currentStep={currentStep}
                   />
                 )}
-                {Boolean(step.isTerminal) && (
-                  <Box
-                    width="100%"
-                    justifyContent="center"
-                    style={{
-                      display: "flex",
-                      flexDirection: "column",
-                      alignItems: "center",
-                    }}
-                  >
-                    <TerminalComponent
-                      inputValue={inputValue}
-                      setInputValue={setInputValue}
-                      isSending={isSending}
-                      isTerminal={true}
-                      stopListening={stopListening}
-                      resetVoiceState={resetVoiceState}
-                      setFeedback={setFeedback}
-                      resetFeedbackMessages={resetGradingMessages}
-                      step={step}
-                      userLanguage={userLanguage}
-                      handleModalCheck={handleModalCheck}
-                      simulatedTerminalOutput={simulatedTerminalOutput}
-                    />
-                  </Box>
-                )}
-                {step.isMultipleChoice && (
-                  <MultipleChoiceQuestion
-                    question={choiceStep.question}
-                    selectedOption={selectedOption}
-                    setSelectedOption={isCorrect && localChoice ? () => {} : setSelectedOption}
-                  />
-                )}
-                {step.isMultipleAnswerChoice && (
-                  <MultipleAnswerQuestion
-                    question={choiceStep.question}
-                    selectedOptions={selectedOptions}
-                    setSelectedOptions={isCorrect && localChoice ? () => {} : setSelectedOptions}
-                  />
-                )}
-                {step.isSelectOrder && (
-                  <SelectOrderQuestion
-                    items={items}
-                    setItems={setItems}
-                    step={step}
-                  />
-                )}
-                {step.isPromptWriting && (
-                  <PromptWritingQuestion
-                    question={step.question}
-                    onSubmitPrompt={handleAnswerClick}
-                  />
-                )}
-                {isNewQuestionType(step) && !mission && (
-                  <QuestionMode
-                    key={`${currentStep}-${step.title}-${userLanguage}`}
-                    step={choiceStep}
-                    value={modeAnswer}
-                    onChange={isCorrect && localChoice ? () => {} : setModeAnswer}
-                    userLanguage={userLanguage}
-                  />
-                )}
-              </>
+              />
             )}
             {courseStep && !quest && (
               <Button size="sm" variant="ghost" isDisabled={isSending} onClick={toggleSchool}>
@@ -5206,7 +5350,6 @@ In addition to the grading fields already requested, return updatedLearningSumma
               >
                 <ConversationReview
                   key={`${currentStep}-${step?.group || ""}`}
-                  game={Boolean(courseStep)}
                   question={step.question}
                   userLanguage={userLanguage}
                   steps={steps}
@@ -5336,8 +5479,7 @@ In addition to the grading fields already requested, return updatedLearningSumma
           {!isAwardModalOpen && !isLectureModalOpen && !isTransitionActive &&
             !(quest && (schoolShot === "map" || schoolShot === "scene")) && (
             <BottomActionBar
-              missionActionRef={mission && !isCorrect ? setMissionActionTarget : undefined}
-              compactFeedback={!quest && Boolean((lab && lab !== "experiment") || mission || localChoice)}
+              compactFeedback={!quest && Boolean(localChoice)}
               record={quest && isCorrect === true && !showChapterReview ? buildProgressStats() : null}
               answerLabel={!quest && courseStep ? (es ? "Comprobar" : "Check answer") : undefined}
               submitDisabled={!canCheck || (quest && schoolShot === "arrive")}
@@ -5354,7 +5496,7 @@ In addition to the grading fields already requested, return updatedLearningSumma
               userLanguage={userLanguage}
               translation={translation}
               isCorrect={showChapterReview ? null : isCorrect}
-              feedback={showChapterReview ? "" : feedback}
+              feedback={showChapterReview ? "" : quest && isCorrect ? skillSummary(step, es) : feedback}
               onDismissIncorrectFeedback={dismissIncorrectFeedback}
               grade={grade}
               incorrectAttempts={incorrectAttempts}
@@ -5919,7 +6061,7 @@ const Home = ({
         );
       }
 
-      navigate("/onboarding/1");
+      navigate(firstSetupPath());
     } catch (error) {
       console.error("Error creating account", error);
       setErrorMessage(
@@ -6001,9 +6143,8 @@ const Home = ({
         parseInt(onboardingProgress, 10) <= 6 &&
         parseInt(onboardingProgress, 10) === currentStep + 1
       ) {
-        // The school runs setup on site from the next job (the first page
-        // still comes before the school).
-        navigate(readSchoolPreference() && parseInt(onboardingProgress, 10) >= 2
+        // The school runs all of setup on site, from the first page on.
+        navigate(readSchoolPreference() && parseInt(onboardingProgress, 10) >= 1
           ? `/q/${currentStep}`
           : `/onboarding/${parseInt(onboardingProgress, 10)}`);
       } else {
@@ -6099,9 +6240,8 @@ const Home = ({
         parseInt(onboardingProgress, 10) <= 6 &&
         parseInt(onboardingProgress, 10) === currentStep + 1
       ) {
-        // The school runs setup on site from the next job (the first page
-        // still comes before the school).
-        navigate(readSchoolPreference() && parseInt(onboardingProgress, 10) >= 2
+        // The school runs all of setup on site, from the first page on.
+        navigate(readSchoolPreference() && parseInt(onboardingProgress, 10) >= 1
           ? `/q/${currentStep}`
           : `/onboarding/${parseInt(onboardingProgress, 10)}`);
       } else {
@@ -6136,7 +6276,7 @@ const Home = ({
     if (isCheckboxChecked) {
       // navigate("/q/0");
       // setView("wallet");
-      navigate("/onboarding/1");
+      navigate(firstSetupPath());
     }
   };
 
@@ -6229,7 +6369,7 @@ const Home = ({
 
   const handleSplashComplete = () => {
     // For example, change view to "signIn" or any other route/state
-    navigate("/onboarding/1");
+    navigate(firstSetupPath());
     setShowSplash(false);
   };
 
@@ -7053,6 +7193,11 @@ const PasscodePage = ({ isOldAccount, userLanguage }) => {
 };
 
 function App({ isShutDown }) {
+  // A signed-in learner is headed for the school: fetch its 3D stage now,
+  // while the account loads, instead of after the first lesson opens.
+  useEffect(() => {
+    if (readSchoolPreference() && localStorage.getItem("local_npub")) preloadStage3D().catch(() => {});
+  }, []);
   const [view, setView] = useState("buttons");
   const [isSignedIn, setIsSignedIn] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -7127,12 +7272,31 @@ function App({ isShutDown }) {
   const legacyPasscodeVerified =
     Boolean(hasSubmittedPasscode) ||
     localStorage.getItem("passcode") === import.meta.env.VITE_PATREON_PASSCODE;
-  const subscriptionAuthorized = resolveSubscriptionAccess({
-    patreonEnabled: PATREON_AUTH_ENABLED,
-    patreonAuthorized,
-    legacyPasscodeVerified,
-    creatorAuthorized,
-  }).authorized;
+  const [devSubscriptionSkipped, setDevSubscriptionSkipped] = useState(() => {
+    if (!isLocalhostDev()) return false;
+    try {
+      return sessionStorage.getItem("rbe.dev.skipSubscription") === "1";
+    } catch {
+      return false;
+    }
+  });
+  const handleSkipSubscriptionDev = useCallback(() => {
+    if (!isLocalhostDev()) return;
+    try {
+      sessionStorage.setItem("rbe.dev.skipSubscription", "1");
+    } catch {
+      // Ignore storage errors in private browsing.
+    }
+    setDevSubscriptionSkipped(true);
+  }, []);
+  const subscriptionAuthorized =
+    (isLocalhostDev() && devSubscriptionSkipped) ||
+    resolveSubscriptionAccess({
+      patreonEnabled: PATREON_AUTH_ENABLED,
+      patreonAuthorized,
+      legacyPasscodeVerified,
+      creatorAuthorized,
+    }).authorized;
 
   const [allowPosts, setAllowPosts] = useState(true);
   const [isAdaptiveLearning, setIsAdaptiveLearning] = useState(true);
@@ -7573,12 +7737,14 @@ function App({ isShutDown }) {
               }
               setPatreonAuthorizedNpub(startupPatreonAuthorized ? npub : "");
 
-              const startupSubscriptionAuthorized = resolveSubscriptionAccess({
-                patreonEnabled: PATREON_AUTH_ENABLED,
-                patreonAuthorized: startupPatreonAuthorized,
-                legacyPasscodeVerified: startupLegacyPasscodeVerified,
-                creatorAuthorized: startupCreatorAuthorized,
-              }).authorized;
+              const startupSubscriptionAuthorized =
+                (isLocalhostDev() && devSubscriptionSkipped) ||
+                resolveSubscriptionAccess({
+                  patreonEnabled: PATREON_AUTH_ENABLED,
+                  patreonAuthorized: startupPatreonAuthorized,
+                  legacyPasscodeVerified: startupLegacyPasscodeVerified,
+                  creatorAuthorized: startupCreatorAuthorized,
+                }).authorized;
 
               if (preservePatreonReturnRoute) {
                 // The OAuth callback deliberately returned to this exact
@@ -7644,7 +7810,7 @@ function App({ isShutDown }) {
                   parseInt(onboardingProgress, 10) === step + 1
                 ) {
                   restoreStartupRoute(
-                    readSchoolPreference() && parseInt(onboardingProgress, 10) >= 2
+                    readSchoolPreference() && parseInt(onboardingProgress, 10) >= 1
                       ? `/q/${step}`
                       : `/onboarding/${parseInt(onboardingProgress, 10)}`,
                   );
@@ -7902,6 +8068,7 @@ function App({ isShutDown }) {
             <Route
               path="/onboarding/:step"
               element={
+                <OnboardingGate>
                 <Onboarding
                   isSignedIn={isSignedIn}
                   setIsSignedIn={setIsSignedIn}
@@ -7912,6 +8079,7 @@ function App({ isShutDown }) {
                   setView={setView}
                   setCurrentStep={setCurrentStep}
                 />
+                </OnboardingGate>
               }
             />
             <Route
@@ -7919,22 +8087,37 @@ function App({ isShutDown }) {
               element={
                 subscriptionAuthorized ? (
                   <Navigate to={`/q/${tutorialEndIndex + 1}`} replace />
-                ) : PATREON_AUTH_ENABLED ? (
-                  <PatreonAuthDevGate
-                    userLanguage={userLanguage}
-                    currentStep={currentStep}
-                    legacyPasscodeVerified={legacyPasscodeVerified}
-                    onAuthorized={handlePatreonAuthorized}
-                  />
                 ) : (
-                  <PasscodePage
-                    userLanguage={userLanguage}
-                    isOldAccount={
-                      currentStep > tutorialEndIndex &&
-                      localStorage.getItem("passcode") !==
-                        import.meta.env.VITE_PATREON_PASSCODE
-                    }
-                  />
+                  <>
+                    {PATREON_AUTH_ENABLED ? (
+                      <PatreonAuthDevGate
+                        userLanguage={userLanguage}
+                        currentStep={currentStep}
+                        legacyPasscodeVerified={legacyPasscodeVerified}
+                        onAuthorized={handlePatreonAuthorized}
+                      />
+                    ) : (
+                      <PasscodePage
+                        userLanguage={userLanguage}
+                        isOldAccount={
+                          currentStep > tutorialEndIndex &&
+                          localStorage.getItem("passcode") !==
+                            import.meta.env.VITE_PATREON_PASSCODE
+                        }
+                      />
+                    )}
+                    {isLocalhostDev() && (
+                      <Box display="flex" justifyContent="center" pb={10} mt={-4}>
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={handleSkipSubscriptionDev}
+                        >
+                          Skip paywall (localhost)
+                        </Button>
+                      </Box>
+                    )}
+                  </>
                 )
               }
             />

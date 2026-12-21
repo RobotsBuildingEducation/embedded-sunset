@@ -11,8 +11,14 @@
   touch-action: none;
 }
 
+/* The frame before the 3D school arrives: the same sky, ground and grass
+   the scene opens on, so loading never looks like another app. */
 .sk3-loading {
-  background: var(--sk-paper, #fbf8ef);
+  background: linear-gradient(180deg, #cbbbd8 0%, #e5c9c8 40%, #d8aa7d 56%, #cf9d70 80%, #3e6b58 100%);
+}
+
+.sk3-loading.is-dark {
+  background: linear-gradient(180deg, #141f45 0%, #26305f 40%, #44395a 56%, #3a3150 80%, #12304a 100%);
 }
 
 /* The whiteboard (a chalkboard in dark mode). Its position and size match
@@ -72,19 +78,6 @@
   color: #f4f1e6;
 }
 
-.sk3-board .sk-order {
-  box-shadow: none;
-  border-style: dashed;
-  background: transparent;
-}
-
-/* Sprout peeks over the top of the board while you work. */
-.sk3-board-sprout {
-  position: absolute;
-  z-index: 6;
-  pointer-events: none;
-}
-
 .sk3-board-body {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -113,6 +106,19 @@
   animation: sk-shake 0.4s ease-in-out 1;
 }
 
+/* Leaving reverses arriving: the writing fades off the blank 3D easel
+   before it slides away (BOARD_FADE_MS in Stage3D.jsx). */
+.sk3 .sk3-board.is-leaving {
+  pointer-events: none;
+  animation: sk3-board-out 0.24s ease both;
+}
+
+@keyframes sk3-board-out {
+  to {
+    opacity: 0;
+  }
+}
+
 /* What the station just did with the answer. */
 .sk3-caption {
   position: absolute;
@@ -131,6 +137,14 @@
   box-shadow: var(--sk-shadow);
   text-align: center;
   animation: sk-pop 0.45s cubic-bezier(0.3, 1.5, 0.5, 1) both;
+}
+
+/* Keep the airspace over the load clear between the two HUD controls. */
+@media (min-width: 930px) {
+  .sk3-caption {
+    top: 14px;
+    max-width: min(520px, calc(100vw - 720px));
+  }
 }
 
 .sk3-caption strong {
@@ -219,20 +233,9 @@
     padding: 12px 12px 18px;
   }
 
-  .sk3-board-sprout svg {
-    width: 90px;
-    height: 33px;
-  }
-
   .sk3-caption {
     top: 64px;
     max-width: calc(100vw - 110px);
-  }
-}
-
-@media (max-width: 719px) {
-  .sk3-board-sprout {
-    display: none;
   }
 }
 
@@ -280,6 +283,8 @@
     font-size: 15px;
   }
   .sk3 .sk3-caption {
+    max-width: calc(100vw - 36px);
+    overflow-wrap: anywhere;
     padding: 5px 12px;
     width: max-content;
   }
@@ -713,6 +718,168 @@
   align-self: flex-start;
   background: var(--sk-highlight);
   font-size: 16px;
+}
+
+.sk-checkin.is-idea .sk-checkin-icon {
+  background: var(--tone-green);
+}
+
+.sk-checkin-input {
+  width: 100%;
+  min-height: 48px;
+  padding: 8px 12px;
+  border: var(--sk-line-bold, 2.5px) solid var(--sk-line);
+  border-radius: 12px 14px 12px 15px / 14px 12px 15px 12px;
+  background: var(--sk-paper-2, #fff);
+  color: var(--sk-ink);
+  font: inherit;
+  font-size: 16px;
+  outline: none;
+}
+
+.sk-checkin-input:focus {
+  box-shadow: 0 0 0 3px var(--sk-highlight);
+}
+
+.sk3-story.has-idea-code {
+  width: min(640px, calc(100vw - 24px));
+  max-height: calc(100dvh - var(--dock) - 86px);
+  overflow-y: auto;
+}
+
+.sk-idea-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: stretch;
+}
+
+.sk-idea-row .sk-checkin-input {
+  flex: 1 1 220px;
+}
+
+.sk-idea-build {
+  white-space: nowrap;
+  min-height: 48px;
+  align-self: stretch;
+}
+
+.sk-idea-build:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.sk-idea-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--sk-ink-soft);
+}
+
+.sk-idea-status.is-inline {
+  margin-left: auto;
+  font-size: 13px;
+}
+
+.sk-idea-pulse {
+  width: 9px;
+  height: 9px;
+  border-radius: 999px;
+  background: var(--tone-green, #2ea86f);
+  animation: sk-idea-pulse 1.1s ease-in-out infinite;
+}
+
+@keyframes sk-idea-pulse {
+  0%, 100% {
+    opacity: 0.35;
+    transform: scale(0.85);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.15);
+  }
+}
+
+.sk-checkin-note.is-error {
+  color: #c53030;
+  font-weight: 600;
+}
+
+.sk-idea-output {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.sk-idea-tabs {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.sk-idea-tabs .sk-chip {
+  min-height: 32px;
+  padding: 0 12px;
+  font-size: 13.5px;
+}
+
+.sk-idea-tabs .sk-chip.is-active {
+  background: var(--sk-highlight);
+  font-weight: 700;
+}
+
+.sk-idea-preview {
+  max-height: min(280px, 38dvh);
+  overflow: auto;
+  padding: 12px;
+  border: var(--sk-line-bold, 2.5px) solid var(--sk-line);
+  border-radius: 14px;
+  background: #fff;
+  color: #1a202c;
+}
+
+.sk-idea-iframe {
+  width: 100%;
+  height: min(250px, 34dvh);
+  border: 0;
+  background: #fff;
+}
+
+.sk-idea-code {
+  max-height: min(260px, 35dvh);
+  overflow: auto;
+  border-radius: 12px;
+}
+
+.sk-idea-live-error {
+  margin-top: 8px;
+  padding: 8px;
+  font-size: 12px;
+  color: #c53030;
+  background: #fff5f5;
+  border-radius: 8px;
+  white-space: pre-wrap;
+}
+
+.sk-jump-wrap {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.sk-jump-btn {
+  max-width: min(360px, 100%);
+  border-radius: 12px;
+}
+
+.sk-jump-label {
+  display: inline-block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 @media (max-width: 719px) {

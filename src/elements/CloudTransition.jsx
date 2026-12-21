@@ -31,6 +31,7 @@ import {
   subscribeToQuestionsAnswered,
 } from "../utility/nosql";
 import { translation } from "../utility/translation";
+import { stripInlineCode } from "../utility/inlineCode.js";
 import { database } from "../database/firebaseResources";
 import { doc, onSnapshot } from "firebase/firestore";
 import { steps as defaultSteps } from "../utility/content";
@@ -263,7 +264,7 @@ const truncateText = (value, limit = 140) => {
 const buildStepSummary = (step) => {
   if (!step) return "";
   const description = sanitizeText(step.description);
-  const questionText = sanitizeText(step.question?.questionText);
+  const questionText = sanitizeText(stripInlineCode(step.question?.questionText));
   const summary = description || questionText;
   return truncateText(summary);
 };

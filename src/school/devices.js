@@ -5,6 +5,8 @@ import {
   gradeStructuredQuestion,
   scrambleArray,
 } from "../utility/questionTypes.js";
+import { TUTORIAL_REWARD_COPY } from "../utility/courseLoot.js";
+import { stripInlineCode } from "../utility/inlineCode.js";
 
 // Modes drawn as their own interactive device. The others keep their rich
 // editors (voice, code, terminal, conversation) inside a themed frame.
@@ -106,11 +108,16 @@ export function diagnose(step, value) {
   return {};
 }
 
+// The tutorial has one question per mode, so Classic's transition already
+// describes the exact skill. Later questions each carry their own takeaway.
+export function skillSummary(step, es) {
+  const tutorial = step?.group === "tutorial" && TUTORIAL_REWARD_COPY[es ? "es" : "en"][getQuestionType(step)];
+  return stripInlineCode(step?.skill || tutorial || step?.description || step?.title || (es ? "¡Correcto!" : "Correct!"));
+}
+
 export function deviceFeedback(step, value, es, ok) {
+  if (ok) return skillSummary(step, es);
   const type = getQuestionType(step);
-  if (ok) {
-    return es ? "¡Correcto! La pieza ya está en la escuela." : "Correct! The part is in the school.";
-  }
   const { wrong = [], first = -1 } = diagnose(step, value);
   const total = Object.keys(step?.question?.answer || {}).length;
   if (type === "matchPairs") {
@@ -120,12 +127,21 @@ export function deviceFeedback(step, value, es, ok) {
       : `${held} of ${total} wires are connected right. Check the ones that flicker.`;
   }
   if (type === "fillCodeBlanks") {
-    return es ? "Un tornillo no encaja todavía." : "One of the bolts doesn't fit yet.";
+    return es ? "Revisa cómo encaja cada valor en el código." : "Check how each value fits into the surrounding code.";
   }
   if (type === "selectOrder" || type === "parsons") {
     return es
       ? `Se atasca en el paso ${first + 1}. ¿Qué debe ocurrir antes?`
       : `It jams at step ${first + 1}. What has to happen before it?`;
   }
-  return es ? "Esa pieza no encaja. Inténtalo de nuevo." : "That part doesn't fit. Try again.";
+  if (type === "codeTracing") {
+    return es ? "Sigue los valores línea por línea hasta llegar a la salida." : "Track the values line by line until you reach the output.";
+  }
+  if (type === "multipleAnswer") {
+    return es ? "Revisa cada opción. Selecciona todas las que cumplan la condición." : "Check each option and select every one that meets the requirement.";
+  }
+  if (type === "codeCompletion" || type === "bestImplementation") {
+    return es ? "Comprueba si el código cubre todos los casos de la pregunta." : "Check whether the code handles every case in the question.";
+  }
+  return es ? "Revisa tu respuesta e inténtalo de nuevo." : "Check your answer and try again.";
 }

@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { BACK_FENCE } from "../site.js";
 import { randomSource } from "./strokes.js";
 import { group } from "../kit.js";
 
@@ -49,12 +50,13 @@ function songbird(site, x, y, z, side, shell, wing) {
 
 export function mobiles(b, site, dusk) {
   const lamps = [];
-  // Behind the pads, out of the paths of the cranes and moving tools.
+  // Behind the buildings, along the rear fence, out of the paths of the
+  // cranes and moving tools. They show in the gaps between the buildings.
   for (const [left, right, perch] of [
-    [-26.8, -11.2, 0.68],
-    [11.2, 26.8, 0.38],
+    [-26.8, -12.9, 0.68],
+    [12.9, 26.8, 0.38],
   ]) {
-    const z = -6.54;
+    const z = BACK_FENCE + 1.3;
     for (const x of [left, right]) {
       b.line(x, 0, z, x, 6, z, 0.154, ink);
       b.line(x - 0.028, 0, z + 0.01, x - 0.028, 6, z + 0.01, 0.053, brass);
@@ -88,7 +90,7 @@ function eveningLight(site, dusk, lamps) {
   const geometry = new THREE.BufferGeometry();
   const count = lamps.length / 3;
   for (let i = 0; i < 205; i++) {
-    lamps.push(rand() * 60 - 30, 0.46 + rand() ** 2 * 7, rand() > 0.44 ? -5.3 : 6 + rand() * 3);
+    lamps.push(rand() * 60 - 30, 0.46 + rand() ** 2 * 7, rand() > 0.44 ? BACK_FENCE + 0.9 : 6 + rand() * 3);
   }
   geometry.setAttribute("position", new THREE.Float32BufferAttribute(lamps, 3));
   const phase = { value: 0 };

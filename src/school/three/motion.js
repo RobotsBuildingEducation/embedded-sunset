@@ -1,3 +1,4 @@
+import { carrierFor } from "../teams.js";
 import { constrain } from "./clearance.js";
 import { PI, V } from "./kit.js";
 
@@ -166,10 +167,8 @@ export const moves = {
     p.position.z += 0.32 * bell(t);
   },
   rafter(p, t) {
-    // A telescoping roof segment pivots about the fixed ridge. The
-    // inboard end remains attached while the winch pays out its cable.
-    p.scale.x = 0.18 + 0.82 * smooth(t * 1.29);
-    p.rotation.z += 0.61 * (1 - smooth((t - 0.18) / 0.82));
+    // A full sheet rolls down onto the ridge under the two slings.
+    p.rotation.z += 0.22 * (1 - smooth(t));
   },
   fold(p, t) {
     if (p.angles.z !== 0) p.rotation.z += 1.28 * (1 - smooth(t));
@@ -314,9 +313,10 @@ export const moves = {
       p.position.x += 0.34 * bell(t * 2);
     }
   },
-  pave(p, t) {
-    p.scale.y = Math.max(0.002, smooth(t));
-    p.position.y -= 0.13 * (1 - smooth(t));
+  pave(p, t, i) {
+    const dir = Math.floor(i / 7) % 2 ? -1 : 1;
+    p.scale.x = Math.max(0.002, t);
+    p.position.x -= ((1 - p.scale.x) * dir * p.extent.x) / 2;
   },
   puff(p, t) {
     punch(p, t);
@@ -340,42 +340,27 @@ export function schedule(model, direction, id) {
     count = pieces.length;
   const lanes = Array.from(crew, () => []);
   const common = sequence[0];
-  const joint = count === 1 || common === "ribbon";
-  const stagger = [
-    "canopy",
-    "ripple",
-    "stamp",
-    "step",
-    "punch",
-    "screw",
-    "gate",
-    "rack",
-    "ratchet",
-    "type",
-    "shift",
-    "orbit",
-    "keyed",
-    "send",
-    "antenna",
-  ];
-  const concurrent = ["sync", "spread", "accordion", "clamp", "ribbon"];
-  const runs = joint ? 1 : Math.ceil(count / crew.length);
-  const gap = common === "pave" ? 0.96 : concurrent.includes(common) ? 0 : stagger.includes(common) ? 0.63 : 0.88;
-  const length = 1 + gap * (runs - 1);
-  const duration = common === "pave" ? 5400 : Math.min(4900, 2350 + 390 * (runs - 1));
+  const carrier = carrierFor.get(id);
+  const joint = count === 1 || common === "ribbon" || carrier !== undefined;
+  const runs = common === "ribbon" ? 1 : joint ? count : Math.ceil(count / crew.length);
+  // Leave space for a wrist to release, clear the last socket and take
+  // the next piece. Independent lanes can still work simultaneously.
+  const duration =
+    common === "pave" ? 11300 : id === 6 ? 4150 : Math.min(9300, 2600 + (runs - 1) * (joint ? 1160 : 850));
   pieces.forEach((piece, i) => {
     const move = sequence[Math.min(i, sequence.length - 1)];
     const lane = i % crew.length;
-    const at = joint ? 0 : gap * Math.floor(i / crew.length);
-    let start = at / length,
-      end = (at + 1) / length;
+    const at = common === "ribbon" ? 0 : joint ? i : Math.floor(i / crew.length);
+    let start = at / runs,
+      end = (at + 1) / runs;
     // These traces need the exact cadence of the program. The input
     // value is a physical group of pieces before the update begins.
     if (id === 1) {
       // Lay rows at track speed, reserving time at both ends to change lanes.
       const row = Math.floor(i / 7);
-      start = (row + (i % 7) / 8) / 6;
-      end = start + 1 / 48;
+      const column = i % 7;
+      start = (row + tileTime(column)) / 6;
+      end = (row + tileTime(column + 1)) / 6;
     } else if (id === 6) {
       start = i === 0 ? 0 : 0.36;
       end = i === 0 ? 0.43 : 0.96;
@@ -383,46 +368,137 @@ export function schedule(model, direction, id) {
       const pass = Math.ceil(Math.log2(i + 1));
       start = pass / 4;
       end = (pass + 1) / 4;
+      if (i >= 4) end = 0.91;
       if (i === 8) {
-        start = 0.85;
+        start = 0.91;
         end = 1;
       } // cap
     } else if (id === 54) {
-      start = i <= 5 ? 0 : 0.48;
-      end = i <= 5 ? 0.43 : 0.89;
+      start = [0, 0.23, 0.48][at];
+      end = [0.23, 0.46, 0.94][at];
     } else if (id === 125) {
       start = i / 4;
       end = (i + 1) / 4;
     }
-    const track = { piece, i, move, start, end };
+    const track = { piece, i, move, start, end, carrier: carrier ?? lane, relay: carrier !== undefined };
     if (joint) lanes.forEach((l) => l.push(track));
     else lanes[lane].push(track);
   });
-  return { duration, lanes, tracks: [...new Set(lanes.flat())] };
+  const tracks = [...new Set(lanes.flat())];
+  if (id === 32) {
+    // Consecutive rings in a doubling pass travel as one threaded bundle.
+    // Helo hooks the top, Wick guides the bottom into the socket.
+    for (const track of tracks) {
+      const pass = tracks.filter((other) => other.start === track.start);
+      track.bundled = track !== pass.at(-1);
+    }
+    lanes.forEach((lane, i) => {
+      lanes[i] = lane.filter((track, j) => (i === carrier ? !track.bundled : track.start !== lane[j - 1]?.start));
+    });
+  }
+  return { duration, lanes, tracks };
+}
+
+// The first and last half tile absorb acceleration and braking. The
+// remaining portion of the pass is reserved for indexing the next row.
+const rowTime = 12.6;
+const tileTime = (edge) => (edge === 0 ? 0 : edge === 7 ? 8 : edge + 0.5) / rowTime;
+export function pavingDistance(t) {
+  const u = clamp((t * rowTime) / 8) * 8;
+  if (u < 1) return 0.5 * u * u;
+  if (u > 7) return 7 - 0.5 * (8 - u) ** 2;
+  return u - 0.5;
+}
+
+// Straight passes alternate direction. Stop, raise the drum, steer all
+// wheels a quarter turn, move one row, square the wheels, lower the drum.
+export function pavingPass(t) {
+  const row = Math.min(5, Math.floor(t * 6));
+  const u = t * 6 - row;
+  const run = pavingDistance(u);
+  const cross = clamp((u * rowTime - 8) / (rowTime - 8));
+  const turn = row < 5 ? smooth(cross / 0.28) * smooth((1 - cross) / 0.28) : 0;
+  const shift = row < 5 ? smooth((cross - 0.28) / 0.44) : 0;
+  return {
+    row,
+    shift,
+    turn,
+    x: ((row % 2 ? 7 - run : run) - 3.5) * 1.04,
+    z: (row + shift - 2.5) * 0.78,
+    lift: smooth(cross / 0.19) * (row === 5 ? 1 : smooth((1 - cross) / 0.19)),
+    flow: cross === 0,
+    remaining: 1 - (row * 7 + run) / 42,
+  };
+}
+
+export function phase(track, t) {
+  return clamp((t - track.start) / (track.end - track.start));
+}
+
+export function hoistHeight(pickup, t) {
+  return pickup.rise * (1 - smooth((t - pickup.from) / (pickup.until - pickup.from)));
+}
+
+// Both the wrist and the cargo use this clock. The receiving tool closes
+// before the delivery hook peels away. The last few cm are a slow press.
+export function placement(track, k) {
+  const pick = track.start === 0 ? 0 : 0.22;
+  const run = clamp((k - pick) / (0.72 - pick));
+  return 0.91 * smooth(run / 0.78) + 0.09 * smooth((run - 0.72) / 0.28);
 }
 
 export function sample(track, t) {
-  const { piece: p, i, move, start, end } = track;
-  const k = clamp((t - start) / (end - start));
+  const { piece: p, i, move, start, pickup } = track;
+  const k = phase(track, t);
   resetPiece(p);
   p.visible = t >= start;
-  if (k < 1) {
-    moves[move](p, k, i);
-    // Print folded or tightly fitted hardware out of the tool before
-    // seating it. Free lifts are already moving into the frame.
-    if (track.deploy && k < 0.38) p.scale.multiplyScalar(Math.max(0.001, smooth(k / 0.38)));
-    if (track.bay) constrain(p, track.bay);
+  if (k === 1) return k;
+  if (move === "pave") {
+    p.visible = t > start;
+    const row = Math.floor(i / 7);
+    moves.pave(p, clamp(pavingDistance(t * 6 - row) - (i % 7)), i);
+    return k;
   }
+  if (pickup) {
+    const travel = placement(track, k);
+    p.visible = t >= pickup.from;
+    if (pickup.rack) {
+      const up = smooth(travel / 0.37);
+      const across = smooth((travel - 0.18) / 0.7);
+      p.position.addScaledVector(pickup.offset, 1 - across);
+      p.position.z = p.rest.z + pickup.offset.z * (1 - smooth((travel - 0.09) / 0.54));
+      p.position.y = p.rest.y + (pickup.offset.y + up * pickup.lift) * (1 - smooth((travel - 0.73) / 0.27));
+    } else p.position.addScaledVector(pickup.offset, 1 - travel);
+    p.position.y += hoistHeight(pickup, t);
+    if (pickup.turn) {
+      // Apply just the joint rotation. The lift owns the translation.
+      const at = p.position.clone();
+      if (pickup.door) {
+        // Seat the hinge pin, then swing the leaf out and latch it.
+        p.rotation.y -= 0.94 * Math.sin(PI * smooth((k - 0.52) / 0.4));
+      } else moves[move](p, travel, i);
+      p.position.copy(at);
+    }
+    if (pickup.bow) p.position.addScaledVector(pickup.bow, Math.sin(PI * travel));
+    return k;
+  }
+  // Printing, cable laying, compaction and the opening ceremony.
+  moves[move](p, k, i);
+  if (track.bay) constrain(p, track.bay);
   return k;
 }
 
 // World-space tool contact. For growing material follow the live edge,
 // for carried material track its pivot through the actual rotation.
-export function contact(track, role) {
+export function contact(track, base) {
   const p = track.piece;
+  if (track.pickup) {
+    const socket = track.pickup.sockets[base] ?? track.pickup.sockets.face;
+    return socket.clone().applyQuaternion(p.quaternion).add(p.position).add(p.parent.position);
+  }
   const local = p.offset.clone();
   const extent = p.extent;
-  const high = role === "H";
+  const high = base === "H";
   local.y += high ? extent.y * 0.5 : 0;
   if (!high) local.z += extent.z * 0.5;
   if (["up", "print", "wire", "antenna", "gate"].includes(track.move)) local.y = p.offset.y + extent.y * 0.5;

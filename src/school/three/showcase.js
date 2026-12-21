@@ -6,7 +6,7 @@ import { buildPlan } from "../plan.js";
 // from the empty lot to opening day. It runs the lessons' real builds on the
 // real campus, with no board, sound or learner progress.
 // One job from each stretch of the course, in order, so the school grows.
-const SCENES = [1, 7, 17, 19, 40, 58, 61, 100, 106, 109, 112, 136, 139, 149];
+const SCENES = [1, 7, 9, 10, 16, 17, 19, 40, 58, 61, 92, 100, 106, 109, 112, 136, 139, 149];
 
 // How much wider than a lesson's build shot, and the least height of view
 // (in metres) so even a floor tile shows the school around it.
@@ -30,7 +30,7 @@ export class Showcase {
   // pixels, or null when the card is not beside the scene (phones).
   constructor(host, { steps, stepsEn, language, dark, narrow, frame, onFade, painted }) {
     this.plan = buildPlan(steps, stepsEn);
-    this.world = new SchoolWorld(host, { plan: this.plan, steps, language, dark, narrow, painted });
+    this.world = new SchoolWorld(host, { plan: this.plan, steps, language, dark, narrow, painted, exteriorOnly: true });
     this.engine = this.world.engine;
     this.paint = this.world.paint;
     this.frame = frame;
@@ -50,6 +50,19 @@ export class Showcase {
   // and slid sideways so the work sits in the space beside the card.
   shot(task) {
     const e = this.engine;
+    if (task.id === 149 && task.state === "complete") {
+      // Pull back from the ribbon to show the clock, classrooms and
+      // schoolyard together in the portion not covered by the card.
+      const edge = this.frame?.();
+      const aspect = Math.max(0.3, (e.width - (edge ? edge.x + edge.w : 0)) / e.height);
+      const inset = Math.min(0.5, (e.inset || 0) / e.height);
+      const span = Math.max(26 / (1 - inset), 30 / aspect);
+      const back = new Vector3(-0.095, 0.42, 1).setLength(span / (2 * Math.tan((e.camera.fov * Math.PI) / 360)));
+      const center = new Vector3(0, 7.4, -3.3);
+      const right = new Vector3(0, 1, 0).cross(back).normalize();
+      center.addScaledVector(back.clone().cross(right).normalize(), -span * inset / 2);
+      return this.frameShot(center, back);
+    }
     const base = task.shot("action");
     const back = base.position.clone().sub(base.target);
     const narrow = this.world.narrow;
@@ -97,8 +110,8 @@ export class Showcase {
     const e = this.engine;
     const subject = task.bots[0];
     const center = subject.root.position.clone();
-    const paver = subject.role === "P";
-    const paired = task.bots.length === 2;
+    const paver = (subject.base ?? subject.role) === "P";
+    const paired = !paver && task.bots.length === 2;
     if (paired) center.lerp(task.bots[1].root.position, 0.5);
     if (paver) {
       center.x += 0.3 * task.size;
@@ -134,8 +147,14 @@ export class Showcase {
       // One still frame of the finished school.
       w.progress(last, true);
       const task = w.prepareTask(this.plan.jobs[last]);
-      task?.showComplete();
-      if (task) this.aim(task, 0);
+      if (task) {
+        this.engine.finish("trip");
+        task.showComplete();
+        task.transit = 1;
+        task.tick(0);
+        this.aim(task, 0);
+        if (task.id === 149) await w.parade(task.job.room);
+      }
       this.onFade?.(true);
       return;
     }
@@ -154,7 +173,7 @@ export class Showcase {
           this.portraitShot(task);
           if (index === 1) {
             // Paver looks up at the swinging bird, then settles back
-            // onto the tracks before the paving run begins.
+            // onto the wheels before the paving run begins.
             const { cab } = task.bots[0];
             this.engine.tween(
               2250,
@@ -183,7 +202,9 @@ export class Showcase {
         await Promise.all([w.perform(job, undefined, null), this.closer(task, 5200)]);
         if (!alive()) return;
         if (index === last) {
-          await w.parade(job.room, 12);
+          await Promise.all([task.leave(), this.aim(task, 1550)]);
+          if (!alive()) return;
+          await w.parade(job.room);
           await this.engine.wait(2600);
         } else {
           await this.engine.wait(1300);

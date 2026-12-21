@@ -5,6 +5,8 @@
 // its station and the station runs. Pure so it can be tested.
 import { getQuestionType } from "../utility/questionTypes.js";
 import { chapterKey } from "./campus.js";
+import { directionFor } from "./jobs.js";
+import { stripInlineCode } from "../utility/inlineCode.js";
 
 const L = (en, es) => ({ en, es });
 
@@ -36,6 +38,7 @@ export const STATIONS = {
   git: { kind: "track", name: L("Commit Rail", "Riel de commits"), does: L("Every save rides the rail as a commit.", "Cada cambio guardado viaja por el riel como un commit.") },
   secrets: { kind: "safe", name: L("Secret Safe", "Caja de secretos"), does: L("Keys stay in the safe, never on the billboard.", "Las claves se quedan en la caja, nunca en el cartel.") },
   pipeline: { kind: "track", name: L("Launch Pipeline", "Pipeline de lanzamiento"), does: L("Build, test, deploy: every stop must turn green.", "Compilar, probar, publicar: cada parada debe ponerse en verde.") },
+  monitoring: { kind: "console", name: L("App Monitoring", "Monitoreo de la app"), does: L("Watch for page delays, slow queries and crashes.", "Detecta páginas lentas, demoras en las consultas y fallos.") },
   yourapp: { kind: "stage", name: L("Your App", "Tu app"), does: L("The app you build with the crew, chapter by chapter.", "La app que construyes con el equipo, capítulo a capítulo.") },
 };
 
@@ -70,7 +73,7 @@ export const ROOMS = [
   {
     chapter: "5",
     name: L("The Launch Deck", "La Plataforma de Lanzamiento"),
-    stations: ["cloud", "git", "secrets", "pipeline", "yourapp"],
+    stations: ["cloud", "git", "secrets", "security", "pipeline", "monitoring", "yourapp"],
   },
 ];
 
@@ -108,15 +111,18 @@ const RULES = {
     ["facade", /./],
   ],
   4: [
+    ["requests", /express middleware pipeline/i],
     ["security", /jwt|token|\bauth\b|authenticat|authoriz|middleware|security|rate limit|cors|secret|environment|bearer/i],
     ["async", /async|await|promise|event loop|callback|non-blocking|order of console/i],
     ["data", /sql|database|query|schema|relationship|nosql|\btables?\b/i],
     ["requests", /./],
   ],
   5: [
+    ["monitoring", /production monitoring|crash reporting/i],
+    ["security", /security rules|authoriz|gradebook|authentication/i],
     ["git", /git|commit|branch|clone|repository|push/i],
     ["secrets", /secret|private api|environment|vite_|env\b|credentials/i],
-    ["pipeline", /ci\/cd|pipeline|deploy|monitor|crash|dev server|npm/i],
+    ["pipeline", /ci\/cd|pipeline|deploy|dev server|npm/i],
     ["cloud", /./],
   ],
 };
@@ -124,13 +130,13 @@ const RULES = {
 // Commands for terminal exhibits from earlier questions, when the learner's
 // own command is not known.
 const COMMANDS = [
-  [/change into|new_folder/i, "cd new_folder"],
+  [/change into|workshop directory/i, "cd workshop"],
   [/help command/i, "help"],
   [/directory called app|make directory/i, "mkdir app"],
-  [/echo/i, "echo 'Data ready'"],
+  [/echo/i, "echo 'Rooms ready'"],
   [/list files/i, "ls"],
-  [/curl/i, "curl https://api.example.com/health"],
-  [/clone/i, "git clone https://github.com/example/web-app"],
+  [/curl/i, "curl https://school.example.com/api/health"],
+  [/clone/i, "git clone https://github.com/example/school-app"],
   [/dev server|npm/i, "npm run dev"],
 ];
 
@@ -139,7 +145,7 @@ export function stationFor(englishStep) {
   if (englishStep?.isConversationReview) return "yourapp";
   const rules = RULES[chapter];
   if (!rules) return null;
-  const text = `${englishStep?.title || ""} ${englishStep?.question?.questionText || ""}`;
+  const text = `${englishStep?.title || ""} ${stripInlineCode(englishStep?.question?.questionText)}`;
   const hit = rules.find(([, pattern]) => pattern.test(text));
   return hit ? hit[0] : ROOMS.find((room) => room.chapter === chapter)?.stations[0] || null;
 }
@@ -203,7 +209,7 @@ export function exhibitFor(step, answer) {
     case "fillCodeBlanks":
       return { form: "plate", lines: codeLines(filledTemplate(q, typeof given === "object" ? given : null), 5) };
     case "openResponse":
-      return { form: "plaque", lines: [clip(typeof answer === "string" && answer.trim() ? answer : q.questionText, 90)] };
+      return { form: "plaque", lines: [clip(typeof answer === "string" && answer.trim() ? answer : stripInlineCode(q.questionText), 90)] };
     case "codeWriting":
     case "fixBug":
     case "refactoring": {
@@ -211,7 +217,7 @@ export function exhibitFor(step, answer) {
       return { form: "panel", lines: codeLines(code, 6).length ? codeLines(code, 6) : [clip(step?.title)] };
     }
     case "terminal": {
-      const known = COMMANDS.find(([pattern]) => pattern.test(q.questionText || ""))?.[1];
+      const known = COMMANDS.find(([pattern]) => pattern.test(stripInlineCode(q.questionText)))?.[1];
       const command = typeof answer === "string" && answer.trim() ? answer : q.answer || known || step?.title;
       return { form: "command", lines: [`$ ${clip(command, 40)}`] };
     }
@@ -233,11 +239,7 @@ export function buildPlan(localSteps = [], englishSteps = localSteps) {
     const english = englishSteps[index] || step;
     const chapter = chapterKey(english?.group ?? step?.group);
     const roomIndex = Math.max(0, rooms.findIndex((room) => room.chapter === chapter));
-    const station = chapter === "introduction" ? null : stationFor(english);
-    const key = `${roomIndex}:${station}`;
-    const slot = station ? (counts[key] = (counts[key] ?? -1) + 1) : 0;
-    if (station && rooms[roomIndex].stationSlots[station] !== undefined) rooms[roomIndex].stationSlots[station] = slot + 1;
-    jobs.push({ index, chapter, room: roomIndex, station, slot, type: getQuestionType(step) });
+    jobs.push({ index, chapter, room: roomIndex, type: getQuestionType(step) });
   });
   const byRoom = rooms.map(() => []);
   jobs.forEach((job) => byRoom[job.room].push(job.index));
@@ -247,6 +249,11 @@ export function buildPlan(localSteps = [], englishSteps = localSteps) {
     job.total = list.length;
     job.isFirst = job.position === 0;
     job.isLast = job.position === list.length - 1;
+    const lesson = directionFor(job)?.lesson;
+    job.station = lesson?.station ?? stationFor(englishSteps[job.index] || localSteps[job.index]);
+    const key = `${job.room}:${job.station}`;
+    job.slot = job.station ? (counts[key] = (counts[key] ?? -1) + 1) : 0;
+    if (job.station) rooms[job.room].stationSlots[job.station] = job.slot + 1;
   });
   return { jobs, rooms };
 }

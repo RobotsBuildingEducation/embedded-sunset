@@ -1,10 +1,14 @@
 import * as THREE from "three";
 import { makeKit, V, group } from "./kit.js";
-import { buildSite, landscape } from "./site.js";
+import { buildSite, landscape, HALL_Z, SHED_X, ENTRY_Z, CUTAWAY, PAVER_DEPTH } from "./site.js";
 import { batchCampus } from "./batch.js";
-import { Builder } from "./builders.js";
-import { clamp, smooth, resetPiece, schedule, contact, sample } from "./motion.js";
+import { Builder, grows, fleet } from "./builders.js";
+import { assist, circuits } from "./support.js";
+import { teamFor, supportFor } from "../teams.js";
+import { clamp, smooth, resetPiece, schedule, contact, sample, phase, pavingPass, hoistHeight } from "./motion.js";
+import { hoist, stockStand } from "./rigging.js";
 import { WorkZone } from "./traffic.js";
+import { supplyYard } from "./yard.js";
 import { directionFor } from "../jobs.js";
 import { WINGS_PARTS } from "../campus.js";
 
@@ -18,12 +22,15 @@ export function modelFor(info) {
   return list && addresses.get(info.isLast ? list.at(-1) : list[info.position]);
 }
 
+const pathJobs = [141, 142, 143];
+
 export class Site {
   constructor(world) {
     const e = (this.engine = world.engine);
     this.root = new THREE.Group();
     world.scene.add(this.root);
     this.root.visible = false;
+    this.language = world.language;
     this.kit = makeKit(e);
     this.models = buildSite(this.root, this.kit, world.language);
     this.batch = batchCampus(this.root, this.models, e);
@@ -31,15 +38,42 @@ export class Site {
     this.batch(this.built);
     this.cranes = [];
     this.landscape = landscape(this.root, this.kit, this.cranes);
+    // Snap each section of courtyard paving to a full tile row beside
+    // the new path. The last section continues out to the street.
+    const { yard } = this.landscape;
+    const halfDepth = yard.geometry.parameters.depth / 2;
+    const boundary = (id) => {
+      const slab = this.models[id];
+      const end = slab.center.z + slab.size.z / 2 - yard.position.z;
+      return Math.round(end / PAVER_DEPTH) * PAVER_DEPTH;
+    };
+    this.pavingEdges = [-halfDepth - PAVER_DEPTH, ...pathJobs.slice(0, -1).map(boundary), halfDepth + PAVER_DEPTH];
+    this.pavedTo = { value: this.pavingEdges[0] };
+    this.students = group(this.root, 0, 0, 0);
     this.obstacles = this.landscape.obstacles;
+    this.supply = supplyYard(this.root, this.kit);
     this.pool = new Map();
+    this.hooks = [];
     this.effects = group(this.root, 0, 0, 0);
     this.flakes = Array.from({ length: 36 }, (_, i) =>
-      this.kit.box(this.effects, ["red", "yellow", "cyan", "pink", "white"][i % 5], 0, 0, 0, 0.11, 0.17, 0.04, 0, false),
+      this.kit.box(
+        this.effects,
+        ["red", "yellow", "cyan", "pink", "white"][i % 5],
+        0,
+        0,
+        0,
+        0.11,
+        0.17,
+        0.04,
+        0,
+        false,
+      ),
     );
     this.dots = Array.from({ length: 6 }, () => this.kit.ball(this.effects, "paper", 0, 0, 0, 0.18, 0.18, 0.18, false));
     this.packet = this.kit.ball(this.effects, this.kit.glow(0xffab28), 0, 0, 0, 0.17);
-    this.waves = Array.from({ length: 3 }, () => this.kit.hoop(this.effects, this.kit.glow(0x66fff3), 0, 0, 0, 0.72, 0.027));
+    this.waves = Array.from({ length: 3 }, () =>
+      this.kit.hoop(this.effects, this.kit.glow(0x66fff3), 0, 0, 0, 0.72, 0.027),
+    );
     this.outline = new THREE.LineDashedMaterial({
       color: 0x167598,
       dashSize: 0.16,
@@ -96,19 +130,57 @@ export class Site {
         .filter(Boolean),
     );
     this.batch(this.built, this.task?.model);
+    this.supply.update(this.built.size / Math.max(1, jobs.length));
+    this.cutaway = false;
+    this.updateGrounds();
     // The cranes stay up while there is building left to do. They are
     // gone by opening day, when only the ribbon remains.
     const ribbon = Math.max(...jobs.map((j) => j.index));
     for (const crane of this.cranes) crane.visible = upTo < ribbon - 1;
   }
 
-  crew(roles) {
+  updateGrounds() {
+    // Landscaping follows the flag. Equipment goes in after the lamps.
+    this.landscape.grounds.visible = this.built.has(140);
+    const sections = pathJobs.filter((id) => this.built.has(id)).length;
+    this.pavedTo.value = this.pavingEdges[sections];
+    this.landscape.play.visible = this.built.has(148) && !this.cutaway;
+    this.students.visible = !this.cutaway;
+  }
+
+  // The site map lifts the hall's street face away to show the classrooms.
+  setCutaway(on) {
+    if (this.cutaway === on) return;
+    this.cutaway = on;
+    this.updateGrounds();
+    // The lobby piers and braces would mask the boards in the middle
+    // classrooms. Leave them visible during the frame chapter.
+    const lifted = (id) => CUTAWAY.has(id) || (this.built.has(39) && [21, 30, 37].includes(id));
+    const shown = on ? new Set([...this.built].filter((id) => !lifted(id))) : this.built;
+    this.batch(shown, this.task?.model);
+    const active = this.task && lifted(this.task.id) ? this.task.model : null;
+    if (active && on) {
+      this.hiddenActive = active.visible;
+      active.visible = false;
+    } else if (active && this.hiddenActive !== undefined) active.visible = this.hiddenActive;
+    if (!on) this.hiddenActive = undefined;
+  }
+
+  // One robot per slot. The slot's letter is its motion; the team names
+  // the robot that fills it (by default the robot of the same letter).
+  crew(bases, team) {
     const hired = [];
-    for (const role of roles) {
+    [...bases].forEach((base, i) => {
+      const role = team?.[i] ?? base;
       const key = role + hired.filter((p) => p.role === role).length;
       if (!this.pool.has(key)) this.pool.set(key, new Builder(this.root, this.kit, role, this.pool.size));
-      hired.push(this.pool.get(key));
-    }
+      const bot = this.pool.get(key);
+      bot.base = base;
+      bot.heading = 0;
+      bot.floor = () => 0;
+      bot.wall = () => null;
+      hired.push(bot);
+    });
     return hired;
   }
 }
@@ -137,7 +209,9 @@ export function readoutFor(job, answer) {
       .map(short)
       .filter((line) => line.length > 1);
   }
-  return cues.length && cues.length <= 6 && cues.every((text) => text.length > 0 && text.length <= 28) ? cues : fallback;
+  return cues.length && cues.length <= 6 && cues.every((text) => text.length > 0 && text.length <= 28)
+    ? cues
+    : fallback;
 }
 
 // One cancellable timeline per job, including all pilots, their tools,
@@ -150,13 +224,58 @@ export class Task {
     this.model = site.models[this.id];
     this.script = directionFor(job);
     this.schedule = schedule(this.model, this.script, this.id);
-    this.bots = site.crew(this.script.crew);
+    this.bots = site.crew(this.script.crew, teamFor(this.id));
+    const support = supportFor(this.id);
+    this.helpers = site.crew(
+      [...support].map((role) => fleet[role].bases[0]),
+      support,
+    );
+    this.crew = [...this.bots, ...this.helpers];
+    // Only real processes grow a piece in place, under the right tool.
+    // Everything else is a rigid part carried in by its robot.
+    for (const track of this.schedule.tracks) {
+      const bot = this.bots[track.carrier];
+      track.rigid = !(grows[bot.role] ?? []).includes(track.move);
+    }
     this.engine = site.engine;
     this.center = this.model.center.clone();
     const size = this.model.size;
     this.size = clamp(Math.max(size.x, size.y) / 8) * 0.53 + 0.69;
     if (this.id === 6) this.size = 0.79;
     this.zone = new WorkZone(this);
+    for (const bot of this.bots) {
+      bot.floor = (x, z, top) => this.zone.floorAt(x, z, top);
+      bot.wall = (x, y, z) => this.zone.wallAt(x, y, z);
+    }
+    // The model is hidden during the briefing. Hold the first loads in
+    // precisely the poses the real pieces take on the first build frame.
+    let hook = 0;
+    for (const track of this.schedule.tracks) {
+      if (!track.pickup || track.bundled) continue;
+      if (track.pickup.rack) {
+        this.rack ??= stockStand(this);
+        track.proxy = track.piece.clone(true);
+        track.proxy.position.copy(track.pickup.position).add(this.model.position).sub(this.rack.position);
+        this.rack.add(track.proxy);
+      } else if (track.pickup.waiting) {
+        track.proxy = track.piece.clone(true);
+        track.proxy.visible = false;
+        site.root.add(track.proxy);
+      } else {
+        if (!track.pickup.rise) {
+          // A part below a ceiling is already suspended in the bay.
+          track.proxy = track.piece.clone(true);
+          track.proxy.position.copy(track.pickup.position).add(this.model.position);
+          track.proxy.quaternion.copy(track.pickup.quaternion);
+          site.root.add(track.proxy);
+        }
+        track.hook = site.hooks[hook] ??= hoist(site);
+        track.hook.update(track, 0);
+        hook++;
+      }
+    }
+    if (support.includes("V")) this.circuits = circuits(this);
+    this.rackHome = this.rack?.position.clone();
     this.transit = 0;
     this.width = Math.max(size.x + 3.5 * this.size, 5.4);
     this.height = Math.max(size.y + 3 * this.size + size.z * 0.31, 4.6);
@@ -211,7 +330,7 @@ export class Task {
     if (mode === "action") {
       angle += 0.12;
       if (this.id === 2) angle = -0.84;
-      if (this.bots.some((b) => b.role === "H")) focus.y += 0.56;
+      if (this.bots.some((b) => b.base === "H")) focus.y += 0.56;
     }
     if (this.id >= 39 && this.id <= 54) {
       pitch = 0.075;
@@ -225,6 +344,17 @@ export class Task {
       focus.y += 0.66;
     }
     if (this.id === 135 || this.id === 136) pitch = 0.035;
+    if (this.id === 149) pitch = 0.29;
+    if (mode === "action" && this.id === 16) {
+      angle = 0.36;
+      focus.x -= w < h ? 0.98 : 0.58;
+    }
+    if (this.id === 55 && !board) {
+      // The stair climbs the hall's west end, seen from the courtyard.
+      angle = 0.45; pitch = 0.33; if (w < h) focus.add(V(-0.4, 0, 0.8));
+    }
+    if (mode === "action" && this.id === 1) angle = -0.15;
+    if (mode === "action" && this.id === 7) focus.y -= 0.24;
     if (mode === "action" && [4, 7, 16, 19, 20, 21, 22, 23, 28, 29, 30, 31, 32].includes(this.id)) focus.y += 0.54;
     if (board) {
       angle = 0.04;
@@ -237,19 +367,21 @@ export class Task {
     if (room) {
       // Centre, width and height of each finished wing, measured from its
       // built parts plus a little ground; the last one is the whole campus.
-      const [x, y, span, tall] = {
-        tutorial: [-18, 3.6, 12, 9.5],
-        1: [0, 4, 30, 10],
-        2: [0, 4, 30, 10],
-        3: [0, 4.7, 31, 11.5],
-        4: [19, 5.5, 19, 12.5],
-        5: [3.8, 7.6, 55, 17],
+      const [x, y, span, tall, z] = {
+        tutorial: [SHED_X, 3.6, 12, 9.5, 0],
+        1: [0, 4, 30, 10, HALL_Z],
+        2: [0, 4, 30, 10, HALL_Z],
+        3: [0, 4.9, 31, 12, HALL_Z],
+        4: [19, 5.5, 19, 12.5, 0],
+        5: [0, 7.65, w < h ? 31 : 57, 21.6, -3],
       }[this.job.chapter];
-      focus.set(x, y, 0);
+      focus.set(x, y, z);
       width = span;
       height = tall;
-      if (this.id === 149) angle = 0.058;
-      pitch = 0.145;
+      if (this.id === 149) angle = -0.06;
+      // Look down into the courtyard so the hall reads set back behind it;
+      // the whole campus on opening day from higher still.
+      pitch = { 5: 0.39, 1: 0.19, 2: 0.12, 3: 0.19 }[this.job.chapter] ?? 0.145;
     }
     const aspect = w / h;
     const usable = board ? (w - frame.rect.x - frame.rect.w - 44) / w : 1;
@@ -262,6 +394,7 @@ export class Task {
     if (mode === "action" && aspect < 0.82) span *= 1.11;
     if (this.id === 130) span *= 1.18;
     if (this.id === 4) pitch = 0.44;
+    if (this.id === 7 && mode === "action") span *= 1.08;
     if (this.id === 2) focus.y += 0.64;
     if ([5, 9, 17].includes(this.id)) focus.y += 0.66;
     // The app's action bar covers the bottom of the screen; frame the shot
@@ -272,15 +405,20 @@ export class Task {
     // as that band. Only its height has to clear the report.
     let band = 0;
     if (room) {
-      const top = (w < 720 ? 132 : 146) / h;
+      const top = (w < 720 ? 132 : w < 930 ? 154 : 100) / h;
       const bottom = Math.min(0.62, ((this.engine.inset || 0) + 14) / h);
       const free = Math.max(0.24, 1 - top - bottom);
       span = Math.max(width / (aspect * 0.94), height / (free * 0.95));
       band = (top - bottom) / 2;
+    } else if (mode === "action" && aspect < 0.82 && inset) {
+      // On phones the answer sheet only consumes vertical space. Keep
+      // the full width available to the machinery and bring it closer.
+      span = Math.max(span, height / (vertical * (1 - inset)));
+      band = 0.045;
     } else span /= 1 - inset;
     const distance = span / (2 * Math.tan((this.engine.camera.fov * Math.PI) / 360));
     const shift = mode === "arrive" ? -0.136 : board ? -0.044 : mode === "complete" ? -0.044 : -0.031;
-    const elevation = span * (room ? band : shift - inset / 2);
+    const elevation = span * (room ? band : shift + band - inset / 2);
     // On tall screens the dialogue and report can push a low camera
     // below the painted ground. Keep its line of sight over the verge.
     const minRise = distance * 0.16 - focus.y - Math.min(elevation, 0);
@@ -339,24 +477,44 @@ export class Task {
 
   showComplete() {
     this.state = "complete";
+    this.publishNotices(1);
+    this.circuits?.update(Infinity);
+    for (const track of this.schedule.tracks) {
+      if (track.proxy) track.proxy.visible = false;
+      if (track.hook) track.hook.root.visible = false;
+    }
     this.model.visible = true;
     this.site.ghost.visible = false;
     this.site.effects.visible = false;
     this.model.children.forEach(resetPiece);
     this.site.built.add(this.id);
+    this.site.updateGrounds();
     this.site.upTo = Math.max(this.site.upTo, this.job.index);
+  }
+
+  // Two calls to the same service post independent notices to one board.
+  publishNotices(time) {
+    if (this.id !== 146) return;
+    this.model.getObjectByName("art").visible = time >= 0.71;
+    this.model.getObjectByName("chess").visible = time >= 0.88;
   }
 
   async perform(onCue, answer) {
     this.engine.finish("fumble");
     this.engine.finish("trip");
     this.state = "building";
+    for (const bot of this.bots) bot.heading = 0;
     this.progress = 0;
+    this.publishNotices(0);
     // Never render a rest pose between the work outline and the first sample.
-    for (const track of this.schedule.tracks) sample(track, 0);
+    for (const track of this.schedule.tracks) {
+      if (track.proxy) track.proxy.visible = false;
+      sample(track, 0);
+    }
     this.model.visible = true;
     this.site.ghost.visible = false;
     this.site.effects.visible = true;
+    const pathSection = pathJobs.indexOf(this.id);
     const cues = readoutFor(this.job, answer);
     const count = this.id === 1 ? Number(answer) || this.model.children.length : 0;
     let last;
@@ -366,11 +524,25 @@ export class Task {
         if (this.site.task !== this) return;
         this.progress = t;
         const k = clamp((t - 0.1) / 0.76);
-        for (const track of this.schedule.tracks) sample(track, k);
+        if (pathSection !== -1) {
+          const edges = this.site.pavingEdges;
+          this.site.pavedTo.value = THREE.MathUtils.lerp(edges[pathSection], edges[pathSection + 1], k);
+        }
+        for (const track of this.schedule.tracks) {
+          sample(track, k);
+          track.hook?.update(track, k);
+        }
         let cue = cues[Math.min(cues.length - 1, Math.floor(k * cues.length))];
         if (this.id === 1) cue = this.schedule.tracks.filter((track) => k >= track.end).length + " / " + count;
         if (this.id === 4 && k > 0.88) cue = "3";
-        if (this.id === 9 && k > 0.88) cue = "Hello!";
+        if (this.id === 9 && k > 0.88) cue = "Puff!";
+        if (this.id === 146) {
+          const es = this.site.language === "es";
+          this.publishNotices(t);
+          cue = t < 0.56 ? "Firestore · addDoc()" : t < 0.8
+            ? (es ? 'crearAviso("Arte")' : 'addNotice("Art")')
+            : (es ? 'crearAviso("Ajedrez")' : 'addNotice("Chess")');
+        }
         if (cue !== last) onCue?.(cue);
         last = cue;
       },
@@ -386,167 +558,43 @@ export class Task {
     const k = clamp((t - 0.1) / 0.76);
     const { size, model, center } = this;
     const pulse = running ? smooth(t / 0.1) * smooth((1 - t) / 0.14) : 0;
+    // Turn once per build, not once per grip. A retracted tool or a
+    // handoff shouldn't make the pilot glance back at the learner.
+    this.crew.forEach((bot, i) => {
+      bot.workTurn = (i % 2 ? -1 : 1) * pulse;
+    });
     const active = this.state === "waiting" ? Math.min(0.39, this.previewStrength * 0.21) : 0;
+    if (this.rack) {
+      this.rack.visible = this.transit < 1 && (this.state !== "complete" || this.transit > 0 || this.progress === 1);
+      this.rack.position.copy(this.rackHome);
+      this.rack.position[this.id === 9 ? "y" : "z"] += 12 * smooth(this.transit);
+    }
     this.bots.forEach((bot, i) => {
-      const lane = this.schedule.lanes[i];
       const side = i % 2 ? 1 : -1;
-      const h = bot.role === "H";
-      const ground = bot.role === "P";
+      const ground = bot.base === "P";
       const rest = center.clone();
       const spacing = Math.max(size * 1.36, Math.min(model.size.x * 0.46 + 0.43, 2.77));
-      rest.x += side * (spacing + (this.jam || 0) * 0.25 - active * 0.33);
+      rest.x += side * (spacing + (bot.spec.drives ? 0 : (this.jam || 0) * 0.25 - active * 0.33));
       if (this.bots.length === 3 && i === 2) rest.x = center.x;
-      if (this.id === 1) rest.x = center.x - 1.6;
       if (this.id === 125) rest.x = center.x - 2.58;
       rest.z += model.size.z * 0.5 + size * (0.96 + (i > 1 ? 0.87 : 0));
       rest.y = ground ? 0.58 * size : Math.max(size * 0.83, center.y + (i > 1 ? 1.49 : -0.2) * size + active);
       if (this.bots.length === 1 && !ground) rest.y += 0.3;
-      if (this.id === 6) rest.y = 5.56 + (i === 2 ? 1.01 : i * -0.71);
-      if (this.id >= 39 && this.id <= 54) rest.z = Math.max(rest.z, 1.15);
-      if (this.id >= 90 && this.id <= 97) rest.z = 1.72;
-      if (this.id === 135) rest.z = 0.7;
-      if (this.id === 2 || this.id === 3) rest.z -= 0.57;
+      if (this.id >= 39 && this.id <= 54) rest.z = Math.max(rest.z, 1.15 + HALL_Z);
+      if (this.id >= 90 && this.id <= 97) rest.z = 1.72 + HALL_Z;
+      if (this.id === 135) rest.z = 0.7 + HALL_Z;
       this.zone.park(rest, bot, i);
-      if (!running || !lane.length) {
-        if (this.transit >= 1) {
-          bot.root.visible = false;
-          return;
-        }
-        this.zone.travel(rest, bot, i, this.transit);
-        // Allow a dry run over the measured edge without giving away
-        // the result. Every selection moves the tool, right or wrong.
+      const first = this.schedule.lanes[i][0];
+      if (bot.spec.flies && first.pickup?.waiting && first.carrier === i) {
+        rest.y = Math.max(rest.y, first.pickup.top.y + size * (bot.role === "H" ? 1.12 : 0.76));
+      }
+      if (!running) {
         const aims = this.state === "waiting" && this.previewStrength > i && !this.jam;
-        const reach = center.clone();
-        const selected = this.choice?.length || this.previewStrength;
-        reach.x += model.size.x * 0.38 * Math.sin(selected * 2.4 + i);
-        reach.z += model.size.z * 0.5;
-        if (h) reach.y += model.size.y * 0.22;
-        bot.aim(
-          rest,
-          aims ? this.zone.reach(rest, reach) : reach,
-          size,
-          ground ? 0 : -side * (0.23 + active),
-          aims && !this.transit ? 0.66 : 0,
-          time,
-          this.jam,
-        );
-        return;
-      }
-      let cursor = lane.findIndex((track) => k <= track.end);
-      if (cursor < 0) cursor = lane.length - 1;
-      const item = lane[cursor];
-      let target = contact(item, bot.role);
-      const start = cursor ? lane[cursor - 1].end : item.start;
-      const local = clamp((k - start) / Math.max(0.01, item.end - start));
-      const follow = target.clone();
-      if (this.id === 1) {
-        // Reverse at each end, shift one row, then run back over the
-        // adjacent strip. Use exactly the tile spacing from the model.
-        const row = Math.min(5, Math.floor(k * 6)),
-          local = k * 6 - row;
-        const travel = clamp((local * 8) / 7);
-        const laneZ = row + (row < 5 ? smooth(local * 8 - 7) : 0);
-        const drum = model.position.x + ((row % 2 ? 1 - travel : travel) - 0.5) * 7.28;
-        const z = model.position.z + (laneZ - 2.5) * 0.78;
-        follow.set(drum - 1.02 * size, 0.585 * size + 0.26, z);
-        target.set(drum, 0.26, z);
-        // Roll off the last row before turning back to the service road.
-        if (t > 0.86) {
-          const off = smooth((t - 0.86) / 0.055);
-          follow.z += (rest.z - follow.z) * off;
-          follow.y -= 0.26 * smooth((off-.8)/.2);
-        }
-      } else if (this.id === 149) {
-        if (i === 0) target.set(0, 1.62, 1.12);
-        else {
-          const progress = (i - 1) * 3 + k * 2;
-          const from = Math.floor(progress);
-          target
-            .copy(contact(lane[2 + from], bot.role))
-            .lerp(contact(lane[2 + Math.min(8, from + 1)], bot.role), smooth(progress - from));
-        }
-        follow.set(side * (i < 2 ? 1.46 : 3.16), i === 0 ? 2 : 4.4 + (i % 2) * 1.3, 2.53);
-      } else {
-        if (this.schedule.tracks.length === 1 && this.bots.length > 1) target.x += side * item.piece.extent.x * 0.38;
-        const lead = cursor ? lane[cursor - 1] : null;
-        if (lead) {
-          const prev = contact(lead, bot.role);
-          // Change tools from the last contact at the actual handoff.
-          // Overlapping tracks may already be halfway through their run.
-          const handoff = lane[cursor - 1].end;
-          const span = Math.max(0.01, (item.end - handoff) * 0.48);
-          target.lerp(prev, 1 - smooth((k - handoff) / span));
-        }
-        follow.copy(target);
-        if (h) {
-          follow.y += size * (1.11 + 0.29 * Math.cos(k * 6));
-          follow.z += size * 0.24;
-        } else {
-          follow.x += side * size * (0.89 + 0.27 * Math.sin(Math.PI * local));
-          follow.z += size * 0.97;
-          follow.y += size * (0.64 + 0.32 * bellCurve(local));
-        }
-        // Keep the pilots on the street side of the work. Telescoping
-        // tools can reach through a doorway where a rotor can't fit.
-        if (this.id >= 39 && this.id <= 54) {
-          follow.z = Math.max(1.3, follow.z);
-          follow.y = Math.min(center.y + 1.09, follow.y);
-        }
-        if (this.id === 2 || this.id === 3) follow.x += (this.id === 2 ? -1 : 1) * 0.85;
-        if (this.id === 5 || this.id === 6) follow.z += 1;
-        if (this.id === 135) {
-          follow.z = 0.94;
-          follow.x -= 1.22;
-          follow.y = center.y + 0.62 + 0.31 * Math.sin(k * 8);
-        }
-        if (this.id === 7 || this.id === 16) follow.y = Math.min(follow.y, 3.9);
-        if (this.id >= 90 && this.id <= 97) {
-          follow.z = Math.max(2.2, follow.z);
-          follow.y = Math.min(center.y + 1.52, follow.y);
-        }
-        if (this.bots.length > 1 && this.id !== 37) {
-          const rank = i - (this.bots.length - 1) / 2;
-          const spread = ground ? 1.88 : h ? 2.28 : 1.66;
-          const laneX = center.x + rank * Math.max(size * spread, model.size.x / this.bots.length);
-          follow.x = laneX + THREE.MathUtils.clamp((follow.x - laneX) * 0.42, -size * 0.32, size * 0.32);
-          if (this.id === 2) follow.x -= 0.55;
-        }
-        if (this.id === 6) {
-          // Three pickup points along the sloping rafters.
-          const panel = item.piece;
-          target
-            .set((1.03 + i) * panel.scale.x, 0.18, 0)
-            .applyQuaternion(panel.quaternion)
-            .add(panel.position)
-            .add(model.position);
-          follow.copy(target).add(V(0.36 * (i - 1), 1.5 - i * 0.16, 0.21));
-          follow.x += (1 - panel.scale.x) * (i + 0.32);
-          follow.y = Math.max(follow.y, 6.88 - i * 0.39);
-          if (i > 0) {
-            const approach = smooth((k - 0.19) / 0.17);
-            follow.lerp(rest, 1 - approach);
-            target.lerp(follow, 1 - approach);
-          }
-        }
-        if (ground) follow.y = 0.58 * size;
-        // Long lifts and slide-ins can start well outside the final
-        // footprint. Reach with the tool, keeping the chassis in the shot.
-        const reach = this.width * 0.35;
-        follow.x = THREE.MathUtils.clamp(follow.x, center.x - reach, center.x + reach);
-        if (!ground) {
-          follow.y = THREE.MathUtils.clamp(
-            follow.y,
-            Math.max(size * 0.61, center.y - this.height * 0.31),
-            center.y + this.height * 0.48,
-          );
-        }
-      }
-      rest.lerp(follow, this.id === 1 && t > 0.86 ? smooth((1 - t) / 0.085) : pulse);
-      this.zone.steer(rest, bot, i, k);
-      const yaw = ground ? 0 : -side * (0.23 + pulse * 0.26);
-      const ready = this.id === 6 && i > 0 ? smooth((k - 0.19) / 0.17) : 1;
-      bot.aim(rest, this.zone.reach(rest, target), size, yaw, pulse * ready, time);
+        this.standby(bot, i, rest, time, aims);
+      } else if (this.id === 1) this.pave(bot, i, rest, time, k, pulse);
+      else this.operate(bot, i, rest, time, k, pulse);
     });
+    this.helpers.forEach((bot, index) => assist(this, bot, index, k, pulse, time));
     if (!running) return;
     const packet = this.site.packet;
     packet.visible = this.id >= 117 && this.id <= 119 && t > 0.76;
@@ -557,16 +605,16 @@ export class Task {
         .add(V(this.id === 117 ? progress * model.size.x : 0, this.id === 117 ? 0 : -progress * model.size.y, 0.18));
     }
     this.site.flakes.forEach((flake, i) => {
-      flake.visible = this.job.isLast && t > 0.53;
+      flake.visible = this.job.isLast && t > 0.8;
       if (!flake.visible) return;
       const a = i * 2.399,
-        q = clamp((t - 0.53) / 0.47);
+        q = clamp((t - 0.8) / 0.2);
       flake.position.copy(center).add(V(q * 4.9 * Math.sin(a), q * (6 + (i % 5) - 10 * q), 1 + Math.cos(a) * q * 1.4));
       flake.rotation.set(a + t * 12, a, q * 13);
       flake.scale.setScalar(1 - q * q);
     });
     this.site.dots.forEach((dot, i) => {
-      const q = clamp((t - 0.61 - i * 0.032) / 0.24);
+      const q = clamp((t - 0.8 - i * 0.016) / 0.12);
       dot.visible = this.id === 9 && q > 0 && q < 1;
       dot.position.copy(center).add(V(q * 0.65, 1 + q * 1.9, 0));
       dot.scale.setScalar(0.31 * bellCurve(q));
@@ -579,7 +627,242 @@ export class Task {
     });
   }
 
+  // Separate the carrier's supporting grip from the installer's working
+  // edge. Both sample the same object, including during a hinged swing.
+  socket(track, bot, i) {
+    const role = bot.role;
+    if (this.id === 3) return i ? "near" : "far";
+    if (role === "B") return "B";
+    if (bot.spec.flies) return "H";
+    if (track.relay) return i ? "right" : "left";
+    return "face";
+  }
+
+  standby(bot, i, rest, time, aims) {
+    const track = this.schedule.lanes[i][0];
+    const cargo = track.proxy;
+    const ground = bot.base === "P";
+    const side = i % 2 ? 1 : -1;
+    const shift = rest.clone().negate();
+    this.zone.travel(rest, bot, i, this.transit);
+    shift.add(rest);
+    const holding = track.pickup?.waiting && track.carrier === i && this.state === "waiting";
+    bot.work = null;
+    bot.stock = this.state === "complete" ? 0 : this.schedule.lanes[i].length;
+    const target = this.center.clone();
+    const selected = this.choice?.length || this.previewStrength;
+    target.x += this.model.size.x * 0.38 * Math.sin(selected * 2.4 + i);
+    target.z += this.model.size.z * 0.5;
+    if (bot.base === "H") target.y += this.model.size.y * 0.22;
+    if (holding) {
+      const { pickup } = track;
+      cargo.visible = this.transit < 1;
+      cargo.position.copy(pickup.position).add(this.model.position).add(shift);
+      const bottom = track.piece.bounds.min.y + pickup.offset.y + shift.y;
+      if (bot.spec.drives) cargo.position.y += Math.max(0, 0.12 * this.size - bottom) * smooth(this.transit * 5);
+      cargo.quaternion.copy(pickup.quaternion);
+      target
+        .copy(pickup.sockets[this.socket(track, bot, i)])
+        .applyQuaternion(cargo.quaternion)
+        .add(cargo.position);
+      bot.work = { mode: "carry", grip: 1, load: track.piece.extent, slope: cargo.rotation.z };
+    } else if (aims) this.zone.reach(rest, target);
+    if (this.id === 1)
+      bot.work = { mode: i ? "supply" : "pave", remaining: this.state === "complete" ? 0 : 1, flow: false, lift: 1 };
+    if (this.transit >= 1) {
+      bot.root.visible = false;
+      return;
+    }
+    bot.aim(
+      rest,
+      target,
+      this.size,
+      ground ? 0 : -side * 0.23,
+      holding ? 1 : aims && !this.transit ? 0.66 : 0,
+      time,
+      this.jam,
+    );
+  }
+
+  // The trailing supply truck meters mix into the hopper. Both vehicles
+  // brake before the row change and reverse together, keeping the discharge
+  // over the hopper for the entire pass.
+  pave(bot, i, rest, time, k, pulse) {
+    const { size, model, progress: t } = this;
+    const pass = pavingPass(k);
+    const drum = model.position.x + pass.x;
+    const z = model.position.z + pass.z;
+    const follow = V(drum - 0.97 * size, 0.585 * size, z + 1.11 * size);
+    if (i) {
+      // The boom covers the final stretch where a cone blocks the truck.
+      follow.x = Math.min(SHED_X + 3.69, follow.x + 1.83 * size);
+      follow.z += 1.34 * size;
+    }
+    const approach = t < 0.1 ? t / 0.1 : clamp((1 - t) / 0.14);
+    bot.heading = (-pass.turn * Math.PI) / 2;
+    if (approach < 1) {
+      // Roll diagonally into position with the roller clear of the ground.
+      const angle = Math.atan2(rest.z - follow.z, follow.x - rest.x);
+      bot.heading =
+        (angle - Math.round(angle / Math.PI) * Math.PI) * smooth(approach / 0.16) * smooth((1 - approach) / 0.16);
+    }
+    rest.lerp(follow, smooth((approach - 0.16) / 0.68));
+    const target = i
+      ? this.bots[0].root.position.clone().add(V(-0.2, 0.77, -0.08).multiplyScalar(size))
+      : V(drum, 0.26, z);
+    bot.work = {
+      mode: i ? "supply" : "pave",
+      remaining: pass.remaining,
+      flow: pass.flow && approach === 1,
+      lift: Math.max(pass.lift, smooth((1 - approach) / 0.16)),
+    };
+    bot.aim(rest, target, size, 0, pulse, time);
+  }
+
+  operate(bot, i, rest, time, k, pulse) {
+    const { size, id, center, model } = this;
+    const lane = this.schedule.lanes[i];
+    const side = i % 2 ? 1 : -1;
+    const cursor = lane.findIndex((track) => k <= track.end);
+    const index = cursor < 0 ? lane.length - 1 : cursor;
+    const item = lane[index];
+    const local = phase(item, k);
+    const receiver = item.relay && item.carrier !== i;
+    const carrying = !!item.pickup && !receiver;
+    const key = item.pickup ? this.socket(item, bot, i) : bot.base;
+    const target = contact(item, key);
+    const loaded = item.pickup?.waiting;
+    const ready = loaded && carrying ? 1 : smooth((local - (receiver ? 0.16 : 0)) / (receiver ? 0.27 : 0.19));
+    const clear = item.pickup?.door ? 0.94 : carrying && item.relay ? 0.76 : 0.89;
+    const reach = ready * (1 - smooth((local - clear) / (1 - clear)));
+    const grip = smooth((ready - 0.7) / 0.3) * (1 - smooth((local - clear + 0.05) / 0.08));
+    // Aim at the transfer height, never chase the incoming hoist.
+    if (item.pickup?.rise) target.y -= hoistHeight(item.pickup, k);
+    const follow = target.clone();
+    if (index) {
+      const previous = lane[index - 1];
+      follow.lerp(
+        contact(previous, previous.pickup ? this.socket(previous, bot, i) : bot.base),
+        1 - smooth(local / 0.44),
+      );
+    }
+    // Let the arm absorb the short pickup and seating strokes. Drive
+    // the heavier base and deck in one eased move per new workstation.
+    if (bot.spec.drives && item.pickup && lane.length > 1) {
+      const station = ({ piece }) => piece.rest.clone().add(piece.offset).add(model.position);
+      const current = station(item);
+      const prev = index ? station(lane[index - 1]) : current;
+      follow.copy(prev).lerp(current, smooth(local / 0.73));
+    }
+    if (this.schedule.tracks.length === 1 && this.bots.length > 1 && !item.relay) {
+      target.x += side * item.piece.extent.x * 0.32;
+    }
+    if (bot.spec.flies) {
+      follow.y += size * (1.04 + (bot.role === "H" ? 0.24 : 0) + 0.24 * (1 - grip));
+      follow.z += size * 0.18;
+    } else {
+      follow.x += side * size * 0.93;
+      follow.z += size * 0.94;
+      follow.y += size * 0.37;
+    }
+    if (id >= 39 && id <= 54) {
+      follow.z = Math.max(1.3 + HALL_Z, follow.z);
+      follow.y = Math.min(center.y + 1.09, follow.y);
+    }
+    if (id === 135) {
+      follow.z = 0.94 + HALL_Z;
+      follow.x -= 1.22;
+      follow.y = center.y + 0.62 + 0.31 * Math.sin(k * 8);
+    }
+    if (id === 7 || id === 16) follow.y = Math.min(follow.y, 3.9);
+    if (id >= 90 && id <= 97) {
+      follow.z = Math.max(2.2 + HALL_Z, follow.z);
+      follow.y = Math.min(center.y + 1.52, follow.y);
+    }
+    if (id === 149) {
+      if (i === 0) target.set(0, 1.62, ENTRY_Z);
+      else {
+        const progress = (i - 1) * 3 + k * 2;
+        const from = Math.floor(progress);
+        target
+          .copy(contact(lane[2 + from], bot.base))
+          .lerp(contact(lane[2 + Math.min(8, from + 1)], bot.base), smooth(progress - from));
+      }
+      follow.set(side * (i < 2 ? 1.46 : 3.16), i === 0 ? 2 : 4.4 + (i % 2) * 1.3, ENTRY_Z + 1.41);
+    }
+
+    const range = this.width * 0.35;
+    follow.x = THREE.MathUtils.clamp(follow.x, center.x - range, center.x + range);
+    follow.y = THREE.MathUtils.clamp(
+      follow.y,
+      Math.max(size * 0.68, center.y - this.height * 0.31),
+      center.y + this.height * 0.48,
+    );
+    this.zone.steer(follow, bot, i, k);
+    rest.lerp(follow, pulse);
+    // Keep a taut cable above a suspended load, even during the briefing
+    // and the handoff. The carrier can descend once the line is reeled in.
+    if (carrying && bot.spec.flies) {
+      rest.y = Math.max(rest.y, target.y + size * (bot.role === "H" ? 1.12 : 0.76) * reach);
+    }
+    const finish =
+      item.pickup &&
+      !item.pickup.door &&
+      local > 0.72 &&
+      local < 0.89 &&
+      (receiver || !item.relay) &&
+      ["W", "M", "B"].includes(bot.role);
+    const mode = bot.role === "S" ? "check" : !item.rigid ? "grow" : finish ? "fasten" : receiver ? "brace" : "carry";
+    bot.work = {
+      fix: item.pickup ? contact(item, id === 3 ? key : "seam") : null,
+      tool: smooth((local - 0.52) / 0.19) * (1 - smooth((local - 0.89) / 0.11)),
+      slope: item.piece.rotation.z,
+      mode,
+      grip,
+      load: carrying ? item.piece.extent : null,
+      // Reach the installed rails, climbing one rung behind the fitter.
+      ladder: id === 16 && i === 1 && index >= 2 && pulse > 0.95 ? model.position : null,
+      column: [19, 20, 28, 30, 32].includes(id) && index > 0 && pulse > 0.95
+        ? model.position.clone().add(V(id === 30 ? item.piece.rest.x || 1.65 : 0))
+        : null,
+    };
+    bot.stock = lane.length - index - Number(local > 0.22);
+    let power = item.pickup ? reach * (loaded && carrying ? 1 : pulse) : pulse;
+    // Travel between consecutive contacts on a clear arc, with the jaws
+    // open. Do not whip the arm all the way back into the cab each time.
+    const previous = lane[index - 1];
+    const next = lane[index + 1];
+    if (item.pickup && next?.pickup && local > clear) {
+      const retreat = smooth((local - clear) / (1 - clear));
+      const nextKey = this.socket(next, bot, i);
+      const to = next.pickup.sockets[nextKey]
+        .clone()
+        .applyQuaternion(next.pickup.quaternion)
+        .add(next.pickup.position)
+        .add(model.position);
+      target.lerp(to, 0.45 * retreat);
+      target[bot.spec.flies ? "y" : "z"] += retreat * 0.38 * size;
+      power = pulse;
+    } else if (item.pickup && previous?.pickup && ready < 1) {
+      const prev = contact(previous, this.socket(previous, bot, i));
+      target.lerp(prev, 0.55 * (1 - ready));
+      target[bot.spec.flies ? "y" : "z"] += (1 - ready) * 0.38 * size;
+      power = pulse;
+    } else if (!item.rigid && id !== 149) {
+      if (previous) target.lerp(contact(previous, bot.base), 1 - smooth(local / 0.2));
+      power *= smooth(local / 0.11) * smooth((1 - local) / 0.1);
+    }
+    bot.aim(rest, target, size, bot.base === "P" ? 0 : -side * 0.23, power, time);
+  }
+
   dispose() {
+    this.publishNotices(1);
+    this.circuits?.dispose();
+    this.rack?.removeFromParent();
+    for (const track of this.schedule.tracks) {
+      track.proxy?.removeFromParent();
+      if (track.hook) track.hook.root.visible = false;
+    }
     this.engine.finish("fumble");
     this.site.task = null;
     this.engine.cancel?.("trip");
@@ -587,7 +870,7 @@ export class Task {
     this.engine.finish("construction");
     this.model.children.forEach(resetPiece);
     this.model.visible = this.site.built.has(this.id);
-    this.bots.forEach((bot) => (bot.root.visible = false));
+    this.crew.forEach((bot) => (bot.root.visible = false));
     this.site.effects.visible = false;
     this.site.ghost.visible = false;
   }
