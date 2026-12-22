@@ -7,6 +7,7 @@ import "regenerator-runtime/runtime";
 import "@coinbase/onchainkit/styles.css";
 import AppUpdateTopBar from "./components/AppUpdateTopBar.jsx";
 import { useUpdateBlocker } from "./pwa/updateSafety.js";
+import { saveInOrder } from "./utility/saveQueue.js";
 import React, {
   Suspense,
   lazy,
@@ -2702,8 +2703,6 @@ const Step = ({
 
   // console.log("STEP xxx", step);
 
-  const [isPostingWithNostr, setIsPostingWithNostr] = useState(false);
-
   const [finalConversation, setFinalConversation] = useState([]);
 
   const openPasscodeModal = usePasscodeModalStore((s) => s.openPasscodeModal);
@@ -2791,13 +2790,15 @@ const Step = ({
     const nextDailyGoals = settings.dailyGoals ?? 5;
 
     setInterval(settings.interval ?? 0);
-    setStreak(settings.streak ?? 0);
+    // The setup check-in leaves these three alone: they may already count an
+    // answer whose save is still on its way.
+    if ("streak" in settings) setStreak(settings.streak ?? 0);
+    if ("dailyProgress" in settings) setDailyProgress(settings.dailyProgress ?? 0);
+    if ("goalCount" in settings) setGoalCount(settings.goalCount ?? 0);
     setStartTime(settings.startTime ?? null);
     setEndTime(settings.endTime ?? null);
     setDailyGoals(nextDailyGoals);
     setNextGoalExpiration(settings.nextGoalExpiration ?? null);
-    setDailyProgress(settings.dailyProgress ?? 0);
-    setGoalCount(settings.goalCount ?? 0);
     setDailyGoalCelebration((currentCelebration) => ({
       ...currentCelebration,
       dailyGoals: nextDailyGoals,
@@ -2917,32 +2918,36 @@ ${GENERATED_REACT_RUNTIME_REQUIREMENTS}
     }
     const npub = localStorage.getItem("local_npub");
     if (!npub) return;
+    const pace = { ...DEFAULT_SHIFT, ...(choice || {}) };
+    const now = new Date();
+    const endTime = new Date(now.getTime() + pace.interval * 60000);
+    const nextGoalExpiration = new Date(now.getTime() + 86400000);
+    if (checkIn.kind === "shift") {
+      // Applied before it is saved: the next answer is saved with this pace.
+      handleSelfPacedSettingsSaved({ interval: pace.interval, startTime: now, endTime, dailyGoals: pace.goals, nextGoalExpiration });
+    }
     try {
-      if (checkIn.kind === "idea") {
-        // The same save as the classic app idea page.
-        const idea = String(choice?.idea ?? localStorage.getItem("userBuild") ?? "").trim();
-        if (idea) {
-          await updateDoc(doc(database, "users", npub), { userBuild: idea });
-          localStorage.setItem("userBuild", idea);
+      await saveInOrder(async () => {
+        if (checkIn.kind === "idea") {
+          // The same save as the classic app idea page.
+          const idea = String(choice?.idea ?? localStorage.getItem("userBuild") ?? "").trim();
+          if (idea) {
+            await updateDoc(doc(database, "users", npub), { userBuild: idea });
+            localStorage.setItem("userBuild", idea);
+          }
+          await setUserOnboardingStep(npub, 3);
+        } else if (checkIn.kind === "shift") {
+          // The same save as the classic daily-goals page.
+          const user = (await getUserData(npub)) || {};
+          await updateUserData(npub, pace.interval, user.streak || 0, now, endTime, pace.goals, nextGoalExpiration,
+            user.dailyProgress || 0, user.goalCount || 0);
+          await setUserOnboardingStep(npub, 4);
+        } else if (checkIn.kind === "radio") {
+          await setUserOnboardingStep(npub, 6);
+        } else if (checkIn.kind === "fund") {
+          await setOnboardingToDone(npub, 5);
         }
-        await setUserOnboardingStep(npub, 3);
-      } else if (checkIn.kind === "shift") {
-        // The same save as the classic daily-goals page.
-        const pace = { ...DEFAULT_SHIFT, ...(choice || {}) };
-        const user = (await getUserData(npub)) || {};
-        const now = new Date();
-        const endTime = new Date(now.getTime() + pace.interval * 60000);
-        const nextGoalExpiration = new Date(now.getTime() + 86400000);
-        await updateUserData(npub, pace.interval, user.streak || 0, now, endTime, pace.goals, nextGoalExpiration,
-          user.dailyProgress || 0, user.goalCount || 0);
-        handleSelfPacedSettingsSaved({ interval: pace.interval, streak: user.streak || 0, startTime: now, endTime,
-          dailyGoals: pace.goals, nextGoalExpiration, dailyProgress: user.dailyProgress || 0, goalCount: user.goalCount || 0 });
-        await setUserOnboardingStep(npub, 4);
-      } else if (checkIn.kind === "radio") {
-        await setUserOnboardingStep(npub, 6);
-      } else if (checkIn.kind === "fund") {
-        await setOnboardingToDone(npub, 5);
-      }
+      });
     } catch (error) {
       console.error("School setup:", error);
     }
@@ -3746,19 +3751,9 @@ In addition to the grading fields already requested, return updatedLearningSumma
     setIncorrectAttempts(0);
   };
 
-  // Store correct answers in the database
-  const storeCorrectAnswer = async (step, feedback) => {
-    const userId = localStorage.getItem("local_npub");
-    const answerRef = collection(database, `users/${userId}/answers`);
-    await addDoc(answerRef, {
-      title: step.title,
-      description: step.description,
-      step: currentStep,
-      question: step.question.questionText,
-      feedback: feedback,
-      timestamp: new Date(),
-    });
-
+  // Counts a correct answer toward the streak and the daily goal at once, so
+  // the next answer builds on it even while this one is still being saved.
+  const countCorrectAnswer = () => {
     const currentTime = new Date();
     let newStreak = streak;
 
@@ -3793,6 +3788,39 @@ In addition to the grading fields already requested, return updatedLearningSumma
     }
 
     setGoalCount(gc);
+
+    return {
+      currentTime,
+      newStreak,
+      newEndTime,
+      dailyGoalTarget,
+      newNextGoalExpiration,
+      newDailyProgress,
+      gc,
+    };
+  };
+
+  // Store correct answers in the database
+  const storeCorrectAnswer = async (step, feedback, counted) => {
+    const {
+      currentTime,
+      newStreak,
+      newEndTime,
+      dailyGoalTarget,
+      newNextGoalExpiration,
+      newDailyProgress,
+      gc,
+    } = counted;
+    const userId = localStorage.getItem("local_npub");
+    const answerRef = collection(database, `users/${userId}/answers`);
+    await addDoc(answerRef, {
+      title: step.title,
+      description: step.description,
+      step: currentStep,
+      question: step.question.questionText,
+      feedback: feedback,
+      timestamp: currentTime,
+    });
 
     await updateUserData(
       userId,
@@ -4095,16 +4123,12 @@ In addition to the grading fields already requested, return updatedLearningSumma
 
   // Navigate to the next step
   const handleNextClick = async () => {
+    // Saving stays behind the lesson: nothing on screen waits for it.
     const runAfterTransitionPaint = (task) => {
       const runTask = () => {
-        setIsPostingWithNostr(true);
-        Promise.resolve(task())
-          .catch((error) => {
-            console.error("Failed to persist question completion", error);
-          })
-          .finally(() => {
-            setIsPostingWithNostr(false);
-          });
+        Promise.resolve(task()).catch((error) => {
+          console.error("Failed to persist question completion", error);
+        });
       };
 
       if (typeof window !== "undefined") {
@@ -4195,7 +4219,7 @@ In addition to the grading fields already requested, return updatedLearningSumma
 
       runAfterTransitionPaint(async () => {
         recordQuestionCompletion();
-        await incrementUserStep(npub, currentStep);
+        await saveInOrder(() => incrementUserStep(npub, currentStep));
       });
       return;
     }
@@ -4222,25 +4246,26 @@ In addition to the grading fields already requested, return updatedLearningSumma
       }
 
       if (shouldGoToSubscription) {
-        await incrementToSubscription(npub, currentStep);
+        await saveInOrder(() => incrementToSubscription(npub, currentStep));
         return;
       }
 
       if (isFinalStep) {
-        await incrementToFinalAward(npub);
+        await saveInOrder(() => incrementToFinalAward(npub));
         await getContinuingLearningState(npub, userLanguage);
         return;
       }
 
-      await incrementUserStep(npub, currentStep);
+      const counted = countCorrectAnswer();
+      await saveInOrder(async () => {
+        await incrementUserStep(npub, currentStep);
 
-      if (currentStep === 2) {
-        await setUserOnboardingStep(npub, 5);
-      }
+        if (currentStep === 2) {
+          await setUserOnboardingStep(npub, 5);
+        }
 
-      if (currentStep > 0) {
-        await storeCorrectAnswer(step, feedback);
-      }
+        await storeCorrectAnswer(step, feedback, counted);
+      });
     });
   };
 
@@ -5544,7 +5569,6 @@ In addition to the grading fields already requested, return updatedLearningSumma
               soundManager={soundManager}
               interval={interval}
               handleSelfPacedSettingsSaved={handleSelfPacedSettingsSaved}
-              isPostingWithNostr={isPostingWithNostr}
               isActionBarTourActive={isActionBarTourActive}
               renderActionBarTour={renderActionBarTour}
               onSeeSchool={quest ? schoolLook?.onClick : undefined}

@@ -145,7 +145,6 @@ export const BottomActionBar = ({
   soundManager,
   interval = 0,
   handleSelfPacedSettingsSaved,
-  isPostingWithNostr = false,
   isActionBarTourActive = false,
   renderActionBarTour = (child) => child,
   primaryAction = null,
@@ -950,7 +949,7 @@ export const BottomActionBar = ({
                   soundManager?.play?.("next");
                 })
               }
-              disabled={isPostingWithNostr || isActionBarTourActive}
+              disabled={isActionBarTourActive}
             >
               {translation[userLanguage]?.["app.button.nextQuestion"] || "Next question"} →
             </Button>
@@ -1039,7 +1038,7 @@ export const BottomActionBar = ({
                   }}
                   onPointerDown={handleNextQuestionButtonPress}
                   onClick={handleNextQuestionButtonPress}
-                  disabled={isPostingWithNostr || isActionBarTourActive}
+                  disabled={isActionBarTourActive}
                 >
                   {translation[userLanguage]?.["app.button.nextQuestion"] || "Next question"} →
                 </Button>
@@ -1064,7 +1063,6 @@ export const BottomActionBar = ({
                   isDisabled={
                     isConversationReviewDisabled ||
                     isLockout ||
-                    isPostingWithNostr ||
                     isActionBarTourActive
                   }
                   onClick={() => {
@@ -1118,7 +1116,7 @@ export const BottomActionBar = ({
                     boxShadow: primaryButtonActiveShadow,
                   }}
                   isLoading={isSending}
-                  isDisabled={submitDisabled || isLockout || isPostingWithNostr || isActionBarTourActive}
+                  isDisabled={submitDisabled || isLockout || isActionBarTourActive}
                   onClick={() => {
                     triggerHaptic();
                     soundManager?.resume?.();
