@@ -22,7 +22,14 @@ import {
   AccordionItem,
   AccordionPanel,
 } from "@chakra-ui/react";
-import { FiArrowRight, FiCheck, FiCode, FiBookOpen } from "react-icons/fi";
+import {
+  FiArrowRight,
+  FiArrowUpRight,
+  FiCheck,
+  FiCode,
+  FiBookOpen,
+} from "react-icons/fi";
+import { isNsecSecretKey } from "../../utils/nostrKeyInput.js";
 import { WINGS, lang } from "../../school/story.js";
 import { landingCopy } from "./landingCopy.js";
 import BitcoinScholarshipGraphic from "./BitcoinScholarshipGraphic.jsx";
@@ -549,8 +556,17 @@ export default function LandingSections({
   questionCountUnavailable,
   onStart,
   onSignIn,
+  userName = "",
+  setUserName,
+  onCreateAccount,
+  isCreatingAccount = false,
+  loadingMessage = "",
+  errorMessage = "",
 }) {
   const copy = landingCopy(userLanguage);
+  const secretKeyDetected = isNsecSecretKey(userName);
+  const footerCreateDisabled =
+    isCreatingAccount || userName.trim().length < 2 || secretKeyDetected;
   const chapters = allChapters.filter(
     (chapter) =>
       chapter.normalizedGroup === "tutorial" ||
@@ -732,17 +748,71 @@ export default function LandingSections({
             <h2 id="landing-start-title">{copy.startTitle}</h2>
             <p className="lp-intro">{copy.startIntro}</p>
           </div>
-          <div className="lp-actions">
-            <button
-              type="button"
-              className="lp-button lp-primary"
-              onClick={onStart}
+          <div className="lp-start-form">
+            <form
+              onSubmit={(event) => {
+                event.preventDefault();
+                if (!footerCreateDisabled) {
+                  onCreateAccount?.(userName.trim());
+                }
+              }}
             >
-              {copy.start} <FiArrowRight aria-hidden="true" />
-            </button>
-            <button type="button" className="lp-button" onClick={onSignIn}>
-              {copy.login}
-            </button>
+              <label htmlFor="landing-footer-username">{copy.username}</label>
+              <div className="lp-form-fields">
+                <input
+                  id="landing-footer-username"
+                  type="text"
+                  autoComplete="nickname"
+                  placeholder={copy.placeholder}
+                  value={userName}
+                  disabled={isCreatingAccount}
+                  onChange={(event) => setUserName?.(event.target.value)}
+                  aria-invalid={secretKeyDetected}
+                  aria-describedby={
+                    secretKeyDetected ? "landing-footer-key-warning" : undefined
+                  }
+                />
+                <button
+                  type="submit"
+                  className="lp-button lp-primary"
+                  disabled={footerCreateDisabled}
+                >
+                  {isCreatingAccount ? (
+                    <span role="status">{loadingMessage || copy.create}</span>
+                  ) : (
+                    <>
+                      {copy.create}
+                      <FiArrowRight aria-hidden="true" />
+                    </>
+                  )}
+                </button>
+              </div>
+              {secretKeyDetected && (
+                <p
+                  id="landing-footer-key-warning"
+                  className="lp-form-error"
+                  role="alert"
+                >
+                  {copy.secretWarning}
+                </p>
+              )}
+              {errorMessage && (
+                <p className="lp-form-error" role="alert">
+                  {errorMessage}
+                </p>
+              )}
+            </form>
+            <p className="lp-returning">
+              {copy.returning}{" "}
+              <button
+                type="button"
+                onClick={onSignIn}
+                disabled={isCreatingAccount}
+              >
+                {copy.signIn}
+                <FiArrowUpRight aria-hidden="true" />
+              </button>
+            </p>
           </div>
         </div>
       </section>

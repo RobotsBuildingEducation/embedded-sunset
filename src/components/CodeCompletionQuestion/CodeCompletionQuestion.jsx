@@ -1,11 +1,6 @@
 import React, { useState, useEffect, useRef } from "react";
 import { VStack, Box, Button, useColorModeValue } from "@chakra-ui/react";
-
-import { highlight, languages } from "prismjs/components/prism-core";
-import "prismjs/components/prism-clike";
-import "prismjs/components/prism-javascript";
-import "prismjs/themes/prism.css";
-import Editor from "react-simple-code-editor";
+import { CodeBlock } from "../Code/Code.jsx";
 import { soundManager } from "../../utility/soundManager";
 
 const CodeCompletionQuestion = ({
@@ -135,7 +130,7 @@ const CodeCompletionQuestion = ({
           }}
           textAlign="left"
           width="100%"
-          p={{ base: 2.5, md: 3.5 }}
+          p={{ base: 4, md: 5 }}
           borderRadius="2xl"
           boxShadow={
             focusedIndex === index
@@ -155,27 +150,7 @@ const CodeCompletionQuestion = ({
             outline: "none",
           }}
         >
-          {/* Render cleaned-up and highlighted code block */}
-          <Box width="100%">
-            <Editor
-              value={option}
-              onValueChange={() => {}} // Disable editing
-              highlight={(code) => highlight(code, languages.js)}
-              padding={6}
-              style={{
-                fontFamily: '"Fira code", "Fira Mono", monospace',
-                fontSize: 13,
-                lineHeight: "1.6",
-                backgroundColor: "transparent", // Keep it transparent
-                whiteSpace: "pre-wrap", // Preserve explicit newlines and wrap gracefully
-                wordBreak: "break-word",
-                width: "100%",
-                color: "var(--chakra-colors-appCodeColor)",
-                pointerEvents: "none", // Prevent editor from blocking clicks
-              }}
-              disabled
-            />
-          </Box>
+          <CodeBlock code={option} />
         </Box>
       ))}
     </VStack>

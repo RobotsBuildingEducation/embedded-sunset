@@ -1,3 +1,4 @@
+import { reachOf } from "./builders.js";
 import { V } from "./kit.js";
 import { clamp, phase, smooth, pavingPass, contact } from "./motion.js";
 
@@ -21,16 +22,15 @@ function lead(task, k) {
 }
 
 function pump(task, bot, k, time) {
-  const { bots, size, zone, center, transit } = task;
+  const { bots, size, zone, center } = task;
   const printer = bots.find((b) => b.role === "I");
   const scale = 0.76 * size;
   const x = center.x + Math.min(2.5, task.width * 0.31) - 0.7 * smooth(k) + (bots.length > 1 ? 0.86 : 0);
   const pos = V(x, 0.585 * scale, zone.clearance + size * 1.18);
-  bot.heading = (Math.PI / 2) * smooth(transit / 0.25);
-  pos.z += (zone.driveDistance() + 1.5) * smooth((transit - 0.25) / 0.75);
+  task.travel(bot, pos);
   const inlet = V(0.23, -0.14, 0.07).applyEuler(printer.pod.rotation).multiplyScalar(size).add(printer.root.position);
   bot.work = { mode: "feed", remaining: 1 - k };
-  bot.aim(pos, inlet, scale, 0, 1, time);
+  bot.aim(pos, inlet, scale, bot.look, 1, time);
 }
 
 function trolley(task, bot, k, time) {
@@ -59,9 +59,24 @@ function irrigation(task, k, bot, pos, scale, time) {
   const pour = garden ? smooth((u - 0.08) / 0.13) : smooth((k - 0.18) / 0.14);
   pos.x += ((garden ? soil.x + 1.08 : soil.x + 1.4 + 0.33 * Math.sin(k * 6)) - pos.x) * pour;
   pos.y += (soil.y + (garden ? 1.68 : 1.51) - pos.y) * pour;
-  pos.y += 14 * smooth(task.transit);
+  task.travel(bot, pos);
   bot.work = { mode: pour > 0.9 && k < 0.99 ? "water" : "prime", remaining: 1 - u };
-  bot.aim(pos, soil, scale, 0, 1, time);
+  bot.aim(pos, soil, scale, bot.look, 1, time);
+}
+
+// A helper goes around the front of a cargo drone instead of through it.
+function giveWay(task, bot, pos, scale) {
+  const own = reachOf(bot);
+  task.bots.forEach((other, i) => {
+    if (other.role !== "H") return;
+    const at = task.state === "building" ? other.root.position : task.parked[i];
+    const wide = reachOf(other);
+    const gap = (axis, n) => Math.abs(pos[axis] - at[axis]) - own[n] * scale - wide[n] * task.size;
+    const near = (d) => 1 - smooth((d - 0.05) / 0.5);
+    const beside = near(gap("x", 0)) * near(gap("y", 1));
+    const front = at.z + wide[2] * task.size + own[2] * scale + 0.08;
+    if (pos.z > at.z - 0.5) pos.z += Math.max(0, front - pos.z) * beside;
+  });
 }
 
 export function assist(task, bot, index, k, pulse, time) {
@@ -75,12 +90,8 @@ export function assist(task, bot, index, k, pulse, time) {
   if (bot.role === "F") return pump(task, bot, k, time);
   const side = index ? -1 : 1;
   const scale = size * (bot.role === "R" ? 0.84 : 0.79);
-  const travel = smooth(transit) * 14;
   const x = side * Math.min(task.width * 0.26, 2.15 * size);
   const pos = V(center.x + x, center.y + 1.18 * size, zone.clearance + 1.42 * size);
-  if (bot.role !== "D") pos.y += travel;
-  // Cross in front of the lift lanes on arrival and departure.
-  pos.z += 1.72 * smooth(transit / 0.54);
   if (bot.role === "V") return testCircuit(task, bot, pos, scale, time);
   if (bot.role === "K") return steady(task, bot, pos, scale, time, k, pulse);
   if (bot.role === "D") return irrigation(task, k, bot, pos, scale, time);
@@ -93,7 +104,7 @@ export function assist(task, bot, index, k, pulse, time) {
     if (id === 1) {
       const pass = pavingPass(k);
       target.set(model.position.x + pass.x, 0.29, model.position.z + pass.z);
-      pos.set(center.x + 2.85 - 5.7 * smooth(k), 2.68 + travel + 0.17 * Math.sin(k * Math.PI), center.z - 1.56);
+      pos.set(center.x + 2.85 - 5.7 * smooth(k), 2.68 + 0.17 * Math.sin(k * Math.PI), center.z - 1.56);
     } else {
       // Follow a solid on the moving part, not the entire building's
       // bounding box. Sweep across the face after the hoist hands it off.
@@ -116,7 +127,9 @@ export function assist(task, bot, index, k, pulse, time) {
     }
     const active = id === 1 || phase(work, k) > 0.2;
     bot.work = { mode: active && pulse > 0.99 ? "measure" : "survey", flat };
-    bot.aim(pos, target, scale, 0, pulse, time);
+    giveWay(task, bot, pos, scale);
+    task.travel(bot, pos);
+    bot.aim(pos, target, scale, bot.look, pulse, time);
     return;
   }
   // Align, drive a rivet, recoil and retract before the next delivery.
@@ -135,9 +148,12 @@ export function assist(task, bot, index, k, pulse, time) {
   const reach = above + (height(target) - above) * smooth(local / 0.6);
   pos.y += pulse * (reach + 0.21 * size) + kick * 0.065;
   pos.x += side * size * (0.52 - 0.19 * pulse);
-  if (id === 10 || id === 106) pos.x += side * 0.51 + 0.58;
+  if (id === 10) pos.x += side * 0.51;
+  if (id === 106) pos.x += side * 0.51 + 0.58;
   bot.work = { mode: strike ? "punch" : "align", kick };
-  bot.aim(pos, target, scale, 0, engage * pulse, time);
+  giveWay(task, bot, pos, scale);
+  task.travel(bot, pos);
+  bot.aim(pos, target, scale, bot.look, engage * pulse, time);
 }
 
 // The glowing bulb and its halo belong to the finished campus. Use a
@@ -198,7 +214,9 @@ function testCircuit(task, bot, pos, scale, time) {
   pos.x -= 0.55 * smooth(k) * scale;
   pos.y -= 0.65 * smooth(k) * scale;
   bot.work = { mode: "test", closed: t >= 0 };
-  bot.aim(pos, aim, scale, 0, touch, time);
+  giveWay(task, bot, pos, scale);
+  task.travel(bot, pos);
+  bot.aim(pos, aim, scale, bot.look, touch, time);
 }
 
 function steady(task, bot, pos, scale, time, k, pulse) {
@@ -220,5 +238,7 @@ function steady(task, bot, pos, scale, time, k, pulse) {
   pos.x += pulse * scale * 0.38;
   pos.y -= pulse * scale * 1.49;
   bot.work = { mode: "steady", grip, pitch, gap };
-  bot.aim(pos, aim, scale, 0, grip, time);
+  giveWay(task, bot, pos, scale);
+  task.travel(bot, pos);
+  bot.aim(pos, aim, scale, bot.look, grip, time);
 }

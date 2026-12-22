@@ -73,7 +73,7 @@ export function markRepaired(language, index) {
   return true;
 }
 
-// The map remembers the furthest completed job independently of the
+// The look around the school shows the furthest completed job, whatever the
 // point in the construction timeline the learner is currently visiting.
 const FURTHEST_KEY = "rbe.school.furthest";
 

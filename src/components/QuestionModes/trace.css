@@ -24,7 +24,8 @@
 }
 .course-trace strong code {
   color: #67eedf;
-  font: 600 15px monospace;
+  font: 600 15px/1.5 var(--code-font);
+  overflow-wrap: anywhere;
 }
 .course-trace p {
   font-size: 15px;
@@ -63,27 +64,12 @@
   flex: 1;
 }
 .course-trace .trace-controls span {
-  font: 13px monospace;
+  font: 13px var(--code-font);
 }
-.course-source .lp-syntax.keyword,
-.course-source .lp-syntax.boolean {
-  color: #f5a5eb;
-}
-.course-source .lp-syntax.number {
-  color: #ffcf87;
-}
-.course-source .lp-syntax.function,
-.course-source .lp-syntax.class-name,
-.course-source .lp-syntax.tag {
-  color: #72eaff;
-}
-.course-source .lp-syntax.string,
-.course-source .lp-syntax.attr-value {
-  color: #a7f5c2;
-}
-.course-source .lp-syntax.comment {
-  color: #b0b6cf;
-}
-.course-source .lp-syntax.operator {
-  color: #c5baff;
+
+/* The window and its steps are one piece: the player is the frame. */
+.course-trace .code-window {
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
 }

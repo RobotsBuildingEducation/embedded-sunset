@@ -1,14 +1,20 @@
 import React from "react";
-import { splitInlineCode } from "../../utility/inlineCode.js";
+import { markCode, splitInlineCode } from "../../utility/inlineCode.js";
+import "../Code/code.css";
 import "./QuestionText.css";
 
-// A question's text, with its `backtick` spans drawn as code.
+// Code inside a sentence.
+export function InlineCode({ children }) {
+  const text = [children].flat().join("");
+  return <code className={"q-inline-code" + (text.length <= 18 ? " is-short" : "")}>{text}</code>;
+}
+
+// A question's or an answer's text, with its code drawn as code: the spans in
+// backticks, or the names that can only be code when nobody marked them.
 export default function QuestionText({ text }) {
-  return splitInlineCode(text).map((part, index) =>
+  return splitInlineCode(markCode(text)).map((part, index) =>
     part.code ? (
-      <code key={index} className="q-inline-code">
-        {part.text}
-      </code>
+      <InlineCode key={index}>{part.text}</InlineCode>
     ) : (
       <React.Fragment key={index}>{part.text}</React.Fragment>
     ),

@@ -1,8 +1,8 @@
 import * as THREE from "three";
-import { bayFor, movingBounds } from "./clearance.js";
+import { Space, boxSolid, movingBounds, restSolids } from "./clearance.js";
 import { sample, resetPiece, smooth } from "./motion.js";
 import { rig } from "./rigging.js";
-import { envelopes } from "./builders.js";
+import { laneOf, reachOf } from "./builders.js";
 import { HALL_Z, SHED_X } from "./site.js";
 
 // Width of the moving chassis including rotors, treads, legs and carts.
@@ -12,12 +12,12 @@ export class WorkZone {
   constructor(task) {
     const { id, bots, center, model, size, site } = task;
     this.id = id;
-    this.engine = site.engine;
     this.size = size;
     this.center = center;
+    this.half = Math.max(...model.children.map((p) => Math.abs(p.bounds.getCenter(new THREE.Vector3()).x - center.x) + p.extent.x / 2));
     this.lift = [5, 6, 9, 17, 111, 112, 128, 134, 137, 139, 140].includes(id);
     // Each pilot has a lane even if two of them share a pickup point.
-    const widths = bots.map((b) => envelopes[b.base].half * size);
+    const widths = bots.map((b) => laneOf(b) * size);
     const total = widths.reduce((a, b) => a + b, 0);
     let edge = center.x - total;
     this.lanes = widths.map((half) => {
@@ -37,12 +37,33 @@ export class WorkZone {
     const nearby = buildings.filter((box) => box.distanceToPoint(center) < model.size.length() + 6);
     // What the walkers can stand on: the yard, earlier work and scenery.
     this.footing = nearby;
+    const reachable = model.size.length() / 2 + 7;
+    this.space = new Space(
+      task,
+      [
+        ...site.obstacles.map(boxSolid),
+        ...[...site.built].flatMap((n) => site.models[n].children.flatMap(restSolids)),
+      ].filter((solid) => solid.box.distanceToPoint(center) < reachable),
+    );
+    this.space.floorAt = (at) => this.floorAt(at.x, at.z, at.y);
     // Reserve space for the whole swing of every piece, including parts
     // that project forward temporarily before seating in their sockets.
-    for (const track of task.schedule.tracks) {
+    const order = [...task.schedule.tracks].sort((a, b) => a.start - b.start || a.i - b.i);
+    const rigged = id === 149 ? [] : order.filter((track) => track.rigid);
+    // What is printed or wired in place is in the way from the start.
+    const grown = id === 1 || id === 149 ? [] : order.filter((track) => !track.rigid);
+    // Where a wide arc or a swing leaves no room for the load after it,
+    // the crew takes the whole job straight in.
+    for (const calm of [false, true]) {
+      this.space.planned = [...grown];
+      for (const track of rigged) {
+        rig(track, task, this.space, calm);
+        this.space.planned.push(track);
+      }
+      if (!rigged.some((track) => track.blocked)) break;
+    }
+    for (const track of order) {
       const p = track.piece;
-      if (track.rigid && id !== 149) rig(track, task, nearby);
-      else track.bay = bayFor(p, nearby, model.children);
       const start = track.pickup?.until ?? track.start;
       for (let j = 0; j <= 12; j++) {
         sample(track, start + ((track.end - start) * j) / 12);
@@ -79,6 +100,8 @@ export class WorkZone {
         for (const s of p.solids) this.surfaces.push(s.bounds.clone().applyMatrix4(rest.clone().multiply(s.transform)));
       }
     }
+    // The same, with room to spare for the thickness of an arm.
+    this.corners = this.surfaces.map((box) => box.clone().expandByVector(new THREE.Vector3(0.15, 0.1, 0)));
     this.deliveryFront = Math.max(
       -Infinity,
       ...task.schedule.tracks.filter((t) => t.pickup?.rise).map((t) => t.piece.bounds.max.z + t.pickup.offset.z),
@@ -90,6 +113,12 @@ export class WorkZone {
     this.cruise = this.ceiling + size * 0.83;
   }
 
+  // Where a robot keeps clear of the building line. Helo's rotors stick out
+  // behind it, so it stays further back than the rest.
+  kerb(bot) {
+    return this.clearance + Math.max(0, reachOf(bot)[2] - 0.9) * this.size;
+  }
+
   // The highest surface under (x, z) that is still below a hip at top.
   floorAt(x, z, top) {
     let floor = 0;
@@ -98,6 +127,21 @@ export class WorkZone {
       if (x < box.min.x || x > box.max.x || z < box.min.z || z > box.max.z) continue;
       floor = box.max.y;
     }
+    return floor;
+  }
+
+  // The ground under a vehicle. Its wheels take a kerb before its middle
+  // does, so the ride up starts a little ahead of the edge.
+  groundFor(x, z, top) {
+    const middle = this.floorAt(x, z, top);
+    let floor = middle;
+    for (const [axis, half] of [[0, 0.52], [1, 0.4]])
+      for (const way of [-1, 1])
+        for (const ahead of [0.04, 0.12, 0.2]) {
+          const d = way * (half * this.size + ahead);
+          const kerb = this.floorAt(x + (axis ? 0 : d), z + (axis ? d : 0), top);
+          if (kerb < middle + 0.4) floor = Math.max(floor, middle + (kerb - middle) * (1.2 - ahead * 5));
+        }
     return floor;
   }
 
@@ -131,6 +175,32 @@ export class WorkZone {
     return target;
   }
 
+  // Whether a straight arm would go through the finished work. The last bit,
+  // where the hand is at the part, doesn't count.
+  crosses(from, to) {
+    const length = from.distanceTo(to);
+    const ray = new THREE.Ray(from, to.clone().sub(from).divideScalar(length));
+    const hit = new THREE.Vector3();
+    let front = -Infinity;
+    for (const box of this.corners) {
+      if (box.containsPoint(from) || !ray.intersectBox(box, hit)) continue;
+      if (hit.distanceTo(from) < length - 0.45) front = Math.max(front, box.max.z);
+    }
+    return front;
+  }
+
+  // Around a pier: straight to a point in front of the opening, then in.
+  detour(from, to) {
+    const front = this.crosses(from, to);
+    if (front === -Infinity) return null;
+    for (const out of [0.3, 0.6])
+      for (const x of [0, 0.25, -0.25, 0.5, -0.5, 0.8, -0.8, 1.2, -1.2]) {
+        const via = new THREE.Vector3(to.x + x, to.y, Math.min(from.z, front + out));
+        if (this.crosses(from, via) === -Infinity && this.crosses(via, to) === -Infinity) return via;
+      }
+    return null;
+  }
+
   park(p, bot, i) {
     const { size, id, lanes } = this;
     if (lanes.length > 1) p.x = lanes[i] + (i - (lanes.length - 1) * 0.5) * 0.24 * size;
@@ -146,44 +216,7 @@ export class WorkZone {
     } else if (this.lift) {
       p.y = Math.max(p.y, this.cruise);
     } else {
-      p.z = Math.max(p.z, this.clearance);
-    }
-  }
-
-  driveDistance() {
-    const e = this.engine;
-    if (!e.look) return 11;
-    const span = e.camera.position.distanceTo(e.look) * Math.tan((e.camera.fov * Math.PI) / 360);
-    return Math.max(11, span * 1.9);
-  }
-
-  travel(p, bot, i, distance) {
-    // Arrive on the service road or descend from above the roofline.
-    // The last leg eases into place. Lanes stay separate all the way out.
-    const k = smooth(distance * (1 + 0.08 * i));
-    bot.heading = 0;
-    // Carry the end of the trajectory past the frustum, including
-    // the tall portrait view and the wide establishing shots.
-    // Ground robots drive in along the service road. Lift and mast robots
-    // lower their platform and drive too; flyers and the climber come down.
-    if (bot.base === "P" || bot.spec?.drives) {
-      // Turn in place at the stop line. During the approach the running
-      // gear points straight up the aisle, including while backing out.
-      bot.heading = (Math.PI / 2) * smooth(k / 0.14);
-      p.z += this.driveDistance() * smooth((k - 0.14) / 0.86);
-      if (bot.base !== "P") {
-        const low = (this.id === 4 ? 0.26 : this.floorAt(p.x, p.z, p.y)) + this.size * 0.65;
-        p.y += (low - p.y) * smooth(k / 0.47);
-      }
-    } else {
-      const e = this.engine;
-      const span = e.look ? e.camera.position.distanceTo(e.look) * Math.tan((e.camera.fov * Math.PI) / 360) : 0;
-      p.y += k * Math.max(11, span * 1.66);
-      p.z += Math.sin(k * Math.PI) * 1.38;
-      p.x +=
-        (this.id === 4 ? smooth((k - 0.4) / 0.6) : k) *
-        (this.lanes.length === 1 ? -1 : i - (this.lanes.length - 1) * 0.5) *
-        2.5;
+      p.z = Math.max(p.z, this.kerb(bot));
     }
   }
 
@@ -229,7 +262,7 @@ export class WorkZone {
       p.x = this.center.x + (i ? 0.46 : -2.06);
       // The deck rises once with the work. Only the arm returns to the cart.
       p.y = i ? 0.84 + climb * 2.25 : 1.14 + 1.18 * climb;
-      p.z = i ? 2.04 - climb * 0.37 : 3.38;
+      p.z = i ? 2.44 - climb * 0.37 : 3.78;
       if (i && k < 0.27) p.z += 1.34 * (1 - smooth((k - 0.16) / 0.11));
       return;
     }
@@ -237,7 +270,9 @@ export class WorkZone {
       // The climber catches the last installed course, clear of the
       // descending bundle. The drone stays just forward of the hoist.
       p.z = this.center.z + size * (bot.spec.climbs ? 1.04 : id === 19 ? 1.92 : 1.01);
-      p.x = this.center.x + (i ? 1 : -1) * size * (bot.spec.climbs ? 0.58 : 1.33);
+      // A flyer's rotors stay beside the shaft the loads come down.
+      const beside = Math.max(1.33 * size, this.half + reachOf(bot)[0] * size + 0.08);
+      p.x = this.center.x + (i ? 1 : -1) * (bot.spec.climbs ? 0.58 * size : beside);
       if (bot.spec.climbs) p.y = Math.max(this.center.y - 1.02, p.y - 0.74);
       return;
     }
@@ -256,9 +291,9 @@ export class WorkZone {
       p.z = this.clearance;
     } else if (this.lift) {
       p.y = Math.max(p.y, this.cruise + 0.1 * Math.sin(k * Math.PI));
-      p.z = Math.max(p.z, this.deliveryFront + size * 0.69);
+      p.z = Math.max(p.z, this.deliveryFront + size * Math.max(0.69, reachOf(bot)[2] + 0.06));
     } else {
-      p.z = Math.max(this.clearance, p.z) + 0.15 * Math.sin(k * Math.PI);
+      p.z = Math.max(this.kerb(bot), p.z) + 0.15 * Math.sin(k * Math.PI);
     }
   }
 }

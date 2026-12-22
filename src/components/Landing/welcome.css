@@ -81,6 +81,11 @@ html[data-theme-mode="dark"] .lp-school {
   height: 1.15em;
   stroke-width: 2.5;
 }
+.lp-language svg,
+.lp-button svg[fill="currentColor"] {
+  stroke: none;
+  stroke-width: 0;
+}
 .lp-school .lp-button:hover:not(:disabled) {
   transform: translateY(-2px);
   filter: brightness(1.04);
@@ -112,7 +117,6 @@ html[data-theme-mode="dark"] .lp-school {
 .lp-nav,
 .lp-brand,
 .lp-controls,
-.lp-nav nav,
 .lp-actions {
   display: flex;
   align-items: center;
@@ -123,6 +127,8 @@ html[data-theme-mode="dark"] .lp-school {
   width: 90%;
   margin: auto;
   min-height: clamp(84px, 7.3vw, 96px);
+  padding-top: max(12px, env(safe-area-inset-top));
+  padding-bottom: 12px;
 }
 .lp-brand {
   color: inherit;
@@ -149,32 +155,22 @@ html[data-theme-mode="dark"] .lp-school {
   flex: none;
   pointer-events: none;
 }
-.lp-nav nav {
-  gap: clamp(22px, 2.75vw, 56px);
-  padding: 0 22px;
-  min-height: 46px;
-  border: 2px solid transparent;
-  border-radius: 16px;
-  font-size: clamp(15px, 1.15vw, 20px);
-  font-weight: 600;
-}
-.lp-nav nav a {
-  padding-block: 10px;
-}
-.lp-nav nav a:hover {
-  text-decoration: underline;
-  text-underline-offset: 6px;
-  text-decoration-thickness: 3px;
-}
 .lp-controls {
-  gap: 13px;
+  gap: 10px;
+}
+.lp-controls .lp-button {
+  white-space: nowrap;
+  flex-shrink: 0;
+  min-height: 42px;
+  padding: 8px 15px;
+  font-size: 15px;
 }
 .lp-controls .lp-language {
-  gap: 7px;
+  gap: 6px;
   padding-inline: 12px;
 }
 .lp-controls .lp-theme {
-  width: 44px;
+  width: 42px;
   padding: 0;
 }
 .lp-login svg {
@@ -201,10 +197,9 @@ html[data-theme-mode="dark"] .lp-school {
   overflow: hidden;
   border-bottom: 3px solid var(--lp-ink);
 }
-/* Over the live scene the brand and links sit on paper chips, like the
+/* Over the live scene the brand sits on a paper chip, like the
    school's own HUD; once scrolled the header becomes a toolbar. */
-.lp-header:not(.is-scrolled) .lp-brand,
-.lp-header:not(.is-scrolled) .lp-nav nav {
+.lp-header:not(.is-scrolled) .lp-brand {
   background: var(--lp-surface);
   border-color: var(--lp-line);
   box-shadow: 0 3px var(--lp-ink);
@@ -432,17 +427,11 @@ html[data-theme-mode="dark"] .lp-form-error {
     width: 93%;
   }
   .lp-controls {
-    gap: 10px;
-  }
-  .lp-header.is-scrolled nav {
-    display: none;
+    gap: 8px;
   }
 }
 /* Phones and tablets: the scene is a window at the top, the card below. */
 @media (max-width: 899px) {
-  .lp-nav nav {
-    display: none;
-  }
   .lp-hero {
     display: block;
     min-height: 0;
@@ -466,15 +455,34 @@ html[data-theme-mode="dark"] .lp-form-error {
 @media (max-width: 760px) {
   .lp-nav,
   .is-scrolled .lp-nav {
-    min-height: 69px;
+    min-height: 64px;
+    padding-top: max(10px, env(safe-area-inset-top));
+    padding-bottom: 10px;
   }
-  .lp-controls .lp-primary {
+  .lp-brand {
+    padding: 5px 10px 5px 6px;
+  }
+  .lp-controls {
+    gap: 6px;
+  }
+  .lp-controls .lp-button {
+    min-height: 36px;
+    padding: 6px 11px;
+    font-size: 13px;
+    border-radius: 12px;
+    gap: 5px;
+  }
+  .lp-controls .lp-theme {
+    width: 36px;
+    padding: 0;
+  }
+  .lp-controls .lp-login svg {
     display: none;
   }
 }
 @media (max-width: 540px) {
   .lp-nav {
-    width: calc(100% - 28px);
+    width: calc(100% - 24px);
     gap: 6px;
   }
   .lp-brand {
@@ -482,32 +490,33 @@ html[data-theme-mode="dark"] .lp-form-error {
     gap: 6px;
   }
   .lp-brand .lp-mark {
-    width: 2.55em;
-  }
-  .lp-controls {
-    gap: 7px;
-  }
-  .lp-controls .lp-button {
-    border-radius: 12px;
-    font-size: 13px;
-    min-height: 36px;
-    padding-inline: 10px;
-    gap: 6px;
-  }
-  .lp-controls .lp-theme {
     width: 36px;
   }
-  .lp-controls .lp-login svg {
-    display: none;
+  .lp-controls {
+    gap: 5px;
+  }
+  .lp-controls .lp-button {
+    font-size: 12px;
+    min-height: 34px;
+    padding: 5px 10px;
+    border-radius: 11px;
+  }
+  .lp-controls .lp-language {
+    padding-inline: 8px;
+    gap: 4px;
+  }
+  .lp-controls .lp-theme {
+    width: 34px;
+    padding: 0;
   }
   .lp-join {
     padding: 24px 18px 20px;
   }
 }
-@media (max-width: 365px) {
+@media (max-width: 400px) {
   .lp-controls .lp-button {
-    padding-inline: 7px;
-    white-space: nowrap;
+    font-size: 11.5px;
+    padding: 5px 8px;
   }
   .lp-controls .lp-language svg {
     display: none;

@@ -6,20 +6,22 @@ import Storyboard, { WingBadge } from "./Storyboard.jsx";
 import { BitBlock, CrewBot, Sprout, StudentBot, blockFor } from "./Robots.jsx";
 import CodeSlab, { slabTitle } from "./Code.jsx";
 import QuestionText from "../components/QuestionText/QuestionText.jsx";
-import { AssemblyRack, LanternRack, PatchBay, PowerCells, RailYard, Scanner, SocketBoard } from "./Devices.jsx";
-import { buildCampus, cameraFor, overviewCamera, screenPoint, wingBox, WORLD } from "./campus.js";
-import { CREW, PROLOGUE, UI, WINGS, crewLine, lang } from "./story.js";
+import { AssemblyRack, LanternRack, PatchBay, PowerCells, PredictLine, RailYard, Scanner, SocketBoard, TypedTool } from "./Devices.jsx";
+import { buildCampus, cameraFor, overviewCamera, screenPoint, standingBuildings, wingBox, WORLD } from "./campus.js";
+import { PROLOGUE, UI, WINGS, doneLine, lang } from "./story.js";
+import { CAST, speakerFor } from "./cast.js";
 import { directionFor } from "./jobs.js";
 import { drawLesson, lessonDuration, lessonFrame, SCREEN } from "./lessonDisplay.js";
 import { deviceFor, initialValue } from "./devices.js";
-import { markMiss, markRepaired, readPatches } from "./progress.js";
+import { markMiss, markRepaired, readFurthest, readPatches } from "./progress.js";
 import { getQuestionType } from "../utility/questionTypes.js";
+import { useSceneVeilStore } from "../useSceneVeilStore.jsx";
 import "./school.css";
 import "./skin.css";
 import "./stage3d.css";
 import CheckIn, { DEFAULT_SHIFT, checkInAction } from "./CheckIn.jsx";
 import SproutNote from "./SproutNote.jsx";
-import { Bubble, DEVICE_UI, JobProgress, QuestionJumpMenu, play, reducedMotion, useBarCover, useSchoolFont, useViewport } from "./shared.jsx";
+import { Bubble, DEVICE_UI, JobProgress, LOOK_INSET, LookAround, QuestionJumpMenu, play, reducedMotion, useBarCover, useSchoolFont, useViewport } from "./shared.jsx";
 
 // The lesson as a construction job. Each question is a scene sequence:
 // arrive at the part of the school being built, work on Sprout's screen,
@@ -77,7 +79,8 @@ export function SketchStage({
   onShotChange,
   onJump,
   canJump,
-  onPractice,
+  onLookAction,
+  renderTypedInput,
   children,
 }) {
   useSchoolFont();
@@ -93,7 +96,7 @@ export function SketchStage({
   const job = campus.jobs[stepIndex] || null;
   const chapter = job?.chapter || "tutorial";
   const wing = WINGS[chapter] || WINGS.tutorial;
-  const crew = wing.crew;
+  const crew = speakerFor(job);
   const isIntro = chapter === "introduction" || Boolean(step?.isStudyGuide);
   const opening = Boolean(intro?.show || checkIn) && !isIntro;
   const question = step?.question || {};
@@ -107,10 +110,9 @@ export function SketchStage({
   const firstShot = () => (isIntro || opening ? "story" : isCorrect === true ? "done" : "arrive");
   const [shot, setShot] = useState(firstShot);
   const [beat, setBeat] = useState(0);
-  const [mapOpen, setMapOpen] = useState(false);
+  const [look, setLook] = useState(null);
   const [installing, setInstalling] = useState(false);
   const [jam, setJam] = useState(false);
-  const [picked, setPicked] = useState(null);
   const [patches, setPatches] = useState(() => demo ? new Set() : readPatches(language));
   const [repaired, setRepaired] = useState(false);
   const missed = useRef(false);
@@ -122,10 +124,9 @@ export function SketchStage({
     lastJob.current = jobKey;
     setShot(isIntro || opening ? "story" : "arrive");
     setBeat(0);
-    setMapOpen(false);
+    setLook(null);
     setInstalling(false);
     setRepaired(false);
-    setPicked(null);
     setChoice(DEFAULT_SHIFT);
     setPatches(demo ? new Set() : readPatches(language));
     missed.current = false;
@@ -137,8 +138,8 @@ export function SketchStage({
   }, [opening, isIntro, shot]);
 
   useEffect(() => {
-    onShotChange?.(mapOpen ? "map" : shot);
-  }, [shot, mapOpen, onShotChange]);
+    onShotChange?.(look ? "look" : shot);
+  }, [shot, look, onShotChange]);
 
   // Each tool starts from a fresh, shuffled state for its question.
   useEffect(() => {
@@ -179,10 +180,7 @@ export function SketchStage({
 
   /* --------------------------------------------------------- arriving */
 
-  const briefLine = useMemo(
-    () => directionFor(job)?.[l] || crewLine("brief", crew, language, seed, { part: partLabel }, job?.position ?? 3),
-    [crew, language, seed, partLabel, job, l],
-  );
+  const briefLine = directionFor(job)?.[l] || "";
 
   const startWork = useCallback(() => {
     play("click");
@@ -195,7 +193,7 @@ export function SketchStage({
   }, [shot]);
 
   useEffect(() => {
-    if (shot !== "arrive" || mapOpen) return undefined;
+    if (shot !== "arrive" || look) return undefined;
     const onKey = (event) => {
       if (event.repeat || event.target?.closest?.("button, a, input, textarea, select, [contenteditable]")) return;
       if (event.key === "Enter" || event.key === " ") {
@@ -205,18 +203,26 @@ export function SketchStage({
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [shot, mapOpen, startWork]);
+  }, [shot, look, startWork]);
 
+  /* -------------------------------------------------- looking around */
+
+  // The same look at the school as in 3D: all that is built, or one building.
+  const furthest = demo ? stepIndex - (isCorrect ? 0 : 1) : Math.max(readFurthest(language), stepIndex - (isCorrect ? 0 : 1));
+  const canLook = enabled && !look && furthest > 0 && !isIntro && shot !== "story" && !installing && !isSending;
+  const buildings = useMemo(() => (look ? standingBuildings(campus, furthest) : []), [look, campus, furthest]);
+  const walkTo = (place) => {
+    play("select");
+    setLook(place);
+  };
+  const stepBack = () => {
+    play("click");
+    setLook(look === "campus" ? null : "campus");
+  };
   useEffect(() => {
-    if (!mapOpen) return undefined;
-    const onKey = (event) => {
-      if (event.key === "Escape") {
-        setMapOpen(false);
-      }
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [mapOpen]);
+    onLookAction?.(canLook ? { onClick: () => walkTo("campus") } : null);
+  }, [canLook]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => () => onLookAction?.(null), []); // eslint-disable-line react-hooks/exhaustive-deps
 
   // The page behind the stage should not scroll.
   useEffect(() => {
@@ -227,14 +233,20 @@ export function SketchStage({
 
   /* ----------------------------------------------------------- camera */
 
-  const dockVisible = !mapOpen && (shot === "work" || shot === "done" || (isIntro && shot !== "story"));
+  const dockVisible = !look && (shot === "work" || shot === "done" || (isIntro && shot !== "story"));
   // Room for the app's action bar, measured as it opens and closes.
-  const { cover } = useBarCover(narrow ? 92 : 100);
+  const { cover } = useBarCover();
   const dock = !dockVisible ? 0 : cover;
   const hud = 56;
 
   const target = useMemo(() => {
-    if (mapOpen) return overviewCamera(view, narrow ? 64 : 76, narrow ? Math.round(view.h * 0.42) : 40);
+    if (look) {
+      const building = buildings.find(({ id }) => id === look);
+      if (!building) return overviewCamera(view, 24, LOOK_INSET);
+      const { box } = building;
+      const span = Math.max(box.w * 1.2, (box.h * 1.4 * view.w) / view.h);
+      return cameraFor(box, view, { span, anchor: 0.5 - LOOK_INSET / view.h / 2 });
+    }
     if (isIntro) {
       if (shot === "story" && beat >= 2 && beat < 4) return overviewCamera(view, 80, narrow ? 260 : 210);
       return cameraFor({ x: 330, y: 640, w: 220, h: 180 }, view, { anchor: shot === "story" ? 0.5 : 0.22, span: narrow ? 640 : 1200 });
@@ -252,7 +264,7 @@ export function SketchStage({
       return cameraFor(area, view, { span: Math.max(area.w * 1.25, narrow ? 600 : 1000), anchor: 0.42, maxSpan: 2400 });
     }
     return cameraFor(job.box, view, { anchor: narrow ? 0.4 : 0.44 });
-  }, [mapOpen, view, narrow, isIntro, shot, beat, job, campus, chapter]);
+  }, [look, buildings, view, narrow, isIntro, shot, beat, job, campus, chapter]);
 
   const [camera, setCamera] = useState(() => lastCamera || target);
   useEffect(() => {
@@ -265,7 +277,7 @@ export function SketchStage({
 
   const crewMood = isSending ? "think" : isCorrect === true ? "happy" : jam || isCorrect === false ? "sad" : shot === "arrive" ? "talk" : "idle";
   const sproutMood = crewMood === "talk" && crew !== "sprout" ? "idle" : crewMood;
-  const doneLine = useMemo(() => crewLine("success", crew, language, seed, { part: partLabel }), [crew, language, seed, partLabel]);
+  const successLine = useMemo(() => doneLine(crew, language, seed, { part: partLabel }), [crew, language, seed, partLabel]);
   const lastOfCourse = stepIndex === steps.length - 1;
 
   /* ----------------------------------------------------------- flight */
@@ -282,7 +294,7 @@ export function SketchStage({
     if (!installing || !job || lesson) return null;
     const center = [job.box.x + job.box.w / 2, job.box.y + job.box.h / 2];
     const part = screenPoint(center, target);
-    const hand = { x: sproutBox.x + sproutSize * 0.88, y: view.h - sproutBox.bottom - sproutSize * 1.21 * 0.38 };
+    const hand = { x: sproutBox.x + sproutSize * 0.88, y: view.h - sproutBox.bottom - sproutSize * 0.56 };
     const c = cloudCenter;
     return {
       arm: `M${hand.x} ${hand.y}C${hand.x + 60} ${hand.y - 140} ${c.x - 140} ${c.y + 90} ${c.x - 12} ${c.y + 10}`,
@@ -309,17 +321,7 @@ export function SketchStage({
       tray = question.options?.length ? (
         <PowerCells {...toolProps} options={question.options} variant="oracle" />
       ) : (
-        <label className="sk-predict">
-          <span>{DEVICE_UI[l].output}</span>
-          <input
-            value={value || ""}
-            onChange={(event) => onChange?.(event.target.value)}
-            disabled={locked}
-            placeholder={DEVICE_UI[l].typeHere}
-            autoCapitalize="off"
-            spellCheck={false}
-          />
-        </label>
+        <TypedTool {...toolProps} tool={PredictLine} renderTypedInput={renderTypedInput} />
       );
       break;
     case "lanterns":
@@ -338,7 +340,7 @@ export function SketchStage({
       screenTool = <Scanner {...toolProps} />;
       break;
     case "sockets":
-      screenTool = <SocketBoard {...toolProps} />;
+      screenTool = <TypedTool {...toolProps} tool={SocketBoard} renderTypedInput={renderTypedInput} />;
       break;
     default:
       screenTool = <div className={"sk-frame sk-frame-" + type}>{children}</div>;
@@ -346,25 +348,6 @@ export function SketchStage({
   // Typed-answer modes have no device, but may still show code to read.
   const showCode = hasCode && !IN_SCREEN.has(device);
   const [blockShape, blockTone] = blockFor(type);
-
-  /* --------------------------------------------------------- the map */
-
-  const patchedList = useMemo(() => [...patches].filter((i) => i < steps.length).sort((a, b) => a - b), [patches, steps.length]);
-  const pickedStep = picked !== null ? steps[picked] : null;
-  const pickedState = picked === null ? "" : picked < stepIndex ? ui.built : picked === stepIndex ? ui.current : ui.upcoming;
-  const openMap = () => {
-    play("modeSwitch");
-    setPicked(stepIndex);
-    setMapOpen(true);
-  };
-  const jump = (index) => {
-    if (index === stepIndex) {
-      setMapOpen(false);
-      return;
-    }
-    setMapOpen(false);
-    onJump?.(index);
-  };
 
   /* -------------------------------------------------------- the cloud */
 
@@ -378,13 +361,22 @@ export function SketchStage({
     else cloud.onAsk?.();
   };
 
+  // Where the buildings are on the screen, once the camera is on them all.
+  const spots =
+    look === "campus"
+      ? buildings.map(({ id, box }) => {
+          const { x, y } = screenPoint([box.x, box.y], target);
+          return { id, to: id, left: x, top: y, width: Math.max(48, box.w * target.k), height: Math.max(48, box.h * target.k) };
+        })
+      : [];
+
   if (!enabled) return <>{children}</>;
 
   /* ------------------------------------------------------------ render */
 
-  const showSheet = !mapOpen && shot === "work";
-  const showSprout = !mapOpen && !showSheet && (shot !== "story" || (isIntro && beat >= 1));
-  const showCrew = !mapOpen && crew !== "sprout" && (shot === "arrive" || shot === "done");
+  const showSheet = !look && shot === "work";
+  const showSprout = !look && !showSheet && (shot !== "story" || (isIntro && beat >= 1));
+  const showCrew = !look && crew !== "sprout" && (shot === "arrive" || shot === "done");
   const ground = screenPoint([0, WORLD.ground], camera).y;
   const prologue = PROLOGUE[Math.min(beat, PROLOGUE.length - 1)];
 
@@ -394,35 +386,29 @@ export function SketchStage({
         "sk-stage" +
         (dark ? " is-dark" : " is-light") +
         ` shot-${shot}` +
-        (mapOpen ? " is-map" : "") +
+        (look ? " is-looking" : "") +
         (jam ? " is-jam" : "") +
         (installing ? " is-installing" : "") +
         (isIntro ? ` beat-${beat}` : "")
       }
-      style={{ "--dock": `${dock}px`, "--cloud": `${cloudSize}px`, "--lift": `${standing + Math.round(sproutSize * 1.3) + 18}px` }}
+      style={{ "--dock": `${dock}px`, "--cloud": `${cloudSize}px`, "--lift": `${standing + Math.round(sproutSize * 1.2) + 18}px` }}
     >
       <div className="sk-paper" aria-hidden="true" />
-      {lesson && !mapOpen && shot !== "story" ? (
+      {lesson && !look && shot !== "story" ? (
         <SketchDisplay lesson={lesson} stepIndex={stepIndex} language={l} solved={shot === "done"} installing={installing} />
       ) : <Campus
         campus={campus}
-        stepIndex={isIntro ? 0 : stepIndex}
+        stepIndex={isIntro ? 0 : look ? Math.max(stepIndex, furthest + 1) : stepIndex}
         solved={isIntro ? beat >= 4 || shot !== "story" : isCorrect === true}
         installing={isIntro ? beat === 4 : installing}
         patched={patches}
         language={language}
         camera={camera}
         dark={dark}
-        mode={mapOpen ? "map" : "job"}
-        onPick={(index) => {
-          play("select");
-          setPicked(index);
-        }}
-        picked={picked}
       />}
 
       {/* -------- heads-up display -------- */}
-      <header className="sk-hud">
+      <header className="sk-hud" hidden={Boolean(look)}>
         <div className="sk-hud-wing" hidden={isIntro && shot === "story"}>
           {wing.numeral && <span className="sk-numeral">{wing.numeral}</span>}
           <span className="sk-hud-text">
@@ -432,7 +418,7 @@ export function SketchStage({
         </div>
       </header>
 
-      {!(isIntro && shot === "story" && beat < 3) && (
+      {!look && !(isIntro && shot === "story" && beat < 3) && (
         <IdeaCloud
           state={isIntro && shot === "story" ? "ready" : cloud.state}
           onClick={onCloud}
@@ -455,9 +441,9 @@ export function SketchStage({
       )}
 
       {/* -------- what is said -------- */}
-      {!mapOpen && shot === "arrive" && (
+      {!look && shot === "arrive" && (
         <>
-          <Bubble text={briefLine} who={CREW[crew].name} side={crew === "sprout" ? "left" : "right"}>
+          <Bubble text={briefLine} who={CAST[crew].name} side={crew === "sprout" ? "left" : "right"}>
             <span className="sk-bubble-part">
               {ui.job} {(job?.position ?? 0) + 1} · {partLabel}
             </span>
@@ -467,18 +453,18 @@ export function SketchStage({
           </button>
         </>
       )}
-      {!mapOpen && shot === "done" && !lesson && (
-        <Bubble text={doneLine} who={CREW[crew].name} side={crew === "sprout" ? "left" : "right"} tone="good">
+      {!look && shot === "done" && !lesson && (
+        <Bubble text={successLine} who={CAST[crew].name} side={crew === "sprout" ? "left" : "right"} tone="good">
           {repaired && <span className="sk-stamp">{ui.repaired}</span>}
         </Bubble>
       )}
-      {shot === "done" && job?.isLast && !mapOpen && (
+      {shot === "done" && job?.isLast && !look && (
         <div className="sk-wingdone" role="status">
           <span>{lastOfCourse ? ui.schoolOpen : ui.wingDone}</span>
           <strong>{wing.name[l]}</strong>
         </div>
       )}
-      {shot === "done" && job?.isLast && !mapOpen && (
+      {shot === "done" && job?.isLast && !look && (
         <div className="sk-parade" style={{ top: ground - (narrow ? 40 : 48) }} aria-hidden="true">
           {Array.from({ length: lastOfCourse ? 12 : 7 }, (_, i) => (
             <StudentBot key={i} tone={i} size={narrow ? 26 : 34} style={{ "--i": i }} />
@@ -502,7 +488,7 @@ export function SketchStage({
                 className="sk-primary is-small"
                 onClick={() => {
                   if (beat < PROLOGUE.length - 1) {
-                    play(beat === 1 ? "intro" : "click");
+                    play("click");
                     setBeat(beat + 1);
                   } else {
                     play("paint");
@@ -547,6 +533,7 @@ export function SketchStage({
               onRadio={checkIn.onRadio}
               onFund={checkIn.onFund}
               ideaGen={checkIn.ideaGen}
+              renderTypedInput={renderTypedInput}
             />
             <div className="sk-bubble-actions">
               <span />
@@ -569,14 +556,9 @@ export function SketchStage({
         <Storyboard
           chapter={chapter}
           language={language}
-          campus={campus}
-          stepIndex={stepIndex}
-          dark={dark}
-          jobTitles={steps.filter((_, i) => campus.jobs[i]?.chapter === chapter).map((s) => s.title)}
-          onStart={() => {
-            play("click");
-            intro?.onStart?.();
-          }}
+          jobTitles={steps
+            .filter((_, i) => campus.jobs[i]?.chapter === chapter)
+            .map((s) => ({ title: s.title, capstone: Boolean(s.isConversationReview) }))}
         />
       )}
 
@@ -599,16 +581,19 @@ export function SketchStage({
       )}
 
       {/* -------- the job sheet -------- */}
-      {showSheet && (
-        <section className="sk-sheet" aria-label={step?.title}>
+      {/* It stays mounted, out of sight, while the learner looks around. */}
+      {shot === "work" && (
+        <section className="sk-sheet" style={look ? { visibility: "hidden" } : undefined} aria-label={step?.title}>
           <div className="sk-sheet-inner">
-            <QuestionJumpMenu
-              steps={steps}
-              stepIndex={stepIndex}
-              language={l}
-              onJump={onJump}
-              canJump={canJump}
-            />
+            {!isIntro && (
+              <QuestionJumpMenu
+                steps={steps}
+                stepIndex={stepIndex}
+                language={l}
+                onJump={onJump}
+                canJump={canJump}
+              />
+            )}
             <div className={"sk-bench" + (tray ? " has-tray" : "") + (tray && !showCode ? " is-short" : "")}>
               <div className={"sk-screen" + (isCorrect === true ? " is-good" : "")}>
                 <div className="sk-screen-body">
@@ -637,70 +622,7 @@ export function SketchStage({
         </section>
       )}
 
-      {/* -------- the site map -------- */}
-      {mapOpen && (
-        <aside className="sk-mappanel" aria-label={ui.map}>
-          <div className="sk-map-head">
-            <strong>{ui.map}</strong>
-            <span>
-              {Math.min(stepIndex, steps.length)} {ui.parts}
-            </span>
-            <button type="button" className="sk-chip" onClick={() => setMapOpen(false)}>
-              {ui.close}
-            </button>
-          </div>
-          {pickedStep && (
-            <div className="sk-map-pick">
-              <span className="sk-map-state">
-                {picked === stepIndex ? ui.youAreHere : pickedState}
-                {patches.has(picked) ? ` · ${ui.inspect}` : ""}
-              </span>
-              <strong>
-                {picked}. {pickedStep.title}
-              </strong>
-              <span className="sk-map-part">{directionFor(campus.jobs[picked])?.lesson?.title[l] || campus.jobs[picked]?.parts?.[0]?.label?.[l]}</span>
-              {picked !== stepIndex &&
-                (canJump?.(picked) ? (
-                  <button type="button" className="sk-primary is-small" onClick={() => jump(picked)}>
-                    {ui.go} →
-                  </button>
-                ) : (
-                  <span className="sk-map-locked">{ui.locked}</span>
-                ))}
-            </div>
-          )}
-          <div className="sk-map-inspect">
-            <strong>
-              {ui.inspect} ({patchedList.length})
-            </strong>
-            {patchedList.length === 0 ? (
-              <p>{ui.none}</p>
-            ) : (
-              <ul>
-                {patchedList.map((index) => (
-                  <li key={index}>
-                    <button type="button" onClick={() => setPicked(index)}>
-                      {index}. {steps[index]?.title}
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
-          {onPractice && (
-            <button
-              type="button"
-              className="sk-chip"
-              onClick={() => {
-                setMapOpen(false);
-                onPractice();
-              }}
-            >
-              {ui.practice}
-            </button>
-          )}
-        </aside>
-      )}
+      {look && <LookAround place={look} spots={spots} language={language} onPick={walkTo} onBack={stepBack} />}
     </div>
   );
 }
@@ -745,6 +667,10 @@ export default function SchoolStage(props) {
     document.documentElement.classList.add("sk-lock", "sk-school");
     return () => document.documentElement.classList.remove("sk-lock", "sk-school");
   }, [enabled]);
+  // The 3D stage lifts a new account's veil itself, on its first frame.
+  useEffect(() => {
+    if (mode === "2d") useSceneVeilStore.getState().reveal();
+  }, [mode]);
   const sketchShot = useCallback(
     (shot) => onShotChange?.(shot === "story" || shot === "arrive" ? "scene" : shot),
     [onShotChange],

@@ -1,5 +1,5 @@
 import "regenerator-runtime/runtime";
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { Suspense, lazy, useCallback, useEffect, useMemo, useState } from "react";
 import { ChakraProvider, useColorMode } from "@chakra-ui/react";
 import { keyframes } from "@emotion/react";
 import Markdown from "react-markdown";
@@ -17,8 +17,10 @@ import { buildProactiveLearningPrompt, relabelProactiveLearningHeading } from ".
 import { useAdaptiveLearningGeminiChat } from "../hooks/useGeminiChat.jsx";
 import { soundManager } from "../utility/soundManager.js";
 import { newTheme } from "../App.theme.jsx";
-import { getQuestionType, isNewQuestionType } from "../utility/questionTypes.js";
+import { isNewQuestionType } from "../utility/questionTypes.js";
 import { PlayExample } from "../components/QuestionModes/PlayExample.jsx";
+import QuestionMode from "../components/QuestionModes/QuestionMode.jsx";
+import { TerminalComponent, VoiceInput } from "../App.jsx";
 import { appTheme } from "../theme.js";
 import { BottomActionBar } from "../components/BottomActionBar/BottomActionBar.jsx";
 import SurfaceModalHost from "../components/SurfaceModalHost.jsx";
@@ -26,10 +28,14 @@ import SettingsMenu from "../components/SettingsMenu/SettingsMenu.jsx";
 import { useSurfaceModalStore } from "../useSurfaceModalStore.jsx";
 import "./preview.css";
 
+const ConversationReview = lazy(() => import("../components/ConversationReview/ConversationReview.jsx"));
+const noop = () => {};
+
 // Development-only page for playing every course question in the school
 // without an account: /school?q=<index>. The action bar, its menu and every
 // modal or drawer it opens are the app's own components, wired the way the
-// course wires them. Without an account they save nothing to it. Questions
+// course wires them, and so are the answer controls. Without an account they
+// save nothing to it. Questions
 // the tutor grades in the course accept any non-empty answer here. The
 // preview's own test controls are behind the "Preview tools" tab (or `).
 
@@ -86,8 +92,8 @@ function Preview() {
   const [index, setIndex] = useState(() => Math.min(readIndex(), list.length - 1));
   const step = list[index];
   const [draft, setDraft] = useState(null);
-  const value = draft?.key === `${language}-${index}` ? draft.value : null;
-  const [typed, setTyped] = useState("");
+  const starter = step.isCode && !step.isTerminal ? step.question?.starterCode : null;
+  const value = draft?.key === `${language}-${index}` ? draft.value : (starter ?? null);
   const [isCorrect, setIsCorrect] = useState(null);
   const [isSending, setIsSending] = useState(false);
   const [feedback, setFeedback] = useState("");
@@ -95,6 +101,7 @@ function Preview() {
   const [seen, setSeen] = useState({});
   const [shot, setShot] = useState("arrive");
   const [story, setStory] = useState(null);
+  const [look, setLook] = useState(null);
   const [noteMode, setNoteMode] = useState(() => (NOTE_MODES.includes(readParam("note")) ? readParam("note") : "live"));
   const [checkIn, setCheckIn] = useState(() => (CHECK_INS.includes(readParam("checkin")) ? readParam("checkin") : null));
   const [setupDone, setSetupDone] = useState({});
@@ -108,7 +115,7 @@ function Preview() {
   const setUserLanguage = (next) => setLanguage(lang(next));
   const es = language === "es";
   const device = deviceFor(step);
-  const type = getQuestionType(step);
+  const typed = !device && typeof value === "string" ? value : "";
   const job = campus.jobs[index];
   const opening = Boolean(!demo && job?.isFirst && job.chapter !== "introduction" && !seen[`${language}-${index}`]);
 
@@ -205,11 +212,16 @@ function Preview() {
     window.history.replaceState(null, "", url);
     setIsCorrect(null);
     setFeedback("");
-    setTyped("");
     setMisses(0);
   }, [index, language]);
 
   const onChange = useCallback((next) => setDraft({ key: `${language}-${index}`, value: next }), [language, index]);
+
+  const pass = () => {
+    soundManager.play("correct");
+    setIsCorrect(true);
+    setFeedback(skillSummary(step, es));
+  };
 
   // For trying every station: window.__solve() answers the question right.
   useEffect(() => {
@@ -219,19 +231,16 @@ function Preview() {
       if (device) {
         setDraft({ key: `${language}-${index}`, value: device === "scanner" && !Array.isArray(authored) ? [authored] : authored });
       } else {
-        setTyped(typeof authored === "string" ? authored : "");
+        setDraft({ key: `${language}-${index}`, value: typeof authored === "string" ? authored : "" });
       }
       clearTimeout(timer);
-      timer = setTimeout(() => {
-        setIsCorrect(true);
-        setFeedback(skillSummary(step, es));
-      }, 50);
+      timer = setTimeout(pass, 50);
     };
     return () => {
       clearTimeout(timer);
       delete window.__solve;
     };
-  }, [step, device, language, index, es]);
+  }, [step, device, language, index, es]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     if (!demo || step.isStudyGuide || shot !== "work" || isCorrect) return;
@@ -243,10 +252,9 @@ function Preview() {
 
   const check = () => {
     if (!ready || isSending || isCorrect === true) return;
-    setIsSending(true);
-    setIsCorrect(null);
-    setTimeout(() => {
+    const grade = () => {
       const ok = device ? checkAnswer(step, value) : typed.trim().length > 0;
+      soundManager.play(ok ? "correct" : "incorrect");
       setIsSending(false);
       setIsCorrect(ok);
       if (!ok) setMisses((count) => count + 1);
@@ -257,7 +265,16 @@ function Preview() {
             ? "Vista previa: en el curso, tu tutor califica esta respuesta."
             : "Preview: in the course, your tutor grades this answer.",
       );
-    }, 700);
+    };
+    // As in the course: the school grades its own puzzles at once, and only
+    // the answers that go to the tutor take a moment.
+    if (device) {
+      grade();
+      return;
+    }
+    setIsSending(true);
+    setIsCorrect(null);
+    setTimeout(grade, 700);
   };
 
   const next = () => goTo(Math.min(list.length - 1, index + 1));
@@ -274,23 +291,64 @@ function Preview() {
   const openSurfaceModal = (kind, payload) => useSurfaceModalStore.getState().openActionModal(kind, payload);
   const openLearn = () => useSurfaceModalStore.getState().openLearnModal({ step, userLanguage: language });
 
-  const standIn = (
-    <div className="lp-standin">
-      <p>
-        {es
-          ? "En el curso, aquí aparece el editor completo (voz, código, terminal o conversación)."
-          : "In the course, the full editor appears here (voice, code, terminal or conversation)."}
-      </p>
-      <textarea
-        value={typed || (["codeWriting", "fixBug", "refactoring"].includes(type) ? step.question?.starterCode ?? "" : typed)}
-        onChange={(event) => setTyped(event.target.value)}
-        spellCheck={false}
-        rows={["codeWriting", "fixBug", "refactoring"].includes(type) ? 7 : 3}
-        placeholder={es ? "Escribe aquí" : "Type here"}
-      />
-    </div>
+  // The course's own answer controls, voice request included.
+  const answerProps = {
+    useVoice: true,
+    resetVoiceState: false,
+    stopListening: false,
+    setFeedback,
+    resetFeedbackMessages: noop,
+    step,
+    userLanguage: language,
+    currentStep: index,
+  };
+  const renderTypedInput = ({ kind, height, input, voice, ...field }) => (
+    <VoiceInput
+      {...answerProps}
+      {...field}
+      isCodeEditor={kind === "code"}
+      isSingleLineText={kind === "line"}
+      editorHeight={height}
+      customInput={input}
+      voiceAdapter={voice}
+    />
   );
-
+  const answerKey = `${language}-${index}`;
+  const answerControl = step.isStudyGuide ? (
+    <QuestionText text={step.question?.questionText} />
+  ) : step.isTerminal ? (
+    <TerminalComponent {...answerProps} key={answerKey} inputValue={typed} setInputValue={onChange} isSending={isSending} isTerminal />
+  ) : step.isConversationReview ? (
+    <Suspense fallback={null}>
+      <ConversationReview
+        key={answerKey}
+        steps={courseSteps}
+        step={step}
+        userLanguage={language}
+        onSubmit={pass}
+        renderTypedInput={renderTypedInput}
+      />
+    </Suspense>
+  ) : isNewQuestionType(step) ? (
+    <QuestionMode
+      key={answerKey}
+      step={step}
+      value={value}
+      onChange={onChange}
+      userLanguage={language}
+      renderTypedInput={renderTypedInput}
+    />
+  ) : (
+    <VoiceInput
+      {...answerProps}
+      key={answerKey}
+      value={typed}
+      onChange={onChange}
+      isCodeEditor={Boolean(step.isCode)}
+      isSingleLineText={Boolean(step.isSingleLineText)}
+      isTextInput={Boolean(step.isText)}
+    />
+  );
 
   return (
     <div className="lp-page">
@@ -300,8 +358,9 @@ function Preview() {
         steps={list}
         stepIndex={index}
         language={language}
-        value={value}
+        value={device ? value : null}
         onChange={onChange}
+        renderTypedInput={renderTypedInput}
         isCorrect={isCorrect}
         isSending={isSending}
         onToggleClassic={() => window.alert(es ? "En el curso, esto abre la vista clásica." : "In the course, this opens the classic view.")}
@@ -334,7 +393,7 @@ function Preview() {
         answer={device ? value : typed}
         onJump={(target) => goTo(target)}
         canJump={() => true}
-        onPractice={() => window.alert(es ? "En el curso, esto genera una pregunta de práctica." : "In the course, this makes a practice question.")}
+        onLookAction={setLook}
         example={
           (step.showPreview || step.question?.showPreview) &&
           (device || !isNewQuestionType(step)) &&
@@ -343,16 +402,10 @@ function Preview() {
           ) : null
         }
       >
-        {step.isStudyGuide ? (
-          <div className="lp-standin">
-            <p><QuestionText text={step.question?.questionText} /></p>
-          </div>
-        ) : (
-          standIn
-        )}
+        {answerControl}
       </SchoolStage>
 
-      {shot !== "map" && shot !== "scene" && (
+      {shot !== "look" && shot !== "scene" && (
         <BottomActionBar
           currentStep={index}
           step={step}
@@ -368,7 +421,15 @@ function Preview() {
           incorrectAttempts={misses}
           isSending={isSending}
           submitDisabled={!ready || shot === "arrive"}
-          primaryAction={story}
+          primaryAction={
+            story ||
+            (opening && !checkIn
+              ? {
+                  label: es ? "Comenzar capítulo" : "Start chapter",
+                  onClick: () => setSeen({ ...seen, [`${language}-${index}`]: true }),
+                }
+              : null)
+          }
           chapterMetricLabel={job?.chapter === "tutorial" ? "Tutorial" : job?.chapter ? `${es ? "Capítulo" : "Chapter"} ${job.chapter}` : ""}
           streak={3}
           goalCount={1}
@@ -381,11 +442,12 @@ function Preview() {
           handleLearnClick={openLearn}
           handleModalCheck={(run) => run?.()}
           openSurfaceModal={openSurfaceModal}
-          interval={2880}
+          interval={1440}
           showLearnSparkles={sparkles}
           learnSparkleFloat={learnSparkleFloat}
           handleSelfPacedSettingsSaved={() => {}}
           record={isCorrect === true ? record : null}
+          onSeeSchool={look?.onClick}
         />
       )}
       <SurfaceModalHost />

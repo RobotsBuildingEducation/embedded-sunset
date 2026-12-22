@@ -1,8 +1,11 @@
 import React from "react";
-import { Boil, box, dot, oval, pen, penCurve, scribbleEl, shape } from "./Ink.jsx";
+import { CAST } from "./cast.js";
+import { Boil, box, inkPath, oval, pen, penCurve, scribbleEl, shape } from "./Ink.jsx";
+import { curve } from "./sketch.js";
 
-// The crew, drawn in pen. Sprout comes from the original sketch: a monitor
-// with big oval eyes and a flower growing out of its antenna.
+// The crew, drawn in pen. Sprout has the same head everywhere: a wide pill
+// visor with two lights set well apart and a flower on top, as on the 3D
+// model (three/robots.js).
 
 const MOODS = ["idle", "talk", "happy", "sad", "think", "work"];
 const safeMood = (mood) => (MOODS.includes(mood) ? mood : "idle");
@@ -43,22 +46,56 @@ function mouth(rnd, x, y, mood, width = 8) {
 
 /* ------------------------------------------------------------------ Sprout */
 
+// Sprout's visor, centered on x, y. Its note draws the head alone; the
+// whole robot wears the same one.
+export function SproutVisor({ x, y, w, mood, blinks = false }) {
+  const h = w * 0.286;
+  return (
+    <>
+      <rect x={x - w / 2} y={y - h / 2} width={w} height={h} rx={h * 0.464} fill="#141c32" stroke="#356080" strokeWidth={w * 0.0255} />
+      <g className={blinks ? "sk-face" : undefined} style={{ transformOrigin: `${x}px ${y}px` }}>
+        <SignalEyes left={x - w * 0.214} right={x + w * 0.214} y={y} rx={w * 0.059} mood={mood} />
+      </g>
+    </>
+  );
+}
+
+// The head leans with its right side up, like HEAD.tilt in three/robots.js.
+const HEAD = { x: 60, y: 78, w: 104, h: 30, tilt: -4 };
+
+// Points along the straight sides keep the pen from swinging wide where they
+// meet the round ends.
+function pillOutline(rnd, x, y, w, h) {
+  const r = h / 2;
+  const flat = w - h;
+  const half = (side) => [
+    ...Array.from({ length: 7 }, (_, i) => {
+      const a = (i / 6 - 0.5) * Math.PI;
+      return [x + side * (flat / 2 + Math.cos(a) * r), y + side * Math.sin(a) * r];
+    }),
+    ...[0.12, 0.5, 0.88].map((t) => [x + side * flat * (0.5 - t), y + side * r]),
+  ];
+  return curve([...half(1), ...half(-1)], rnd, { closed: true, rough: 0.5 });
+}
+
 function sproutArt(mood, reaching) {
   return (rnd) => {
     const sad = mood === "sad";
-    const flower = sad ? [40, 32] : [66, 10];
+    const { x, y, w, h } = HEAD;
+    const top = y - h / 2;
+    const flower = sad ? [34, 42] : [73, 27];
     const stem = sad
       ? [
-          [60, 44],
-          [58, 32],
-          [50, 26],
-          [42, 30],
+          [63, top + 2],
+          [58, 48],
+          [48, 39],
+          [37, 40],
         ]
       : [
-          [60, 44],
-          [57, 32],
-          [62, 20],
-          [66, 12],
+          [63, top + 2],
+          [60, 50],
+          [66, 38],
+          [72, 29],
         ];
     const petals = [];
     for (let i = 0; i < 5; i += 1) {
@@ -67,19 +104,7 @@ function sproutArt(mood, reaching) {
       petals.push(...oval(rnd, flower[0] + Math.cos(a) * 7.5, flower[1] + Math.sin(a) * 7.5 + droop, 5.2, 4.2, "pink"));
     }
     return [
-      <g key="flower" className="sk-flower">
-        {penCurve(rnd, stem, "sk-stem")}
-        {penCurve(rnd, [[59, 36], [52, 30], [50, 34]], "sk-stem")}
-        {petals}
-        {oval(rnd, flower[0], flower[1] + (sad ? 2 : 0), 4.2, 4.2, "yellow")}
-      </g>,
-      <g key="arms" className="sk-arms">
-        {penCurve(rnd, [[17, 86], [6, 98], [9, 114]], "sk-arm")}
-        {oval(rnd, 9, 116, 3, 3, "yellow")}
-        {!reaching && penCurve(rnd, [[103, 86], [114, 98], [111, 114]], "sk-arm")}
-        {!reaching && oval(rnd, 111, 116, 3, 3, "yellow")}
-      </g>,
-      ...box(rnd, 54, 112, 12, 10, "steel"),
+      ...box(rnd, 55, y, 10, 44, "steel"),
       ...shape(
         rnd,
         [
@@ -101,13 +126,21 @@ function sproutArt(mood, reaching) {
           {pen(rnd, [[76, 140], [88, 140]], "sk-thin sk-light")}
         </g>
       </g>,
-      ...box(rnd, 15, 42, 90, 72, "bezel", { round: 12, gap: 0 }),
-      ...box(rnd, 23, 50, 74, 56, "screen", { round: 8 }),
-      pen(rnd, [[30, 58], [40, 54]], "sk-glare"),
-      <g key="face" className="sk-face">
-        <SignalEyes left={47} right={73} y={76} rx={7} mood={mood} />
-        {mouth(rnd, 60, 97, mood, 7)}
-        {mood === "think" && [dot(52, 99, 1.8), dot(60, 99, 1.8), dot(68, 99, 1.8)]}
+      <g key="arms" className="sk-arms">
+        {penCurve(rnd, [[12, 86], [0, 98], [5, 114]], "sk-arm")}
+        {oval(rnd, 5, 116, 3, 3, "yellow")}
+        {!reaching && penCurve(rnd, [[108, 80], [120, 93], [115, 110]], "sk-arm")}
+        {!reaching && oval(rnd, 115, 112, 3, 3, "yellow")}
+      </g>,
+      <g key="head" transform={`rotate(${HEAD.tilt} ${x} ${y})`}>
+        <g className="sk-flower">
+          {penCurve(rnd, stem, "sk-stem")}
+          {!sad && penCurve(rnd, [[61, 53], [54, 47], [52, 51]], "sk-stem")}
+          {petals}
+          {oval(rnd, flower[0], flower[1] + (sad ? 2 : 0), 4.2, 4.2, "yellow")}
+        </g>
+        <SproutVisor x={x} y={y} w={w} mood={mood} blinks />
+        {inkPath(pillOutline(rnd, x, y, w + 3, h + 3))}
       </g>,
     ];
   };
@@ -118,9 +151,9 @@ export function Sprout({ mood = "idle", size = 120, className = "", reaching = f
   return (
     <svg
       className={`sk-robot sk-sprout is-${m}` + (className ? " " + className : "")}
-      viewBox="-6 -6 132 160"
+      viewBox="-6 8 132 146"
       width={size}
-      height={(size * 160) / 132}
+      height={(size * 146) / 132}
       role="img"
       aria-label={title}
     >
@@ -131,7 +164,7 @@ export function Sprout({ mood = "idle", size = 120, className = "", reaching = f
 
 /* -------------------------------------------------------------------- crew */
 
-const hoistArt = (mood) => (rnd) => [
+const haulerArt = (mood) => (rnd) => [
   ...box(rnd, 12, 134, 96, 22, "steel", { round: 10, gap: 5 }),
   ...[26, 48, 72, 94].flatMap((x) => oval(rnd, x, 145, 6.5, 6.5, "night")),
   pen(rnd, [[78, 96], [108, 18]], "sk-bold"),
@@ -146,7 +179,7 @@ const hoistArt = (mood) => (rnd) => [
   ...mouth(rnd, 80, 124, mood, 5),
 ];
 
-const stencilArt = (mood) => (rnd) => [
+const printerArt = (mood) => (rnd) => [
   pen(rnd, [[42, 136], [40, 156]], "sk-bold"),
   pen(rnd, [[78, 136], [80, 156]], "sk-bold"),
   ...box(rnd, 30, 154, 18, 6, "night"),
@@ -182,7 +215,7 @@ const stencilArt = (mood) => (rnd) => [
   ),
 ];
 
-const pixelArt = (mood) => (rnd) => [
+const painterArt = (mood) => (rnd) => [
   ...oval(rnd, 60, 150, 12, 12, "night"),
   pen(rnd, [[60, 136], [60, 142]], "sk-bold"),
   pen(rnd, [[42, 98], [26, 116]], "sk-arm"),
@@ -202,7 +235,7 @@ const pixelArt = (mood) => (rnd) => [
   ...mouth(rnd, 60, 70, mood, 6),
 ];
 
-const relayArt = (mood) => (rnd) => [
+const courierArt = (mood) => (rnd) => [
   pen(rnd, [[46, 136], [44, 156]], "sk-bold"),
   pen(rnd, [[74, 136], [76, 156]], "sk-bold"),
   ...box(rnd, 34, 154, 16, 6, "night"),
@@ -225,7 +258,7 @@ const relayArt = (mood) => (rnd) => [
   ...mouth(rnd, 60, 78, mood, 6),
 ];
 
-const voltArt = (mood) => (rnd) => [
+const powerArt = (mood) => (rnd) => [
   penCurve(rnd, [[86, 118], [104, 126], [110, 146]], "sk-bold"),
   ...box(rnd, 102, 146, 14, 11, "steel"),
   pen(rnd, [[106, 157], [106, 164]], "sk-bold"),
@@ -243,21 +276,65 @@ const voltArt = (mood) => (rnd) => [
   ...mouth(rnd, 60, 96, mood, 6),
 ];
 
-const CREW_ART = { hoist: hoistArt, stencil: stencilArt, pixel: pixelArt, relay: relayArt, volt: voltArt };
+// Builders without a portrait of their own share a body. What they stand on
+// or fly with, and their color, still tell them apart.
+const builderArt = (tone, legs) => (mood) => (rnd) => [
+  ...(legs === "rotor"
+    ? [
+        pen(rnd, [[22, 40], [98, 40]], "sk-bold"),
+        ...oval(rnd, 22, 36, 20, 5, "paper"),
+        ...oval(rnd, 98, 36, 20, 5, "paper"),
+        pen(rnd, [[60, 122], [60, 146]], "sk-bold"),
+        penCurve(rnd, [[60, 146], [52, 154], [60, 160], [67, 152]], "sk-bold"),
+      ]
+    : legs === "feet"
+      ? [
+          penCurve(rnd, [[30, 108], [8, 116], [10, 146]], "sk-bold"),
+          penCurve(rnd, [[90, 108], [112, 116], [110, 146]], "sk-bold"),
+          ...oval(rnd, 10, 150, 7, 5, "night"),
+          ...oval(rnd, 110, 150, 7, 5, "night"),
+          pen(rnd, [[60, 52], [60, 4]], "sk-bold"),
+        ]
+      : [
+          ...box(rnd, 14, 128, 92, 20, "steel", { round: 9, gap: 6 }),
+          ...oval(rnd, 32, 148, 9, 9, "night"),
+          ...oval(rnd, 60, 148, 9, 9, "night"),
+          ...oval(rnd, 88, 148, 9, 9, "night"),
+        ]),
+  ...box(rnd, 24, 50, 72, legs === "rotor" ? 72 : 78, tone, { gap: 10, round: 12 }),
+  ...box(rnd, 32, 62, 56, 32, "screen", { round: 9 }),
+  <SignalEyes key="lights" left={48} right={72} y={78} rx={6.5} mood={mood} />,
+  ...mouth(rnd, 60, 106, mood, 6),
+];
 
-export function CrewBot({ crew = "hoist", mood = "idle", size = 110, className = "" }) {
+// Keyed by fleet letter.
+const CREW_ART = {
+  B: haulerArt,
+  I: printerArt,
+  F: painterArt,
+  C: courierArt,
+  V: powerArt,
+  P: builderArt("orange", "wheels"),
+  M: builderArt("blue", "wheels"),
+  W: builderArt("cyan", "feet"),
+  H: builderArt("orange", "rotor"),
+  S: builderArt("purple", "rotor"),
+  G: builderArt("cyan", "rotor"),
+};
+
+export function CrewBot({ crew = "B", mood = "idle", size = 110, className = "" }) {
   if (crew === "sprout" || !CREW_ART[crew]) return <Sprout mood={mood} size={size} className={className} />;
   const m = safeMood(mood);
   return (
     <svg
-      className={`sk-robot sk-crew sk-${crew} is-${m}` + (className ? " " + className : "")}
+      className={`sk-robot sk-crew is-${m}` + (className ? " " + className : "")}
       viewBox="-4 -4 130 172"
       width={size}
       height={(size * 172) / 130}
       role="img"
-      aria-label={crew}
+      aria-label={CAST[crew].name}
     >
-      <Boil seed={crew.length * 97 + 5} depKey={crew + m} art={CREW_ART[crew](m)} />
+      <Boil seed={crew.charCodeAt(0) * 7 + 5} depKey={crew + m} art={CREW_ART[crew](m)} />
     </svg>
   );
 }

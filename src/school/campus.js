@@ -264,12 +264,12 @@ for (const floor of [0, 1]) {
     rooms.push({ x: COLS[i] + 9, y: top, w: 242, h: (floor === 0 ? slabTop : L1 - 14) - top, floor, i });
   }
 }
-const roomName = (room) =>
-  L(
-    `${room.floor === 0 ? "ground" : "upper"} classroom ${room.i + 1}`,
-    `el aula ${room.i + 1} de ${room.floor === 0 ? "la planta baja" : "arriba"}`,
-  );
-// "del aula 1 de la planta baja", not "de el aula".
+// The numbers over the doors: 101 to 104 downstairs, 201 to 204 upstairs.
+const roomName = (room) => {
+  const number = 101 + room.i + 100 * room.floor;
+  return L(`room ${number}`, `el aula ${number}`);
+};
+// "del aula 101", not "de el aula".
 const ofRoom = (room) => "d" + roomName(room).es;
 
 const desk = (x, y) => [
@@ -695,7 +695,7 @@ const OPENING = [
       [TOWER.x + TOWER.w / 2, TOWER.top - 150],
     ], "ink", 2),
   ]),
-  part("flag", L("the main-branch flag", "la bandera de la rama main"), [
+  part("flag", L("the school flag", "la bandera de la escuela"), [
     poly(
       [
         [TOWER.x + TOWER.w / 2, TOWER.top - 150],
@@ -705,7 +705,7 @@ const OPENING = [
       "green",
       6,
     ),
-    text(TOWER.x + TOWER.w / 2 + 22, TOWER.top - 130, "main", 10),
+    text(TOWER.x + TOWER.w / 2 + 22, TOWER.top - 130, "RO.B.E", 9),
   ]),
   ...[
     [MID, G + 26],
@@ -887,6 +887,15 @@ export function buildCampus(courseSteps = []) {
 export function wingBox(campus, chapter) {
   const boxes = campus.parts.filter((p) => p.chapter === chapter && !p.spare).map((p) => p.box);
   return boxes.length ? union(boxes) : { x: 0, y: 0, w: WORLD.width, h: WORLD.height };
+}
+
+// The buildings one can look at up close, and what stands of each by a job.
+const BUILDINGS = { workshop: ["tutorial"], hall: ["1", "2", "3"], office: ["4"] };
+export function standingBuildings(campus, upTo) {
+  return Object.entries(BUILDINGS).flatMap(([id, chapters]) => {
+    const boxes = campus.parts.filter((p) => p.index <= upTo && !p.spare && chapters.includes(String(p.chapter))).map((p) => p.box);
+    return boxes.length ? [{ id, box: union(boxes) }] : [];
+  });
 }
 
 /* --------------------------------------------------------------- camera */

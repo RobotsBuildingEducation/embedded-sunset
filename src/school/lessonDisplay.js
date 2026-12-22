@@ -204,20 +204,10 @@ function terminal(p, f, history) {
   rect(51, y - 17, 24, 44, gold, 2);
 }
 
-function pipeline(p, f, history, id) {
+function pipeline(p, f, history) {
   const { rect, text, path, dot, tick } = p;
   const { index, phase } = f;
-  const branch = id === 142;
-  const pts = history.map((_, i) => [138 + (i * 684) / (history.length - 1), branch && i === 0 ? 156 : 238]);
-  if (branch)
-    path(
-      [
-        [58, 238],
-        [898, 238],
-      ],
-      slate,
-      12,
-    );
+  const pts = history.map((_, i) => [138 + (i * 684) / (history.length - 1), 238]);
   pts.forEach(([x, y], i) => {
     const from = i ? pts[i - 1] : [58, 238];
     const k = i === index ? limit(phase * 2) : i < index ? 1 : 0;
@@ -231,11 +221,11 @@ function pipeline(p, f, history, id) {
   text(f.value, 480, 405, 47, mint, 492);
 }
 
-function service(p, f, history, id) {
+function service(p, f, history) {
   const { index, phase, label, value, accent, es } = f;
   const { rect, text, path, dot } = p;
   // A request travels toward the office, its reply travels back.
-  const returning = index === history.length - 1 || (id === 109 && index === 1);
+  const returning = index === history.length - 1;
   const fraction = limit(phase * 1.8);
   const x = 213 + 534 * (returning ? 1 - fraction : fraction);
   path(
@@ -340,29 +330,16 @@ function cards(p, f, history, id) {
     const y = 196 + (old === -1 ? 44 * (1 - t) : 0);
     const key = all.indexOf(item);
     const tone = [gold, mint, sky, "#ffafa1"][key % 4];
-    if (id === 47 || id === 104) {
-      // A record carries an attendance flag. map leaves only its name.
-      const present = item !== history[0].value.split(" · ")[1];
-      const collected = index === 2 ? limit(phase * 2) : 0;
-      rect(x - 118, y + 67 * collected, 236, 222 - 134 * collected, cream, 18);
-      if (!collected) {
-        person(p, x, y + 62, 41, tone);
-        dot(x + 71, y + 35, 19, present ? "#067964" : "#ab3046");
-        text(present ? "✓" : "×", x + 71, y + 35, 27, cream, 34);
-      }
-      text(item, x, y + 160 - 49 * collected, 44, navy, 213);
-      return;
-    }
     const note = kind === "notice";
     rect(x - 118, y, 236, 222, note ? tone : cream, 18);
     if (note) {
       dot(x, y + 27, 11, navy);
       rect(x - 60, y + 63, 120, 9, navy, 4);
       rect(x - 60, y + 86, 85, 9, navy, 4);
-    } else if (id === 97 || id === 68 || id === 89) {
+    } else {
       rect(x - 61, y + 34, 122, 70, tone, 10);
       text("#" + (key + 1), x, y + 69, 37, navy);
-    } else person(p, x, y + 68, 43, tone);
+    }
     text(item, x, y + 160, 44, navy, 213);
   });
 }
@@ -380,13 +357,9 @@ function app(p, f, history, id) {
   }
   if (kind === "form") {
     text(label, 480, 193, 45, navy, 706);
-    const button = [59, 79, 85].includes(id);
-    rect(122, 256, 716, 116, button ? navy : "#dceef3", 23);
+    rect(122, 256, 716, 116, "#dceef3", 23);
     if (!value) rect(152, 285, 6, 58, navy);
-    if (id === 59 && index === 0) {
-      ctxFocus(p, 110, 244, 740, 140);
-    }
-    text(value, 480, 315, 49, button ? cream : navy, 640);
+    text(value, 480, 315, 49, navy, 640);
     if (f.signal === "pass") tick(847, 316, 24, "#027d63");
   } else if (kind === "schedule" || kind === "timer") {
     const angle = kind === "timer" ? (Math.min(2, index + phase) * Math.PI) / 30 : (index + phase) * Math.PI * 0.54;
@@ -413,7 +386,7 @@ function app(p, f, history, id) {
     text("×", 763, 179, 43, navy, 41);
     if (index === 0) {
       rect(233, 219, 494, 63, ice, 13);
-      text("maya@school.edu", 480, 251, 34, navy, 446);
+      text("test@school.edu", 480, 251, 34, navy, 446);
       rect(295, 307, 370, 75, "#137b74", 13);
       text(value, 480, 346, 37, cream, 312);
     } else if (index === 1) {
@@ -423,23 +396,8 @@ function app(p, f, history, id) {
         text(row, 480, 258 + i * 90, 38, navy, 457);
       });
     } else {
-      rect(237, 222, 486, 163, sky, 12);
-      dot(622, 262, 27, gold);
-      for (let i = 0; i < 3; i++) person(p, 357 + i * 90, 312, 41, [mint, cream, gold][i]);
+      classroomPhoto(p, 237, 222, 486, 163);
     }
-  } else if (id === 88) {
-    const x = 150 + 330 * (index > 1 ? 1 : index === 1 ? limit(phase * 2) : 0);
-    const y = 202 + 78 * (index === 2 ? limit(phase * 2) : 0);
-    rect(x - 62, y - 62, 124, 124, gold, 10);
-    for (const s of [-1, 1])
-      path(
-        [
-          [x - s * 48, y - 48],
-          [x + s * 48, y + 48],
-        ],
-        navy,
-      );
-    text(label, 480, 403, 35, navy);
   } else if (id === 66) {
     const gap = index === 0 ? 175 : 175 + 114 * (index === 1 ? limit(phase * 2) : 1);
     rect(74, 161, 812, 130, navy, 19);
@@ -458,30 +416,49 @@ function app(p, f, history, id) {
     });
   } else {
     const photo = id === 60 || id === 65;
-    if (id === 76) {
-      for (let i = 0; i < 2; i++) {
-        rect(106 + i * 386, 147, 356, 83, index === i ? navy : ice, 16);
-        text(history[i].label, 284 + i * 386, 190, 40, index === i ? cream : navy);
-      }
-    } else if (photo) {
+    if (photo) {
       const w = id === 65 ? 740 - 395 * limit((index + phase) / 2) : 395;
-      rect(480 - w / 2, 139, w, 166, sky, 12);
-      dot(480 + w * 0.33, 184, 29, gold);
-      for (let i = 0; i < 3; i++) {
-        const x = 480 + (i - 1) * w * 0.255;
-        dot(x, 224, 31, navy);
-        for (const s of [-1, 1]) rect(x + s * 22 - 21, 253, 42, 44, i === 1 ? mint : cream, 6);
-      }
+      classroomPhoto(p, 480 - w / 2, 139, w, 166);
     } else text(label, 480, 206, 49, "#476180", 750);
     text(value, 480, photo ? 377 : 324, 52, navy, 772);
   }
 }
 
-function ctxFocus(p, x, y, w, h) {
-  for (const s of [0, 1]) {
-    p.rect(x, y + s * h, w, 6, "#009f97");
-    p.rect(x + s * w, y, 6, h, "#009f97");
-  }
+// Room 101 the day it was finished: a board, a window and two rows of desks.
+// Nobody is in the picture, because nobody has moved in yet.
+function classroomPhoto({ rect, path }, x, y, w, h) {
+  rect(x, y, w, h, "#ffe2ad", 12);
+  rect(x, y + h * 0.72, w, h * 0.28, "#d99a68", 12);
+  rect(x, y + h * 0.72, w, h * 0.1, "#d99a68");
+  rect(x + w * 0.27, y + h * 0.1, w * 0.46, h * 0.36, "#2a5d58", 7);
+  path(
+    [
+      [x + w * 0.34, y + h * 0.23],
+      [x + w * 0.52, y + h * 0.23],
+    ],
+    cream,
+    5,
+  );
+  path(
+    [
+      [x + w * 0.34, y + h * 0.34],
+      [x + w * 0.6, y + h * 0.34],
+    ],
+    cream,
+    5,
+  );
+  rect(x + w * 0.79, y + h * 0.1, w * 0.15, h * 0.36, sky, 6);
+  rect(x + w * 0.86, y + h * 0.1, w * 0.014, h * 0.36, cream);
+  for (const [row, scale] of [
+    [0.6, 0.84],
+    [0.82, 1],
+  ])
+    for (const i of [-1, 0, 1]) {
+      const at = x + w * (0.5 + i * 0.29 * scale);
+      const wide = w * 0.2 * scale;
+      rect(at - wide / 2, y + h * row, wide, h * 0.075, "#8a4f3d", 4);
+      for (const s of [-1, 1]) rect(at + s * wide * 0.38 - 3, y + h * row, 6, h * 0.15, "#8a4f3d");
+    }
 }
 
 export function drawLesson(ctx, lesson, frame, id) {
@@ -508,10 +485,10 @@ export function drawLesson(ctx, lesson, frame, id) {
       break;
     case "git":
     case "deploy":
-      pipeline(p, f, history, id);
+      pipeline(p, f, history);
       break;
     case "service":
-      service(p, f, history, id);
+      service(p, f, history);
       break;
     case "record":
     case "account":

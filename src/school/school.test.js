@@ -1,8 +1,14 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import fs from "node:fs";
 import { ellipse, hashSeed, hatchSegments, line, random } from "./sketch.js";
 import { WINGS_PARTS, buildCampus, cameraFor, chapterKey, overviewCamera, WORLD } from "./campus.js";
-import { CREW, PROLOGUE, STORYBOARDS, TOOLS, WINGS, crewLine, fill, toolFor } from "./story.js";
+import { CAST, LINEUPS, speakerFor } from "./cast.js";
+import { directionFor, directions } from "./jobs.js";
+import { OPENERS, PROLOGUE, STORYBOARDS, TOOLS, WINGS, doneLine, fill, toolFor } from "./story.js";
+import { teamFor } from "./teams.js";
+import { lineFor, reactionFor, talking } from "./gestures.js";
+import { WORK_SOUNDS, workNote } from "./workSounds.js";
 import { checkAnswer, deviceFor, diagnose, initialValue, isReady, LOCAL_MISS_TYPES } from "./devices.js";
 import { markMiss, markRepaired, readPatches, readSchoolPreference, writeSchoolPreference } from "./progress.js";
 import { QUESTION_TYPE_DEFINITIONS } from "../utility/questionTypes.js";
@@ -104,23 +110,96 @@ test("every question type is a tool with copy in both languages", () => {
   }
 });
 
-test("every wing has a crew member, a story and lines in both languages", () => {
+test("every wing has a crew, an opening line, a story and lines in both languages", () => {
   for (const key of ["tutorial", "1", "2", "3", "4", "5"]) {
     const wing = WINGS[key];
-    assert.ok(CREW[wing.crew], key);
+    assert.ok(LINEUPS[key].every((role) => CAST[role]), key);
+    assert.ok(OPENERS[key].en && OPENERS[key].es, `${key} opening line`);
     assert.ok(wing.name.en && wing.name.es);
     assert.equal(STORYBOARDS[key].length, 3);
+    for (const panel of STORYBOARDS[key]) {
+      assert.ok(panel.title?.en && panel.title?.es, `${key} storyboard title`);
+      assert.ok(panel.en && panel.es, `${key} storyboard body`);
+    }
     for (const language of ["en", "es"]) {
-      for (const kind of ["brief", "success", "miss"]) {
-        const text = crewLine(kind, wing.crew, language, "seed", { part: "the door" });
-        assert.ok(text.length > 5, `${key} ${kind} ${language}`);
+      for (const role of ["sprout", ...LINEUPS[key]]) {
+        const text = doneLine(role, language, "seed", { part: "the door" });
+        assert.ok(text.length > 5, `${key} ${role} ${language}`);
         assert.ok(!/\{\w+\}/.test(text), "no unfilled placeholders");
       }
     }
   }
   assert.ok(PROLOGUE.every((beat) => beat.en && beat.es));
   assert.equal(fill("{Part} and {part}", { part: "the door" }), "The door and the door");
-  assert.equal(crewLine("brief", "sprout", "en", "x", { part: "the floor" }, 0), "Our workshop needs the floor. This tool comes first.");
+});
+
+const order = ["tutorial", "1", "2", "3", "4", "5"];
+const school = order
+  .flatMap((chapter) => directions[chapter].map((_, position, all) => ({ chapter, position, isLast: position === all.length - 1 })))
+  .map((job, i) => ({ ...job, index: i + 1 }));
+
+test("whoever speaks at a job is a robot the learner can see working on it", () => {
+  for (const job of school) {
+    const role = speakerFor(job);
+    assert.ok(CAST[role]?.name, `${job.index} has a speaker`);
+    assert.ok(WORK_SOUNDS[role], `${CAST[role].name} has a tool that makes a sound`);
+    for (const language of ["en", "es"])
+      if (role !== "sprout")
+        assert.notEqual(doneLine(role, language, "a", {}), doneLine("sprout", language, "a", {}), `${CAST[role].name} has its own last word`);
+    if (directionFor(job).lesson) assert.ok(["G", "C", "V"].includes(role), `${job.index} is run by its operator`);
+    else if (job.index === 149) assert.equal(role, "sprout", "Sprout opens the school");
+    else assert.ok(teamFor(job.index).includes(role), `${job.index} is on the team`);
+  }
+});
+
+test("the crew never stays indoors for more than two lessons in a row, and each chapter keeps building", () => {
+  let run = 0;
+  const built = {};
+  for (const job of school) {
+    const indoors = Boolean(directionFor(job).lesson);
+    run = indoors ? run + 1 : 0;
+    assert.ok(run <= 2, `${job.index} is lesson ${run} in a row`);
+    (built[job.chapter] ??= []).push(!indoors);
+    if (job.isLast) assert.ok(!indoors, `chapter ${job.chapter} ends on the site`);
+  }
+  for (const [chapter, jobs] of Object.entries(built))
+    assert.ok(jobs.filter(Boolean).length / jobs.length >= 0.4, `chapter ${chapter} builds enough`);
+});
+
+test("nobody moves in before opening day", () => {
+  for (const job of school.slice(0, -1)) {
+    const { en, es } = directionFor(job);
+    assert.ok(!/first class is waiting|they’re here/i.test(en), `${job.index} en`);
+    assert.ok(!/ya llegaron/i.test(es), `${job.index} es`);
+  }
+});
+
+test("robots act out their lines without a sound", () => {
+  const line = lineFor("sprout", "The floor comes first. Can you count the tiles, please?");
+  assert.ok(talking(line, line.started + line.pace / 2) > 0.5, "it moves while the line is written");
+  assert.equal(talking(line, line.started - 1), 0);
+  assert.equal(talking(line, line.started + line.length + 1), 0, "and stops with it");
+  assert.equal(talking(null, 0), 0);
+  assert.ok(lineFor("B", "x".repeat(900)).length <= 3400, "a long line does not nod forever");
+  assert.ok(reactionFor("B", 300).started > performance.now(), "a reaction can wait its turn");
+  // Nothing a robot says goes to the sound library.
+  const source = fs.readFileSync(new URL("./gestures.js", import.meta.url), "utf8");
+  assert.doesNotMatch(source, /soundManager/);
+});
+
+test("every robot's tool has its own working note", () => {
+  const seen = new Map();
+  for (const role of Object.keys(CAST)) {
+    const sound = WORK_SOUNDS[role];
+    const print = JSON.stringify([sound.synth, sound.options, sound.base, sound.climb]);
+    assert.ok(!seen.has(print), `${role} and ${seen.get(print)} sound the same`);
+    seen.set(print, role);
+    for (let i = 0; i < 9; i += 1) {
+      const { midi, ms } = workNote(role, i);
+      assert.ok(midi >= 58 && midi < 112 && ms >= 40 && ms < 200, `${role} step ${i}`);
+    }
+  }
+  assert.equal(workNote("nobody", 0), null);
 });
 
 /* -------------------------------------------------------------- tools */

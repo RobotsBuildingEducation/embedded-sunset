@@ -404,6 +404,61 @@ class SoundManager {
     return synth;
   }
 
+  // === WORKING NOTES ===
+  // One note on a robot's own instrument (see school/workSounds.js): a Tone
+  // synth, then an optional filter and effects. Each note gets its own
+  // instrument, thrown away when it has rung out.
+
+  createInstrument({ synth, options, filter, effects = [], volume = VOL.SOFT }) {
+    const instrument = new Tone[synth](options);
+    instrument.volume.value = volume;
+    const chain = [];
+    if (filter) {
+      const [type, frequency, Q] = filter;
+      chain.push(new Tone.Filter({ type, frequency, Q }));
+    }
+    for (const [name, ...settings] of effects) {
+      const effect = new Tone[name](
+        name === "Vibrato" || name === "Tremolo"
+          ? { frequency: settings[0], depth: settings[1] }
+          : name === "FeedbackDelay"
+            ? { delayTime: settings[0], feedback: settings[1], wet: settings[2] }
+            : { order: settings[0], wet: settings[1] }
+      );
+      // Tone's tremolo is an oscillator that has to be running.
+      if (name === "Tremolo") effect.start();
+      chain.push(effect);
+    }
+    instrument.chain(...chain, Tone.getDestination());
+    return {
+      instrument,
+      dispose: () => [instrument, ...chain].forEach((node) => node.dispose()),
+    };
+  }
+
+  playNote(sound, note) {
+    // Audio unlocks on a tap. A note from before that is skipped, not queued.
+    if (!this.enabled || !sound || !note) return;
+    if (!this.initialized || Tone.context.state !== "running") return;
+    try {
+      const { instrument, dispose } = this.createInstrument(sound);
+      const hertz = (midi) => 440 * 2 ** ((midi - 69) / 12);
+      const { scoop = 0 } = sound;
+      const seconds = note.ms / 1000;
+      const time = Tone.now() + 0.03;
+      instrument.triggerAttackRelease(hertz(note.midi - scoop), seconds, time, 0.42);
+      // Slide up into the note.
+      if (scoop)
+        instrument.frequency.exponentialRampToValueAtTime(
+          hertz(note.midi),
+          time + Math.min(0.055, seconds * 0.4)
+        );
+      setTimeout(dispose, note.ms + 1400);
+    } catch (error) {
+      console.warn("[SoundManager] Could not play a note", error);
+    }
+  }
+
   // Sound definitions
   sounds = {
     // === BASIC UI SOUNDS ===
@@ -580,7 +635,8 @@ class SoundManager {
         VOL.NORMAL,
         500
       );
-      const now = Tone.now();
+      // The answer's sound goes with the tap, so it skips Tone's lookahead.
+      const now = Tone.immediate();
       synth.triggerAttackRelease("E4", "16n", now);
       synth.triggerAttackRelease("Eb4", "16n", now + 0.08);
     },
@@ -658,7 +714,8 @@ class SoundManager {
         VOL.PROMINENT,
         600
       );
-      const now = Tone.now();
+      // The answer's sound goes with the tap, so it skips Tone's lookahead.
+      const now = Tone.immediate();
       synth.triggerAttackRelease("E5", "16n", now);
       synth.triggerAttackRelease("G5", "16n", now + 0.06);
       synth.triggerAttackRelease("C6", "8n", now + 0.12);

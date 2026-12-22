@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import {
   Button,
   Input,
@@ -11,7 +11,8 @@ import {
 import { FiChevronDown } from "react-icons/fi";
 import { soundManager } from "../utility/soundManager.js";
 import { Boil, oval, penCurve } from "./Ink.jsx";
-import { SignalEyes } from "./Robots.jsx";
+import { SproutVisor } from "./Robots.jsx";
+import { UI, lang } from "./story.js";
 
 // Pieces both school stages share: the 2D sketch and the 3D school.
 
@@ -43,10 +44,13 @@ export function useViewport() {
 // The app's action bar floats over the school. This reports how much of
 // the bottom of the screen it covers, once its height settles, so the
 // board, the story and the camera can keep clear of it. `resting` is the
-// cover of the bar alone, without an open answer report.
-export function useBarCover(fallback = 96) {
-  const [cover, setCover] = useState(fallback);
-  const [resting, setResting] = useState(fallback);
+// cover of the bar alone, without an open answer report. Both start at the
+// bar's real size, so nothing moves once it has been measured.
+const BAR_AT_REST = (width) => (width < 480 ? 84 : width < 768 ? 92 : 96);
+
+export function useBarCover() {
+  const [cover, setCover] = useState(() => BAR_AT_REST(window.innerWidth));
+  const [resting, setResting] = useState(cover);
   useEffect(() => {
     let observed = null;
     let timer = 0;
@@ -55,7 +59,9 @@ export function useBarCover(fallback = 96) {
       const top = bar ? bar.getBoundingClientRect().top : window.innerHeight;
       const next = bar ? Math.max(0, Math.round((window.innerHeight - top) / 4) * 4) : 0;
       setCover((current) => (Math.abs(current - next) < 6 ? current : next));
-      if (bar && bar.dataset.state === "idle") setResting((current) => (Math.abs(current - next) < 6 ? current : next));
+      // A report that is still closing says nothing about the bar at rest.
+      const closed = bar?.dataset.state === "idle" && !bar.querySelector('[role="status"]');
+      if (closed) setResting((current) => (Math.abs(current - next) < 6 ? current : next));
     };
     const settle = () => {
       clearTimeout(timer);
@@ -153,8 +159,7 @@ export function ScreenFace({ mood }) {
           }
           out.push(...oval(rnd, flower[0], flower[1] + (sad ? 1 : 0), 3.4, 3.4, "yellow"));
           out.push(
-            <rect key="visor" x="11" y="15" width="98" height="28" rx="13" fill="#141c32" stroke="#356080" strokeWidth="2.5" />,
-            <SignalEyes key="lights" left={39} right={81} y={29} rx={5.8} mood={mood} />,
+            <SproutVisor key="visor" x={60} y={29} w={98} mood={mood} />,
           );
           return out;
         }}
@@ -201,6 +206,38 @@ export function JobProgress({ job, built = false, language = "en" }) {
       <span className="sk-hud-progress-here" />
       <span className="sk-hud-progress-fill" />
     </span>
+  );
+}
+
+// Room for the Back button, below the school being looked at.
+export const LOOK_INSET = 84;
+
+// Looking around the school: each building one can walk up to is a button
+// laid over the picture, and one more button steps back out.
+export function LookAround({ place, spots, language = "en", onPick, onBack }) {
+  const ui = UI[lang(language)];
+  const back = useRef(null);
+  useEffect(() => {
+    back.current?.focus({ preventScroll: true });
+  }, [place]);
+  const step = useRef(onBack);
+  step.current = onBack;
+  useEffect(() => {
+    const onKey = (event) => {
+      if (event.key === "Escape") step.current();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+  return (
+    <section className="sk-look" aria-label={ui.look}>
+      {spots.map(({ id, to, ...box }) => (
+        <button key={id} type="button" className="sk-look-spot" style={box} aria-label={ui.places[to]} onClick={() => onPick(to)} />
+      ))}
+      <button ref={back} type="button" className="sk-primary sk-look-back" onClick={onBack}>
+        ← {ui.lookBack}
+      </button>
+    </section>
   );
 }
 

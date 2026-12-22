@@ -35,8 +35,8 @@ export const PAVER_DEPTH = 0.96;
 // Classroom window glass, shared by every window so the night theme can
 // light the rooms from inside.
 export const GLASS = { color: 0x4f8db4, opacity: 0.78 };
-// The frame and classroom maps lift the facade and tall foreground
-// objects out of the sightline to the desks and boards.
+// A look inside the hall lifts the facade and tall foreground objects out
+// of the sightline to the desks and boards.
 export const CUTAWAY = new Set([57, ...range(59, 67), ...range(72, 106), 144, ...range(146, 149)]);
 function range(a, b) {
   return Array.from({ length: b - a + 1 }, (_, i) => a + i);
@@ -161,20 +161,24 @@ export function buildSite(parent, kit, language) {
   }
   work(7, -1.6, 0.26, 0.015);
   for (const s of sides) panel(teal, s * 0.88, 1.28, 0, 0.18, 2.55, 0.32);
-  panel(teal, 0, 2.57, 0, 1.96, 0.18, 0.32);
+  panel(teal, 0, 2.57, 0, 1.96, 0.18, 0.26);
   const door = piece(-0.79, 0, 0);
   box(door, 0x299ead, 0.79, 1.22, 0, 1.54, 2.43, 0.18, 0.04);
   pane(group(door, 0.79, 1.75, 0.095), 1.16, 0.94, trim);
   ball(door, gold, 1.3, 1, 0.2, 0.1);
   print(door, "25", 0.75, 0.76, 0.1, 0.7, 0.42);
-  // Close the workshop around its door and display window.
+  // Close the workshop around its door and display window. The front fits
+  // between the two side walls.
   const wall = piece(1.6, 0, -0.155);
-  gable(wall, stucco, 0, 3.22, 0, 6.74, 1.68, 0.16);
-  box(wall, stucco, 0, 3, 0, 6.71, 0.55, 0.16);
-  for (const [x, w] of [[-2.97, 0.8], [-0.15, 0.96], [3.05, 0.68]])
+  for (const [x, w] of [[-2.85, 0.57], [-0.15, 0.96], [2.92, 0.43]])
     box(wall, clay, x, 1.38, 0, w, 2.76, 0.16);
   box(wall, brick, 1.58, 0.58, 0, 2.52, 1.16, 0.16);
   box(wall, stucco, 1.58, 2.7, 0, 2.52, 0.22, 0.16);
+  // The gable goes in last. It passes under the roof's edge, then rises
+  // into place, which a full-height wall has no room to do.
+  const top = piece(1.6, 0, -0.155);
+  gable(top, stucco, 0, 3.335, 0, 6.27, 1.565, 0.12);
+  box(top, stucco, 0, 3.055, 0, 6.27, 0.62, 0.12);
   work(8, 1.58, 2.17);
   for (let i = 0; i < 3; i++) pane(piece((i - 1) * 0.81), 0.8, 1.45, trim);
   panel(teal, 0, -0.8, 0, 2.7, 0.16, 0.49);
@@ -189,7 +193,7 @@ export function buildSite(parent, kit, language) {
     if (i < 4) box(p, trim, i % 2 ? 0.12 : -0.12, 0, 0.36, 0.026, 0.33, 0.02, 0, false);
     else box(p, ink, 0, 0.17, 0, 0.57, 0.03, 0.58);
   }
-  work(10, -0.6, 3.52, 0.13);
+  work(10, 0, 3.5, 0.13);
   const placard = sign(es ? "TALLER" : "WORKSHOP", 3.72, 0.87, teal);
   for (const s of sides) bolt(placard, s * 1.71, 0, 0.13, gold);
   work(11, 1.45, 0.26, 0.74);
@@ -213,7 +217,8 @@ export function buildSite(parent, kit, language) {
     for (const s of sides) panel(0xba6739, 0, s * w * 0.4, w * 0.51, w + 0.06, 0.12, 0.07);
     panel(0xe18840, 0, 0, w * 0.56, w * 1.21, 0.14, 0.065).rotation.z = i ? -0.68 : 0.68;
   }
-  work(16, 3.82, 0, 1.1);
+  // The ladder leans on the front edge of the roof.
+  work(16, 3.82, 0, 1.5);
   for (const s of sides) panel(beam, s * 0.33, 1.71, -0.5, 0.09, 3.58, 0.105).rotation.x = -0.29;
   for (let i = 0; i < 7; i++) panel(gold, 0, 0.3 + i * 0.47, -0.09 - i * 0.14, 0.74, 0.088, 0.15);
   work(17, 0, 6.16, -1.1);
@@ -261,7 +266,7 @@ export function buildSite(parent, kit, language) {
       }
     }
   }
-  hall(37, 0, 3.78, 0.21);
+  hall(37, 0, 3.78, -0.2);
   for (let i = 0; i < 4; i++)
     for (const s of sides) {
       const x = (i - 1.5) * 6 + s * 2.4;
@@ -292,23 +297,27 @@ export function buildSite(parent, kit, language) {
       box(wall, trim, 0, 0.95, 0.11, w, 0.07, 0.035, 0, false);
       box(wall, trim, 0, 3.2, 0.104, w - 0.12, 0.42, 0.012, 0, false);
       box(wall, 0xcdeef6, 0, 3.2, 0.112, w - 0.26, 0.3, 0.012, 0, false);
-      box(wall, floor, 0, 0.02, 2.07, w, 0.05, 4.14);
+      // The floor finish rolls out from the wall once it stands.
+      const finish = group(wall, 0, 0, 0);
+      finish.name = "finish";
+      box(finish, floor, 0, 0.02, 2.07, w, 0.05, 4.14);
       // The long gallery connects all four classrooms to the west stair.
-      box(wall, 0xffda98, 0, 0.02, 4.97, w, 0.05, 1.66);
-      box(wall, teal, 0, 0.05, 4.32, w, 0.012, 0.095, 0, false);
+      box(finish, 0xffda98, 0, 0.02, 4.97, w, 0.05, 1.66);
+      box(finish, teal, 0, 0.05, 4.32, w, 0.012, 0.095, 0, false);
     }
     for (const s of sides) {
       const wall = piece(s * 2.88, 0, 2);
       const outside = (i % 4 === 0 && s < 0) || (i % 4 === 3 && s > 0);
-      box(wall, outside ? stucco : plaster, 0, 1.74, 0.045, 0.16, 3.48, 4.09);
-      box(wall, c, 0, 0.15, 0.045, 0.19, 0.26, 4.09);
-      box(wall, frame, 0, 1.74, 2.09, 0.2, 3.48, 0.14);
+      // Side walls stand between the back wall and the piers.
+      box(wall, outside ? stucco : plaster, 0, 1.76, 0.11, 0.16, 3.42, 3.94);
+      box(wall, c, 0, 0.18, 0.11, 0.19, 0.26, 3.94);
+      box(wall, frame, 0, 1.76, 2.09, 0.2, 3.42, 0.14);
       if (outside) {
         // Leave an actual opening at the top landing.
         if (i === 4) {
-          box(wall, stucco, 0, 2.92, 2.83, 0.16, 1.12, 1.48);
-          box(wall, frame, 0, 1.18, 3.48, 0.17, 2.36, 0.18);
-        } else box(wall, stucco, 0, 1.74, 2.83, 0.16, 3.48, 1.48);
+          box(wall, stucco, 0, 2.92, 2.67, 0.16, 1.12, 1.14);
+          box(wall, frame, 0, 1.2, 3.16, 0.17, 2.32, 0.16);
+        } else box(wall, stucco, 0, 1.76, 2.67, 0.16, 3.42, 1.14);
       }
       // Mirror the entrances about the lobby so their uprights sit
       // outside the boards when viewed from the middle of the yard.
@@ -325,6 +334,16 @@ export function buildSite(parent, kit, language) {
         box(wall, 0xc79a5e, inside, 1.9, -0.55, 0.016, 0.95, 1.55, 0, false);
         for (let k = 0; k < 3; k++)
           box(wall, [trim, gold, c][k], -s * 0.098, 1.95 + (k % 2) * 0.22, -1.05 + k * 0.48, 0.008, 0.3, 0.26, 0, false);
+        if (i === 6) {
+          // Room 203 is the art room: every other classroom, plus a sink.
+          const basin = group(wall, 0.35, 0, -1.28);
+          box(basin, 0xfafcff, 0, 0.44, 0, 0.5, 0.88, 0.82, 0.05);
+          box(basin, frame, 0, 0.92, 0, 0.6, 0.13, 0.98, 0.05);
+          box(basin, 0x58b7d6, 0.03, 0.985, 0, 0.38, 0.02, 0.68, 0, false);
+          bar(basin, 0x7e92ab, [-0.2, 0.95, 0], [-0.2, 1.4, 0], 0.045);
+          bar(basin, 0x7e92ab, [-0.2, 1.4, 0], [0.09, 1.33, 0], 0.045);
+          for (const t of sides) ball(basin, t < 0 ? coral : 0x3f86e8, -0.19, 1.04, t * 0.2, 0.06, 0.06, 0.06, false);
+        }
       } else {
         drum(wall, trim, inside, 2.78, -0.4, 0.21, 0.04, 0.21, 20, false).rotation.z = PI / 2;
         box(wall, ink, -s * 0.112, 2.83, -0.4, 0.006, 0.12, 0.024, 0, false);
@@ -339,8 +358,8 @@ export function buildSite(parent, kit, language) {
       }
       // The upper floor opens onto the outside stair at the west end.
       if (i === 4 && s < 0) {
-        box(wall, frame, s * 0.09, 1.17, 2.76, 0.03, 2.34, 1.16, 0, false);
-        box(wall, 0x299ead, s * 0.105, 1.12, 2.76, 0.03, 2.22, 1.0, 0, false);
+        box(wall, frame, s * 0.09, 1.2, 2.7, 0.03, 2.3, 1.06, 0, false);
+        box(wall, 0x299ead, s * 0.105, 1.16, 2.7, 0.03, 2.2, 0.92, 0, false);
         ball(wall, gold, s * 0.13, 1.06, 2.4, 0.05, 0.05, 0.05, false);
       }
     }
@@ -351,7 +370,16 @@ export function buildSite(parent, kit, language) {
     box(board, trim, 0, -0.85, 0.12, 3.3, 0.05, 0.14, 0, false);
     print(
       board,
-      ["{ name, grade }", "...original", "new Student()", "this", "filter()", "25", "[ ... ]", "5 + 3 = 8"][i],
+      [
+        es ? "{ fila, asiento }" : "{ row, seat }",
+        "...original",
+        es ? "new Pupitre()" : "new Desk()",
+        "this",
+        "filter()",
+        "25",
+        es ? "{ ...pupitre }" : "{ ...desk }",
+        "5 + 3 = 8",
+      ][i],
       0,
       0,
       0.11,
@@ -359,7 +387,8 @@ export function buildSite(parent, kit, language) {
       0.64,
     );
     const columns = i === 7 ? 4 : 3;
-    for (let j = 0; j < 2 * columns; j++) {
+    // In 103 and 104 the desk behind the door post goes in before its neighbour.
+    for (const j of i === 2 || i === 3 ? [0, 1, 2, 3, 5, 4] : Array(2 * columns).keys()) {
       const x = ((j % columns) - (columns - 1) * 0.5) * (columns === 4 ? 1.27 : 1.65);
       const p = table(x, 0.05, j < columns ? -1.04 : 0.56, columns === 4 ? 1.05 : 1.32, i === 1 ? ink : "wood");
       const seat = colors[(i + j + 2) % 8];
@@ -419,9 +448,10 @@ export function buildSite(parent, kit, language) {
   }
   hall(59, 0, 3.31, 0.68);
   for (let i = -3; i <= 3; i++) {
-    const flap = piece(i * 0.77);
-    box(flap, teal, 0, 0, 0.79, 0.77, 0.16, 1.65, 0.02).rotation.x = 0.1;
-    box(flap, trim, 0, -0.09, 1.57, 0.77, 0.17, 0.12, 0.022);
+    // Just inside the wall panels either side, which slide in past it.
+    const flap = piece(i * 0.745);
+    box(flap, teal, 0, 0, 0.79, 0.745, 0.16, 1.65, 0.02).rotation.x = 0.1;
+    box(flap, trim, 0, -0.09, 1.57, 0.745, 0.17, 0.12, 0.022);
     if (Math.abs(i) === 3) bar(flap, frame, [0, -0.72, 0.62], [0, -0.1, 1.38], 0.075);
   }
   const glass = kit.engine.mat(GLASS.color, { opacity: GLASS.opacity });
@@ -429,7 +459,7 @@ export function buildSite(parent, kit, language) {
   box(arch, brick, 0, 0.05, 0, 5.17, 4.16, 1.18);
   for (const s of sides) {
     box(arch, clay, s * 2.29, 0, 0.6, 0.49, 4.12, 0.25);
-    for (const y of [-1.42, 1.84]) box(arch, trim, s * 2.29, y, 0.64, 0.65, 0.24, 0.34);
+    for (const y of [-1.42, 1.84]) box(arch, trim, s * 2.29, y, 0.64, 0.63, 0.24, 0.34);
   }
   for (const [r, z, c] of [[1.57, 0.62, trim], [1.38, 0.69, frame], [1.27, 0.75, glass]]) {
     drum(arch, c, 0, 0.2, z, r, 0.1, r, 36, false).rotation.x = PI / 2;
@@ -440,9 +470,9 @@ export function buildSite(parent, kit, language) {
   for (const x of [-0.45, 0.45]) box(arch, trim, x, -0.55, 0.82, 0.085, 1.57, 0.06);
   box(arch, trim, 0, 0.2, 0.82, 2.66, 0.12, 0.07);
   box(arch, trim, 0, -1.44, 0.79, 3.36, 0.16, 0.36);
-  box(arch, trim, 0, 2.03, 0.1, 5.61, 0.26, 1.74);
-  box(arch, trim, 0, -1.99, 0.62, 5.73, 0.93, 0.51, 0.08);
-  box(arch, doorway, 0, -1.99, 0.89, 5.55, 0.79, 0.1, 0.04);
+  box(arch, trim, 0, 2.03, 0.1, 5.23, 0.26, 1.74);
+  box(arch, trim, 0, -1.99, 0.62, 5.23, 0.93, 0.51, 0.08);
+  box(arch, doorway, 0, -1.99, 0.89, 5.05, 0.79, 0.1, 0.04);
   // One precast panel per pane of the lesson, floor to beam: a rendered
   // wall with tall classroom windows punched through it and solid piers
   // between them. Each window is set back in its reveal behind a frame,
@@ -461,7 +491,9 @@ export function buildSite(parent, kit, language) {
       tall = head - sill;
     box(p, brick, 0, (bottom + sill) / 2, 0, w, sill - bottom, 0.16);
     for (let j = 0; j < Math.ceil(w); j++) {
-      box(p, clay, (j + 0.5 - Math.ceil(w) / 2) * 0.73, bottom + 0.18 * (1 + j % 3), 0.083, 0.43, 0.13, 0.013, 0, false);
+      // Each accent brick stays on its own panel.
+      const x = (j + 0.5 - Math.ceil(w) / 2) * Math.min(0.73, (w - 0.46) / Math.max(1, Math.ceil(w) - 1));
+      box(p, clay, x, bottom + 0.18 * (1 + j % 3), 0.083, 0.43, 0.13, 0.013, 0, false);
     }
     box(p, stucco, 0, (head + top) / 2, 0, w, top - head, 0.16);
     for (let k = 0; k <= count; k++) {
@@ -779,7 +811,7 @@ export function buildSite(parent, kit, language) {
   const main = piece(1.18);
   box(main, teal, 0, 0, 0, 2.36, 1.11, 0.07, 0.02);
   box(main, gold, 1.08, 0, 0, 0.18, 1.12, 0.08);
-  print(main, "main", -0.06, 0, 0.05, 1.84, 0.74);
+  print(main, "RO.B.E", -0.06, 0, 0.05, 1.84, 0.74);
   // Each pair of paving sections extends the walk by a third of the
   // distance from the bottom step to the entry lamps.
   const foot = HALL_Z + 2.52;
@@ -901,7 +933,7 @@ export function landscape(parent, kit, cranes = []) {
   }
   // Tower cranes stand behind the buildings, clear of every finished part.
   for (const [x, h, z] of [
-    [-24, 8.75, -6.6],
+    [-24.6, 8.75, -6.6],
     [15.4, 14.8, BACK_FENCE + 0.9],
   ]) {
     const crane = group(parent, x, 0, z);

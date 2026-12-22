@@ -34,6 +34,7 @@ import { subscribeToTeamInvites } from "../../utility/nosql";
 import { useConversationReviewStore } from "../../useConversationReviewStore";
 import ChapterProgressBar from "../ChapterProgressBar";
 import ProgressRecord from "./ProgressRecord";
+import QuestionText from "../QuestionText/QuestionText.jsx";
 
 const AnimatedEllipsis = () => (
   <Box as="span" display="inline-flex" alignItems="center" ml={1}>
@@ -135,6 +136,7 @@ export const BottomActionBar = ({
   handleModalCheck,
   openSurfaceModal,
   onOpenSettings,
+  onSeeSchool,
   showLearnSparkles = false,
   learnSparkleFloat,
   learnHaloDrift,
@@ -505,23 +507,14 @@ export const BottomActionBar = ({
         boxShadow={currentShadow}
         backdropFilter={isDark ? "blur(16px)" : undefined}
         WebkitBackdropFilter={isDark ? "blur(16px)" : undefined}
-        pl={
+        px={
           isSending
             ? { base: 4, sm: 5 }
             : isCorrect
               ? { base: 4, sm: 5, md: 6 }
               : isFeedbackActive
                 ? { base: 4, sm: 5 }
-                : { base: 3.5, sm: 4.5 }
-        }
-        pr={
-          isSending
-            ? { base: 5, sm: 6.5 }
-            : isCorrect
-              ? { base: 5.5, sm: 7, md: 7.5 }
-              : isFeedbackActive
-                ? { base: 5, sm: 6.5 }
-                : { base: 5.5, sm: 7 }
+                : { base: 3, sm: 3.5 }
         }
         py={
           isSending
@@ -552,6 +545,7 @@ export const BottomActionBar = ({
           onOpenSelfPaced={handleOpenSelfPaced}
           onOpenHelper={handleOpenHelper}
           onOpenPatreon={handleOpenPatreon}
+          onSeeSchool={onSeeSchool}
           userLanguage={userLanguage}
           translation={translation}
           colorMode={effectiveColorMode}
@@ -752,7 +746,7 @@ export const BottomActionBar = ({
 
               {compactFeedback ? (
                 <Text color={successText} fontWeight="bold" fontSize="sm" px={2} lineHeight="1.35">
-                  ✓ {feedback}
+                  ✓ <QuestionText text={feedback} />
                 </Text>
               ) : (
               <>
@@ -776,10 +770,9 @@ export const BottomActionBar = ({
                     lineHeight="1.4"
                     wordBreak="break-word"
                   >
-                    {feedback ||
-                      (userLanguage?.startsWith("es")
-                        ? "¡Correcto!"
-                        : "Correct!")}
+                    <QuestionText
+                      text={feedback || (userLanguage?.startsWith("es") ? "¡Correcto!" : "Correct!")}
+                    />
                   </Text>
                 </Box>
                 <Box mt="4px" pl={1} display="flex" justifyContent="flex-start">
@@ -829,7 +822,9 @@ export const BottomActionBar = ({
                     textAlign="center"
                     wordBreak="break-word"
                   >
-                    {feedback || (userLanguage?.startsWith("es") ? "Intenta de nuevo" : "Try again")}
+                    <QuestionText
+                      text={feedback || (userLanguage?.startsWith("es") ? "Intenta de nuevo" : "Try again")}
+                    />
                   </Text>
                 </VStack>
 

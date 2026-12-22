@@ -99,17 +99,22 @@ export function tracks(k, parent, color) {
   };
 }
 
-// The stock trolley always approaches along Z. Its axles face across
-// the cart, so the casters turn about X as it rolls down the aisle.
+// The casters of the stock trolley follow the way it is rolling.
 export function stockCart(k, rack, w, d) {
   const wheels = [];
   for (const s of sides)
     for (const z of sides) {
       const mount = group(rack, s * (w / 2 - 0.06), -0.395, z * (d / 2 - 0.045));
-      mount.rotation.y = PI / 2;
-      wheels.push(tire(k, mount, s, 0xffbd44, 0.08, 0.055));
+      wheels.push({ mount, hub: tire(k, mount, z, 0xffbd44, 0.08, 0.055) });
     }
-  return (z) => {
-    for (const hub of wheels) hub.rotation.z = z / 0.08;
+  let last;
+  return (at, angle) => {
+    const x = last ? at.x - last.x : 0;
+    const z = last ? at.z - last.z : 0;
+    last = { x: at.x, z: at.z };
+    for (const { mount, hub } of wheels) {
+      mount.rotation.y = angle;
+      hub.rotation.z -= (x * Math.cos(angle) - z * Math.sin(angle)) / 0.08;
+    }
   };
 }

@@ -1,26 +1,36 @@
 import React, { cloneElement, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { useColorMode } from "@chakra-ui/react";
 import Storyboard, { WingBadge } from "./Storyboard.jsx";
 import SproutNote from "./SproutNote.jsx";
 import CheckIn, { DEFAULT_SHIFT, checkInAction } from "./CheckIn.jsx";
 import CodeSlab, { slabTitle } from "./Code.jsx";
 import QuestionText from "../components/QuestionText/QuestionText.jsx";
-import { AssemblyRack, LanternRack, PatchBay, PowerCells, RailYard, Scanner, SocketBoard } from "./Devices.jsx";
+import { codeWidth } from "../utility/shapeCode.js";
+import { AssemblyRack, LanternRack, PatchBay, PowerCells, PredictLine, RailYard, Scanner, SocketBoard, TypedTool, trayWidth } from "./Devices.jsx";
 import { SchoolWorld } from "./three/scene.js";
 import { STATIONS, buildPlan } from "./plan.js";
-import { CREW, PROLOGUE, UI, WINGS, lang, toolFor } from "./story.js";
+import { PROLOGUE, UI, WINGS, lang, toolFor } from "./story.js";
 import { directionFor } from "./jobs.js";
+import { CAST, LINEUPS, speakerFor } from "./cast.js";
+import { lineFor, reactionFor } from "./gestures.js";
+import { WORK_SOUNDS, workNote } from "./workSounds.js";
+import { soundManager } from "../utility/soundManager.js";
 import { lessonFrame } from "./lessonDisplay.js";
 import { buildCampus } from "./campus.js";
 import { deviceFor, initialValue } from "./devices.js";
-import { markMiss, markRepaired, readFurthest, readPatches, writeFurthest } from "./progress.js";
+import { markMiss, markRepaired, readFurthest, writeFurthest } from "./progress.js";
 import { getQuestionType } from "../utility/questionTypes.js";
+import { useSceneVeilStore } from "../useSceneVeilStore.jsx";
 import {
   DEVICE_UI,
   JobProgress,
+  LOOK_INSET,
+  LookAround,
   QuestionJumpMenu,
   Typewriter,
   play,
+  reducedMotion,
   useBarCover,
   useSchoolFont,
   useSchoolSkin,
@@ -29,8 +39,8 @@ import {
 import "./school.css";
 import "./stage3d.css";
 
-// Lessons move between the grounds and the school's workstations.
-// The map looks down on the campus and indexes answers. The app owns
+// Lessons move between the grounds and the school's workstations. The menu
+// can also show the school as built so far, with nothing else on screen. The app owns
 // grading, editors and the action bar; the bar stays on screen in every
 // scene, and during a story its button is the story's next step.
 const IN_BOARD = new Set(["scanner", "sockets", "assembly"]);
@@ -39,19 +49,11 @@ const BLANK_BOARD = { title: "", text: "", answer: null, notes: [], progress: 1 
 // How long the board's writing takes to fade off (sk3-board-out in
 // stage3d.css). The easel waits this long before it slides away.
 const BOARD_FADE_MS = 240;
-
-function answerLines(spec) {
-  switch (spec.form) {
-    case "crates":
-    case "chain":
-    case "bricks":
-      return spec.items;
-    case "wires":
-      return spec.pairs.map((pair) => `${pair.left} → ${pair.right}`);
-    default:
-      return spec.lines || [];
-  }
-}
+// After an indoor lesson: how long its result stays up, how long the wipe
+// takes to cover the screen, and the longest look at the work outside.
+const RESULT_MS = 1300;
+const WIPE_MS = 260;
+const OUTSIDE_MS = 3400;
 
 export default function Stage3D({
   step,
@@ -73,10 +75,11 @@ export default function Stage3D({
   onShotChange,
   onJump,
   canJump,
-  onPractice,
+  onLookAction,
   onFallback,
   demo = false,
   autoStart = demo,
+  renderTypedInput,
   children,
 }) {
   useSchoolFont();
@@ -94,7 +97,7 @@ export default function Stage3D({
   const campus = useMemo(() => buildCampus(steps), [steps]);
   const chapter = job?.chapter || "tutorial";
   const wing = WINGS[chapter] || WINGS.tutorial;
-  const crew = wing.crew;
+  const crew = speakerFor(job);
   const isIntro = chapter === "introduction" || Boolean(step?.isStudyGuide);
   const opening = Boolean(intro?.show || checkIn) && !isIntro;
   const question = step?.question || {};
@@ -104,7 +107,9 @@ export default function Stage3D({
   const direction = directionFor(job);
   const part = campus.jobs[stepIndex]?.parts[0];
   const partLabel = direction?.lesson?.title[l] || part?.label[l] || stationName;
-  const title = partLabel.charAt(0).toUpperCase() + partLabel.slice(1);
+  const capital = (text) => text.charAt(0).toUpperCase() + text.slice(1);
+  const title = capital(partLabel);
+  const siteTitle = capital(part?.label[l] || stationName);
 
   /* ---------------------------------------------------------- scenes */
 
@@ -112,14 +117,16 @@ export default function Stage3D({
   const [shot, setShot] = useState(firstShot);
   const [beat, setBeat] = useState(0);
   const [boardReady, setBoardReady] = useState(false);
-  const [mapOpen, setMapOpen] = useState(false);
-  const [mapRoom, setMapRoom] = useState(job?.room ?? 0);
-  const [mapStation, setMapStation] = useState(null);
+  // Looking around the school: the place on screen, and what can be tapped.
+  const [look, setLook] = useState(null);
+  const [spots, setSpots] = useState([]);
   const [installing, setInstalling] = useState(false);
   const [wingDone, setWingDone] = useState(false);
   const [cue, setCue] = useState("");
+  // The outdoor half of an indoor job, and the wipe that takes us there.
+  const [outside, setOutside] = useState(false);
+  const [wipe, setWipe] = useState("");
   const [jam, setJam] = useState(false);
-  const [patches, setPatches] = useState(() => demo ? new Set() : readPatches(language));
   const [repaired, setRepaired] = useState(false);
   const [choice, setChoice] = useState(DEFAULT_SHIFT);
   const missed = useRef(false);
@@ -135,13 +142,14 @@ export default function Stage3D({
     setShot(isIntro || opening ? "story" : "arrive");
     setBeat(0);
     setBoardReady(false);
-    setMapOpen(false);
+    setLook(null);
     setInstalling(false);
     setWingDone(false);
     setCue("");
+    setOutside(false);
+    setWipe("");
     setJam(false);
     setRepaired(false);
-    setPatches(demo ? new Set() : readPatches(language));
     setChoice(DEFAULT_SHIFT);
     missed.current = false;
     installRef.current += 1;
@@ -158,8 +166,8 @@ export default function Stage3D({
   }, [opening, isIntro, shot]);
 
   useEffect(() => {
-    onShotChange?.(mapOpen ? "map" : shot);
-  }, [shot, mapOpen, onShotChange]);
+    onShotChange?.(look ? "look" : shot);
+  }, [shot, look, onShotChange]);
 
   useEffect(() => {
     if (!device || value !== null) return;
@@ -180,7 +188,7 @@ export default function Stage3D({
     if (!host) return undefined;
     let created;
     try {
-      created = new SchoolWorld(host, { plan, steps, language: l, dark, narrow });
+      created = new SchoolWorld(host, { plan, language: l, dark, narrow });
     } catch (error) {
       console.warn("The 3D school could not start; using the sketch.", error);
       onFallback?.();
@@ -203,6 +211,20 @@ export default function Stage3D({
     };
   }, [plan, l]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // A new account arrives behind a veil. Lift it once the scene is drawn,
+  // so the lot is already there when it clears.
+  useEffect(() => {
+    if (!world) return undefined;
+    const { engine } = world;
+    engine.onFrame = () => {
+      engine.onFrame = null;
+      useSceneVeilStore.getState().reveal();
+    };
+    return () => {
+      engine.onFrame = null;
+    };
+  }, [world]);
+
   useEffect(() => {
     world?.setDark(dark);
   }, [world, dark]);
@@ -211,22 +233,21 @@ export default function Stage3D({
     if (world) world.narrow = narrow;
   }, [world, narrow]);
 
-  // Inspect saved progress in the map. Revisit a lesson at the moment
+  // Saved progress shows in a look around the school. Revisit a lesson at the moment
   // before its build, even on a device that has finished the whole course.
   useLayoutEffect(() => {
     if (!world || !job || worldRef.current !== world) return;
     world.progress(stepIndex, !changingJob && isCorrect === true && !installing);
   }, [world, stepIndex, job]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  useEffect(() => {
-    if (!mapOpen) setMapRoom(job?.room ?? 0);
-  }, [mapOpen, job]);
-
   /* --------------------------------------------------------- the board */
 
-  // The app's action bar is on screen in every scene but the map.
-  const { cover, resting } = useBarCover(narrow ? 92 : 100);
-  const dock = mapOpen ? 0 : cover;
+  // The app's action bar is on screen except in a look around the school.
+  const { cover, resting } = useBarCover();
+  // A story card or a briefing belongs above the bar at rest. The last
+  // answer's report may still be closing when it appears, and following the
+  // bar down would make the card drop into place.
+  const dock = look ? 0 : shot === "story" || shot === "arrive" ? resting : cover;
   // The classic answer report is tall; the build is framed above it.
   const doneCover = Math.max(cover, narrow ? 300 : 320);
   // A build takes seconds and the report grows meanwhile (its progress
@@ -246,12 +267,16 @@ export default function Stage3D({
   // The board leaves the way it arrived, in reverse: its writing fades off,
   // then the blank easel slides away. While it fades, the last board stays
   // mounted as it was, so a jump never flashes the next question.
-  const showBoard = !changingJob && boardReady && !mapOpen && shot === "work";
+  const showBoard = !changingJob && boardReady && !look && shot === "work";
   const [boardWas, setBoardWas] = useState(showBoard);
   const [leaving, setLeaving] = useState(false);
+  // A look around the school interrupts an answer, so that board stays mounted
+  // out of sight, with everything typed and arranged on it, until it is back.
+  const [away, setAway] = useState(null);
   if (boardWas !== showBoard) {
     setBoardWas(showBoard);
     setLeaving(!showBoard);
+    setAway(!showBoard && look ? jobKey : null);
   }
   useEffect(() => {
     if (!leaving) return undefined;
@@ -260,6 +285,11 @@ export default function Stage3D({
   }, [leaving]);
   const boardFade = showBoard || leaving ? BOARD_FADE_MS : 0;
   const lastBoard = useRef(null);
+  const boardRef = useRef(null);
+  const [fitTier, setFitTier] = useState(0);
+  // Less space around things, then code answers side by side, then less space
+  // still. A question that has to scroll even so gets its room back.
+  const fitAttr = [undefined, "compact", "compact", "tight", undefined][fitTier];
 
   /* -------------------------------------------------------- directing */
 
@@ -270,13 +300,14 @@ export default function Stage3D({
     if (installing && shot === "done") return undefined;
     setBoardReady(false);
     (async () => {
-      // Keep the exterior intact for the facade and campus views.
-      world.site.setCutaway(mapOpen && (mapRoom === 2 || mapRoom === 3));
-      if (mapOpen) {
+      if (look) {
         world.hideBoard(boardFade);
-        await world.fly(world.survey.mapShot(mapRoom), 1190, 3);
+        setSpots([]);
+        await world.look(look, furthest, LOOK_INSET);
+        if (alive()) setSpots(world.survey.spots(look));
         return;
       }
+      world.endLook();
       // Ignore the outgoing shot for the single render when a host is
       // changing jobs. Direct jumps between equal shots still need a move.
       const scene = changingJob ? (isIntro || opening ? "story" : "arrive") : shot;
@@ -291,12 +322,12 @@ export default function Stage3D({
         }
         return;
       }
-      if (world.sprout.visible) world.survey.handoff();
-      const task = world.prepareTask(job);
+      const task = world.prepareTask(job, scene === "done");
       if (!task) return;
+      if (!world.host(job) && world.sprout.visible && !world.party.length) world.survey.handoff();
       if (scene === "story" || scene === "arrive") {
         world.hideBoard(boardFade);
-        world.engine.inset = cover;
+        world.engine.inset = resting;
         await world.fly(task.shot("arrive"), job.isFirst ? 1500 : 1100, 1.65);
         return;
       }
@@ -316,7 +347,7 @@ export default function Stage3D({
       }
     })();
     return undefined;
-  }, [world, jobKey, shot, beat, mapOpen, mapRoom, rect.x, rect.y, rect.w, rect.h, view.w, view.h]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [world, jobKey, shot, beat, look, rect.x, rect.y, rect.w, rect.h, view.w, view.h]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Arriving: the briefing stays until the learner presses Start the job
   // (the bar's main button) or Enter. Only the preview's demo moves on alone.
@@ -326,7 +357,7 @@ export default function Stage3D({
     setShot((current) => (current === "arrive" ? "work" : current));
   }, []);
   useEffect(() => {
-    if (shot !== "arrive" || mapOpen) return undefined;
+    if (shot !== "arrive" || look) return undefined;
     play("next");
     const timer = autoStart ? setTimeout(() => setShot((current) => (current === "arrive" ? "work" : current)), 1800) : 0;
     const onKey = (event) => {
@@ -341,7 +372,24 @@ export default function Stage3D({
       clearTimeout(timer);
       window.removeEventListener("keydown", onKey);
     };
-  }, [shot, mapOpen, briefLine, startWork, autoStart]);
+  }, [shot, look, briefLine, startWork, autoStart]);
+
+  // The robot whose line is on screen nods along while it is written out.
+  const briefing = shot === "arrive" && !look && !changingJob;
+  const telling = isIntro && shot === "story" && !look && beat > 0;
+  const speaker = briefing ? crew : telling ? "sprout" : null;
+  const speech = briefing ? briefLine : telling ? PROLOGUE[Math.min(beat, PROLOGUE.length - 1)][l] : "";
+  useEffect(() => {
+    if (!speaker || !speech) return undefined;
+    worldRef.current?.talk(lineFor(speaker, speech));
+    return () => worldRef.current?.talk();
+  }, [speaker, speech]);
+
+  // The whole team is pleased, one after another.
+  const cheer = (roles, gap = 130, delay = 0) => {
+    const w = worldRef.current;
+    w?.talk(...roles.map((role, i) => reactionFor(role, delay + i * gap)));
+  };
 
   const runBuild = async () => {
     const w = worldRef.current;
@@ -356,10 +404,11 @@ export default function Stage3D({
     setWingDone(false);
     setInstalling(true);
     setCue("");
+    setOutside(false);
+    setWipe("");
     const submission = device ? (value ?? answer) : (answer ?? value);
     if (!demo) {
       if (!missed.current && markRepaired(language, stepIndex)) setRepaired(true);
-      setPatches(readPatches(language));
       writeFurthest(language, stepIndex);
     }
     w.hideBoard(boardFade);
@@ -372,19 +421,64 @@ export default function Stage3D({
       if (!alive()) return;
     }
     play("paint");
+    let cues = 0;
+    let sounded = 0;
     const onCue = (text) => {
-      if (alive()) setCue(text);
+      if (!alive()) return;
+      setCue(text);
+      // The tool of the robot in charge marks each step with a note.
+      const now = performance.now();
+      if (now - sounded > 160) soundManager.playNote(WORK_SOUNDS[crew], workNote(crew, cues));
+      sounded = now;
+      cues += 1;
     };
     await w.perform(job, submission, onCue);
     if (!alive()) return;
     play("sparkle");
+    w.smile();
+    cheer(w.roles());
+    let scene = task;
+    if (task.lesson && !reducedMotion()) {
+      await w.engine.wait(RESULT_MS, "meanwhile");
+      if (!alive()) return;
+      setWipe("in");
+      await w.engine.wait(WIPE_MS, "meanwhile");
+      if (!alive()) return;
+      const site = w.meanwhile(job);
+      if (site) {
+        scene = site;
+        setOutside(true);
+        setCue("");
+        w.engine.inset = doneCoverRef.current;
+        w.fly(site.shot("action"), 0);
+        setWipe("out");
+        play("paint");
+        await site.perform(null, undefined, OUTSIDE_MS);
+        if (!alive()) return;
+        play("sparkle");
+        w.smile();
+        cheer(w.roles());
+      } else setWipe("");
+    }
     w.engine.inset = doneCoverRef.current;
-    await Promise.all([w.fly(task.shot("complete"), job.isLast ? 1650 : 1100, 0.56), task.leave()]);
+    // The crew enjoys it for a moment, then clears the site.
+    const clear = async () => {
+      await w.engine.wait(620, "meanwhile");
+      if (alive()) await scene.leave();
+    };
+    await Promise.all([w.fly(scene.shot("complete"), job.isLast ? 1650 : 1100, 0.56), clear()]);
     if (!alive()) return;
     if (job.isLast) {
       setWingDone(true);
       play("success");
-      await w.parade(job.room);
+      if (stepIndex === steps.length - 1) {
+        w.talk(reactionFor("sprout", 500));
+        await w.parade(job.room);
+      } else {
+        await w.celebrate(job);
+        if (!alive()) return;
+        cheer([...LINEUPS[job.chapter], "sprout"], 190);
+      }
     }
     if (alive()) setInstalling(false);
   };
@@ -393,11 +487,11 @@ export default function Stage3D({
   // the camera moves to keep the build clear of it.
   useEffect(() => {
     const w = worldRef.current;
-    if (!w || shot !== "done" || installing || mapOpen || isIntro) return;
+    if (!w || shot !== "done" || installing || look || isIntro) return;
     if (!w.task || w.task.job.index !== job?.index || Math.abs((w.engine.inset || 0) - doneCover) < 24) return;
     w.engine.inset = doneCover;
     w.fly(w.task.shot("complete"), 600, 0.2);
-  }, [doneCover, shot, installing, mapOpen]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [doneCover, shot, installing, look]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const previous = useRef(isCorrect);
   useEffect(() => {
@@ -410,8 +504,9 @@ export default function Stage3D({
     }
     if (isCorrect === false) {
       missed.current = true;
-      if (!demo) setPatches(markMiss(language, stepIndex));
+      if (!demo) markMiss(language, stepIndex);
       setJam(true);
+      w?.talk(reactionFor(crew, 320));
       // The pilots back off before trying again.
       if (wide) w?.fumble();
 
@@ -425,19 +520,8 @@ export default function Stage3D({
 
   // The pilots lean in as the learner connects the controls.
   useEffect(() => {
-    if (world && shot === "work" && isCorrect !== true) world.preview(value);
-  }, [world, value, shot, isCorrect]);
-
-  useEffect(() => {
-    if (!mapOpen) return undefined;
-    const onKey = (event) => {
-      if (event.key === "Escape") {
-        setMapOpen(false);
-      }
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [mapOpen]);
+    if (world && !look && shot === "work" && isCorrect !== true) world.preview(value);
+  }, [world, value, shot, isCorrect, look]);
 
   useSchoolSkin();
 
@@ -466,17 +550,7 @@ export default function Stage3D({
       tray = question.options?.length ? (
         <PowerCells {...toolProps} options={question.options} variant="oracle" />
       ) : (
-        <label className="sk-predict">
-          <span>{DEVICE_UI[l].output}</span>
-          <input
-            value={value || ""}
-            onChange={(event) => onChange?.(event.target.value)}
-            disabled={locked}
-            placeholder={DEVICE_UI[l].typeHere}
-            autoCapitalize="off"
-            spellCheck={false}
-          />
-        </label>
+        <TypedTool {...toolProps} tool={PredictLine} renderTypedInput={renderTypedInput} />
       );
       break;
     case "lanterns":
@@ -495,7 +569,7 @@ export default function Stage3D({
       boardTool = <Scanner {...toolProps} />;
       break;
     case "sockets":
-      boardTool = <SocketBoard {...toolProps} />;
+      boardTool = <TypedTool {...toolProps} tool={SocketBoard} renderTypedInput={renderTypedInput} />;
       break;
     default:
       boardTool = <div className={"sk-frame sk-frame-" + type}>{children}</div>;
@@ -503,18 +577,84 @@ export default function Stage3D({
   // Typed-answer modes have no device, but may still show code to read.
   const showCode = Boolean(question.code) && !IN_BOARD.has(device);
 
-  /* -------------------------------------------------------- the map */
+  /* ------------------------------------------------- looking around */
 
-  const mapPlan = plan.rooms[mapRoom] || plan.rooms[0];
+  // The menu offers a look at the school when some of it is standing and the
+  // learner is not in the middle of a story or a build.
   const furthest = demo ? stepIndex - (isCorrect ? 0 : 1) : Math.max(readFurthest(language), stepIndex - 1);
-  const mapJobs = mapStation ? plan.jobs.filter((j) => j.room === mapRoom && j.station === mapStation) : [];
-  const patchedList = [...patches].filter((i) => i < steps.length).sort((a, b) => a - b);
-  const placed = Math.max(0, stepIndex - (shot === "done" ? 0 : 1));
+  const canLook = !look && furthest > 0 && !isIntro && shot !== "story" && !installing && !isSending;
+  const walkTo = (place) => {
+    play("select");
+    setLook(place);
+  };
+  const stepBack = () => {
+    play("click");
+    setLook(look === "classrooms" ? "hall" : look === "campus" ? null : "campus");
+  };
+  useEffect(() => {
+    onLookAction?.(canLook ? { onClick: () => walkTo("campus") } : null);
+  }, [canLook]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => () => onLookAction?.(null), []); // eslint-disable-line react-hooks/exhaustive-deps
 
   /* ---------------------------------------------------- Sprout's note */
 
   // Adaptive learning: the tutor's note for this question, on the board.
   const noteState = cloud.state === "ready" && !cloud.text && !cloud.notes ? "off" : cloud.state;
+
+  // Step down density synchronously before paint when a dense question would
+  // otherwise require scrolling inside the board.
+  useLayoutEffect(() => {
+    setFitTier(0);
+  }, [jobKey, rect.w, rect.h, showBoard, noteState]);
+
+  useLayoutEffect(() => {
+    if (!showBoard || fitTier >= 4) return undefined;
+    const el = boardRef.current;
+    if (!el) return undefined;
+    const body = el.querySelector(".sk3-board-body");
+    if (!body) return undefined;
+    let live = true;
+    const measure = () => {
+      if (!live) return;
+      const boardBox = el.getBoundingClientRect();
+      const bodyBox = body.getBoundingClientRect();
+      const padBottom = parseFloat(getComputedStyle(el).paddingBottom) || 0;
+      const coreBottom = bodyBox.bottom - boardBox.top + el.scrollTop + padBottom;
+      if (coreBottom > el.clientHeight + 2 || el.scrollWidth > el.clientWidth + 2) {
+        live = false;
+        flushSync(() => setFitTier(fitTier + 1));
+      }
+    };
+    // Code takes its shape for this size right after this effect, so the fit is
+    // judged after that and still before the screen shows it.
+    queueMicrotask(measure);
+    // Fonts and images can still move things. After that the size holds, so
+    // typing a long answer never shrinks the board.
+    const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(measure);
+    observer?.observe(body);
+    const settled = setTimeout(() => observer?.disconnect(), 400);
+    return () => {
+      live = false;
+      clearTimeout(settled);
+      observer?.disconnect();
+    };
+  }, [showBoard, fitTier, jobKey, rect.w, rect.h, noteState]);
+
+  // Whether there is more of the board below (`data-more` in stage3d.css).
+  const [more, setMore] = useState(false);
+  useEffect(() => {
+    const el = boardRef.current;
+    if (!showBoard || !el) return undefined;
+    const look = () => setMore(el.scrollTop + el.clientHeight < el.scrollHeight - 24);
+    const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(look);
+    [el, ...el.children].forEach((child) => observer?.observe(child));
+    el.addEventListener("scroll", look, { passive: true });
+    look();
+    return () => {
+      observer?.disconnect();
+      el.removeEventListener("scroll", look);
+    };
+  }, [showBoard, jobKey, noteState]);
 
   /* ------------------------------------------------------------ render */
 
@@ -522,7 +662,7 @@ export default function Stage3D({
   const prologue = PROLOGUE[Math.min(beat, PROLOGUE.length - 1)];
   const nextBeat = () => {
     if (beat < PROLOGUE.length - 1) {
-      play(beat === 1 ? "intro" : "click");
+      play("click");
       setBeat(beat + 1);
     } else {
       play("paint");
@@ -534,10 +674,10 @@ export default function Stage3D({
   // In a story the bar's primary button is the story's next step, the way
   // the classic chapter review puts its Start button in the bar.
   // A job's briefing uses it too, as Start the job.
-  const arriving = !mapOpen && shot === "arrive" && isCorrect !== true && !isIntro;
+  const arriving = !look && shot === "arrive" && isCorrect !== true && !isIntro;
   const storyKey = arriving
     ? `arrive-${jobKey}`
-    : mapOpen || shot !== "story"
+    : look || shot !== "story"
       ? ""
       : isIntro
         ? `beat-${beat}`
@@ -564,7 +704,7 @@ export default function Stage3D({
             checkIn.onDone?.(choice);
           }
         : () => {
-            play("intro");
+            play("click");
             intro?.onStart?.();
           };
   useEffect(() => {
@@ -573,7 +713,7 @@ export default function Stage3D({
   useEffect(() => () => onStoryAction?.(null), []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const board = showBoard ? (
-    <section key={jobKey} className="sk3-board" style={boardStyle} aria-label={step?.title}>
+    <section key={jobKey} ref={boardRef} className="sk3-board" data-fit={fitAttr} data-more={more || undefined} data-split={fitTier > 1 || undefined} style={boardStyle} aria-label={step?.title}>
       {isIntro && (
         <div className="sk3-drawing">
           <strong>{l === "es" ? "Plano del taller" : "Workshop plan"}</strong>
@@ -604,14 +744,19 @@ export default function Stage3D({
           </span>
         </div>
       )}
-      <QuestionJumpMenu
-        steps={steps}
-        stepIndex={stepIndex}
-        language={l}
-        onJump={onJump}
-        canJump={canJump}
-      />
-      <div className={"sk3-board-body" + (tray ? " has-tray" : "")}>
+      {!isIntro && (
+        <QuestionJumpMenu
+          steps={steps}
+          stepIndex={stepIndex}
+          language={l}
+          onJump={onJump}
+          canJump={canJump}
+        />
+      )}
+      <div
+        className={"sk3-board-body" + (tray ? " has-tray" : "") + (showCode ? " has-code" : "")}
+        style={showCode && tray ? { "--cols": codeWidth(question.code), "--tray": trayWidth(question.options) } : undefined}
+      >
         <div className="sk3-board-main">
           {question.questionText && !isIntro && (
             <h2 className="sk-question">
@@ -651,7 +796,7 @@ export default function Stage3D({
         "sk-stage sk3" +
         (dark ? " is-dark" : " is-light") +
         ` shot-${shot}` +
-        (mapOpen ? " is-map" : "") +
+        (look ? " is-looking" : "") +
         (jam ? " is-jam" : "") +
         (wide ? " is-wide" : "")
       }
@@ -659,7 +804,7 @@ export default function Stage3D({
     >
       <div className="sk3-host" ref={hostRef} aria-hidden="true" />
 
-      <header className="sk-hud">
+      <header className="sk-hud" hidden={Boolean(look)}>
         <div className="sk-hud-wing" hidden={isIntro && shot === "story"}>
           {wing.numeral && <span className="sk-numeral">{wing.numeral}</span>}
           <span className="sk-hud-text">
@@ -669,7 +814,7 @@ export default function Stage3D({
         </div>
       </header>
 
-      {shot === "story" && !mapOpen && (isIntro || checkIn) && (
+      {shot === "story" && !look && (isIntro || checkIn) && (
         <section
           className={
             "sk3-story" +
@@ -684,7 +829,10 @@ export default function Stage3D({
                 <WingBadge chapter="introduction" language={language} />
               ) : (
                 <div className="sk3-dialogue">
-                  <strong>Sprout</strong>
+                  <strong>
+                    <i className="sk3-speaker" style={{ "--tone": CAST.sprout.color }} aria-hidden="true" />
+                    Sprout
+                  </strong>
                   <p aria-live="polite">
                     <Typewriter key={beat} text={prologue[l]} />
                   </p>
@@ -707,30 +855,27 @@ export default function Stage3D({
               onRadio={checkIn.onRadio}
               onFund={checkIn.onFund}
               ideaGen={checkIn.ideaGen}
+              renderTypedInput={renderTypedInput}
             />
           )}
         </section>
       )}
 
-      {shot === "story" && !mapOpen && opening && !checkIn && (
+      {shot === "story" && !look && opening && !checkIn && (
         <Storyboard
           chapter={chapter}
           language={language}
-          campus={campus}
-          stepIndex={stepIndex}
-          dark={dark}
-          jobTitles={steps.filter((_, i) => campus.jobs[i]?.chapter === chapter).map((s) => s.title)}
-          onStart={() => {
-            play("intro");
-            intro?.onStart?.();
-          }}
+          jobTitles={steps
+            .filter((_, i) => campus.jobs[i]?.chapter === chapter)
+            .map((s) => ({ title: s.title, capstone: Boolean(s.isConversationReview) }))}
         />
       )}
 
-      {shot === "arrive" && !mapOpen && (
+      {shot === "arrive" && !look && (
         <aside className="sk3-brief" aria-live="polite">
           <strong>
-            {CREW[crew]?.name} · {title}
+            <i className="sk3-speaker" style={{ "--tone": CAST[crew].color }} aria-hidden="true" />
+            {CAST[crew].name} · {title}
           </strong>
           <p>
             <Typewriter key={briefLine} text={briefLine} />
@@ -739,10 +884,19 @@ export default function Stage3D({
       )}
 
 
-      {shot === "done" && !mapOpen && !isIntro && (
+      {shot === "done" && !look && !isIntro && (
         <>
           <div className="sk3-caption" role="status">
-            {direction?.lesson ? (
+            {outside ? (
+              <>
+                <strong>{siteTitle}</strong>
+                <span>
+                  {installing
+                    ? l === "es" ? "Mientras tanto, afuera" : "Meanwhile, outside"
+                    : `${repaired ? ui.repaired : l === "es" ? "Construcción lista" : "Build complete"} ✓`}
+                </span>
+              </>
+            ) : direction?.lesson ? (
               <>
                 <strong>{cue || (installing ? title : lessonFrame(direction.lesson, l, 1).cue)}</strong>
                 {!installing && repaired && <span>{ui.repaired} ✓</span>}
@@ -762,134 +916,16 @@ export default function Stage3D({
         </>
       )}
 
+      {wipe && <div className={"sk3-wipe is-" + wipe} aria-hidden="true" onAnimationEnd={() => wipe === "out" && setWipe("")} />}
+
       {/* The whiteboard: the writing lines up with the 3D board. */}
       {board ||
-        (leaving &&
+        ((leaving || (away === jobKey && shot === "work")) &&
           lastBoard.current &&
-          cloneElement(lastBoard.current, { className: "sk3-board is-leaving", "aria-hidden": true }))}
+          cloneElement(lastBoard.current, { className: "sk3-board " + (leaving ? "is-leaving" : "is-away"), "aria-hidden": true }))}
 
 
-      {/* The same construction site, indexed by topic. */}
-      {mapOpen && (
-        <aside className="sk-mappanel" aria-label={ui.map}>
-          <div className="sk-map-head">
-            <strong>{ui.map}</strong>
-            <span>
-              {placed} {ui.parts}
-            </span>
-            <button type="button" className="sk-chip" onClick={() => setMapOpen(false)}>
-              {ui.close}
-            </button>
-          </div>
-          <div className="sk3-rooms">
-            <button
-              type="button"
-              className="sk-chip"
-              disabled={mapRoom <= 0}
-              onClick={() => (setMapStation(null), setMapRoom(mapRoom - 1))}
-              aria-label="Previous room"
-            >
-              ◀
-            </button>
-            <strong>{WINGS[mapPlan.chapter].name[l]}</strong>
-            <button
-              type="button"
-              className="sk-chip"
-              disabled={mapRoom >= plan.rooms.length - 1}
-              onClick={() => (setMapStation(null), setMapRoom(mapRoom + 1))}
-              aria-label="Next room"
-            >
-              ▶
-            </button>
-          </div>
-          {furthest > placed && (
-            <p className="sk3-map-note">
-              {l === "es"
-                ? `La obra se muestra en la pregunta ${stepIndex}. Tu progreso está guardado hasta la pregunta ${furthest}.`
-                : `Viewing the school at question ${stepIndex}. Your progress is saved through question ${furthest}.`}
-            </p>
-          )}
-          {mapRoom > (job?.room ?? 0) && (
-            <p className="sk3-map-note">
-              {l === "es" ? "El equipo llegará a esta zona más adelante." : "The crew will work here later."}
-            </p>
-          )}
-          <div className="sk3-topics">
-            {mapPlan.stations
-              .filter((id) => mapPlan.stationSlots[id])
-              .map((id) => (
-                <button
-                  key={id}
-                  type="button"
-                  className="sk-chip"
-                  aria-pressed={mapStation === id}
-                  onClick={() => {
-                    play("select");
-                    setMapStation(id);
-                  }}
-                >
-                  {STATIONS[id].name[l]} ·{" "}
-                  {plan.jobs.filter((j) => j.room === mapRoom && j.station === id && j.index <= furthest).length}/
-                  {mapPlan.stationSlots[id]}
-                </button>
-              ))}
-          </div>
-          {mapStation && (
-            <div className="sk-map-pick">
-              <span className="sk-map-state">{STATIONS[mapStation].name[l]}</span>
-              <p className="sk3-map-does">{STATIONS[mapStation].does[l]}</p>
-              <ul className="sk3-joblist">
-                {mapJobs.map((j) => (
-                  <li key={j.index} className={j.index === stepIndex ? "is-here" : j.index <= furthest ? "is-built" : ""}>
-                    <span>
-                      {j.index}. {directionFor(j)?.lesson?.title[l] || campus.jobs[j.index]?.parts[0].label[l]} · {steps[j.index]?.title}
-                      {world?.exhibits.has(j.index) && (
-                        <code className="sk3-record">{answerLines(world.exhibits.get(j.index)).join(" · ")}</code>
-                      )}
-                      {patches.has(j.index) ? ` · ${ui.inspect}` : ""}
-                    </span>
-                    {j.index !== stepIndex && canJump?.(j.index) && (
-                      <button type="button" className="sk-chip" onClick={() => (setMapOpen(false), onJump?.(j.index))}>
-                        {ui.go}
-                      </button>
-                    )}
-                    {j.index === stepIndex && <em>{ui.youAreHere}</em>}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
-          <div className="sk-map-inspect">
-            <strong>
-              {ui.inspect} ({patchedList.length})
-            </strong>
-            {patchedList.length === 0 ? (
-              <p>{ui.none}</p>
-            ) : (
-              <ul>
-                {patchedList.map((index) => (
-                  <li key={index}>
-                    <button
-                      type="button"
-                      onClick={() => (
-                        setMapRoom(plan.jobs[index]?.room ?? 0),
-                        setMapStation(plan.jobs[index]?.station || null)
-                      )}
-                    >
-                      {index}. {steps[index]?.title}
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
-          {onPractice && (
-            <button type="button" className="sk-chip" onClick={() => (setMapOpen(false), onPractice())}>
-              {ui.practice}
-            </button>
-          )}
-        </aside>
-      )}
+      {look && <LookAround place={look} spots={spots} language={language} onPick={walkTo} onBack={stepBack} />}
     </div>
   );
 }

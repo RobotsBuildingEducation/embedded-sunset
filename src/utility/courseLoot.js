@@ -89,6 +89,35 @@ export const TUTORIAL_REWARD_COPY = {
   },
 };
 
+export const CLASSIC_TUTORIAL_REWARD_COPY = {
+  en: {
+    ...TUTORIAL_REWARD_COPY.en,
+    relevantLine:
+      "You located the exact statement that changes `total` from 1 to 3.",
+    codeWriting:
+      "You translated a simple requirement into an executable `age` variable declaration.",
+    terminal:
+      "You used `cd` to enter `new_folder`, building your first command-line navigation habit.",
+    fixBug:
+      "You diagnosed a reassignment bug and changed `const` to `let` so the score can update.",
+    refactoring:
+      "You replaced repeated log statements with a loop while preserving the program’s output.",
+  },
+  es: {
+    ...TUTORIAL_REWARD_COPY.es,
+    relevantLine:
+      "Ubicaste la instrucción exacta que cambia `total` de 1 a 3 durante la ejecución.",
+    codeWriting:
+      "Convertiste un requisito sencillo en una declaración ejecutable de la variable `age`.",
+    terminal:
+      "Usaste `cd` para entrar en `new_folder` y comenzaste a navegar desde la terminal.",
+    fixBug:
+      "Diagnosticaste un error de reasignación y cambiaste `const` por `let` para actualizar el puntaje.",
+    refactoring:
+      "Reemplazaste instrucciones repetidas de log con un ciclo sin cambiar el resultado.",
+  },
+};
+
 const rewardCopy = {
   en: {
     studyGuide: ({ title }) =>
@@ -199,8 +228,11 @@ const getSalary = (step, index, groupIndexes) => {
   return roundSalary(band[0] + (band[1] - band[0]) * progress, group);
 };
 
-const getLocalizedDetail = (locale, step, type) => {
+const getLocalizedDetail = (locale, step, type, tutorialCopy = TUTORIAL_REWARD_COPY) => {
   const group = String(step?.group ?? "");
+  if (group === "tutorial" && !step?.isStudyGuide && tutorialCopy?.[locale]?.[type]) {
+    return tutorialCopy[locale][type];
+  }
   const copyKey = step?.isStudyGuide
     ? "studyGuide"
     : group === "tutorial"
@@ -210,7 +242,7 @@ const getLocalizedDetail = (locale, step, type) => {
   return formatter({ title: step?.title || "Untitled", group, type });
 };
 
-export const buildCourseLoot = (courseMap) => {
+export const buildCourseLoot = (courseMap, { tutorialCopy = TUTORIAL_REWARD_COPY } = {}) => {
   const english = courseMap?.en || [];
   const spanish = courseMap?.es || [];
 
@@ -250,8 +282,8 @@ export const buildCourseLoot = (courseMap) => {
       enTitle: englishStep?.title || "",
       esTitle: spanishStep?.title || "",
       monetaryValue: getSalary(englishStep, stepIndex, groupIndexes),
-      en: getLocalizedDetail("en", englishStep, questionType),
-      es: getLocalizedDetail("es", spanishStep, questionType),
+      en: getLocalizedDetail("en", englishStep, questionType, tutorialCopy),
+      es: getLocalizedDetail("es", spanishStep, questionType, tutorialCopy),
     };
   });
 };

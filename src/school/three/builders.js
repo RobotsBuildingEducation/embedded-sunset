@@ -4,6 +4,7 @@ import { specialists, tools } from "./specialists.js";
 import { wheelDrive, tracks } from "./drive.js";
 import { bumper, caution, ear, grille, rearMeter, rotor, visor } from "./hardware.js";
 import { Effects } from "./effects.js";
+import { talking } from "../gestures.js";
 
 // The build crew. Each robot's body explains its job and every job is done
 // with a tool you can see: forks, a winch, a claw, a torch, a trowel, a
@@ -22,6 +23,21 @@ export const envelopes = {
   I: { half: 0.68, radii: [0.56, 0.58, 0.51] },
   S: { half: 0.72, radii: [0.65, 0.48, 0.57] },
 };
+
+// How far each flyer really reaches from its middle, rotors included. The
+// others keep to the envelope of their base.
+const wingspans = {
+  H: [1.33, 0.55, 1.33],
+  K: [0.87, 0.39, 0.86],
+  S: [0.86, 0.4, 0.82],
+  D: [0.89, 0.48, 0.89],
+  C: [0.8, 0.53, 0.8],
+  G: [0.76, 0.46, 0.7],
+  V: [0.72, 0.47, 0.65],
+  R: [0.61, 0.58, 0.66],
+};
+export const reachOf = (bot) => wingspans[bot.role] ?? envelopes[bot.base].radii;
+export const laneOf = (bot) => Math.max(envelopes[bot.base].half, reachOf(bot)[0] + 0.04);
 
 export const fleet = {
   ...specialists,
@@ -85,7 +101,8 @@ function limb(kit, parent, colors, radii, lengths) {
   };
 }
 
-function reach(l, from, to, hint, tip = 0) {
+// `via` is where the elbow has to be to get around a column.
+function reach(l, from, to, hint, tip = 0, via = null) {
   const [a, b] = l.lengths;
   const dir = to.clone().sub(from);
   const length = Math.max(0.001, dir.length());
@@ -98,6 +115,7 @@ function reach(l, from, to, hint, tip = 0) {
   const bend = hint.clone().addScaledVector(dir, -hint.dot(dir));
   if (bend.lengthSq() < 1e-6) bend.set(0, 0, 1);
   const elbow = from.clone().addScaledVector(dir, along).addScaledVector(bend.normalize(), h);
+  if (via?.amount) elbow.lerp(via.point, via.amount);
   const axis = to.clone().sub(elbow).normalize();
   const wrist = to.clone().addScaledVector(axis, -tip);
   const extension = elbow.distanceTo(wrist);
@@ -355,7 +373,7 @@ const designs = {
     const shoulders = [V(0.32, 0.04, 0.08), V(-0.32, 0.04, 0.08)];
     return {
       hold: V(0.488, -0.13, 0.41),
-      update({ pod, end, fix, floor, work, stock }) {
+      update({ pod, end, fix, floor, work, stock, via }) {
         const deckY = pod.position.y - 0.28;
         deck.position.set(0, deckY, 0);
         base.position.set(0, floor, 0);
@@ -378,7 +396,7 @@ const designs = {
         });
         bricks.forEach((brick, i) => (brick.visible = i < (stock ?? 6)));
         const [sg, st] = shoulders.map((s) => s.clone().applyEuler(pod.rotation).add(pod.position));
-        reach(grip, sg, end, V(0.44, 1, 0.25).applyEuler(pod.rotation), 0.176);
+        reach(grip, sg, end, V(0.44, 1, 0.25).applyEuler(pod.rotation), 0.176, via);
         fingers(work?.grip);
         const spread = st
           .clone()
@@ -423,7 +441,7 @@ const designs = {
     return {
       hold: V(0.3, -0.12, 0.46),
       paint: inks,
-      update({ pod, end, floor, work }) {
+      update({ pod, end, floor, work, via }) {
         cart.position.set(0, floor, 0);
 
         const from = V(0, floor + 0.27, 0);
@@ -439,7 +457,7 @@ const designs = {
         const s = shoulder.clone().applyEuler(pod.rotation).add(pod.position);
         // Spray from a hand's width off the surface; touch it to set a part.
         const nozzle = work?.mode === "grow" ? end.clone().addScaledVector(s.clone().sub(end).normalize(), 0.24) : end;
-        return reach(arm, s, nozzle, V(0, 1, 0.2), 0.155);
+        return reach(arm, s, nozzle, V(0, 1, 0.2), 0.155, via);
       },
     };
   },
@@ -504,7 +522,7 @@ const designs = {
     return {
       hold: V(-0.32, -0.28, 0.38),
       legs,
-      update({ pod, end, fix, floor, wall, power, work, at, size }) {
+      update({ pod, end, fix, floor, wall, power, work, at, size, walk, via }) {
         const shoulder = (s) =>
           V(s * 0.35, -0.04, 0.13)
             .applyEuler(pod.rotation)
@@ -518,7 +536,7 @@ const designs = {
           .add(V(0.24, -0.24, 0.33).applyEuler(pod.rotation))
           .lerp(fix, cutting ? 1 : (work?.tool ?? 0));
         reach(arm, from, torch, V(0.7, 1, 0.1).applyEuler(pod.rotation), 0.2);
-        reach(brace, shoulder(-1), end, V(-0.7, 0.85, 0.18).applyEuler(pod.rotation), 0.176);
+        reach(brace, shoulder(-1), end, V(-0.7, 0.85, 0.18).applyEuler(pod.rotation), 0.176, via);
         jaws(grip);
         flame.visible = power > 0.97 && setting;
         // A pair of diagonal feet remains locked to world coordinates
@@ -530,7 +548,17 @@ const designs = {
           const side = sides[i % 2] * (Math.cos(pod.rotation.y) < 0 ? -1 : 1);
           let foot;
           const normal = V(0, 0, -1);
-          if (work?.ladder || work?.column || (wall !== null && hip.z - wall < 1.36 && hip.z > wall)) {
+          if (walk > 0.5) {
+            // On foot: diagonal pairs take turns, and a planted foot stays
+            // where it is on the ground while the body passes over it.
+            const stride = 0.6;
+            const u = at.x / (size * stride) + (i === 0 || i === 3 ? 0 : 0.5);
+            const beat = u - Math.floor(u);
+            const lift = THREE.MathUtils.smoothstep(beat, 0.5, 1);
+            foot = V(side * 0.52 + (lift - beat + 0.25) * stride, floor + 0.17 * Math.sin(PI * lift), upper * 0.37);
+            normal.set(0, -1, 0);
+            supported = true;
+          } else if (work?.ladder || work?.column || (wall !== null && hip.z - wall < 1.36 && hip.z > wall)) {
             const ladder = work?.ladder;
             const pitch = ladder ? 0.47 : 0.38 * size;
             const stagger = i === 0 || i === 3 ? 0 : 0.5;
@@ -561,7 +589,8 @@ const designs = {
           reach(link, hip, foot.addScaledVector(normal, -0.078), V(side, upper * 0.45, 0.4));
           link.hand.quaternion.setFromUnitVectors(UP, normal);
         });
-        tether.visible = !supported || floor < -1;
+        // It leaves the picture at the top, so a wide view goes without it.
+        tether.visible = !b.untied && (!supported || floor < -1);
         if (tether.visible) {
           const top = V(0, 0.44, 0).applyEuler(pod.rotation).add(pod.position);
           span(tether, top, top.clone().add(V(0, 40, 0)));
@@ -598,7 +627,10 @@ const designs = {
     }
     k.drum(p, dark, 0, -0.32, 0, 0.1, 0.3).rotation.z = PI / 2;
     const winch = V(0, -0.405, 0);
-    const cable = k.bar(root, dark, [0, 0, 0], [0, 1, 0], 0.022);
+    // A cable when the load hangs below. Reaching in under a ceiling it is
+    // a boom with one joint.
+    const cable = [0, 1].map(() => k.bar(root, dark, [0, 0, 0], [0, 1, 0], 0.022));
+    const joint = k.ball(root, dark, 0, 0, 0, 0.022);
     const hook = group(root, 0, 0, 0);
     k.box(hook, shell, 0, 0.31, 0, 0.18, 0.158, 0.15, 0.032);
     k.drum(hook, dark, 0, 0.315, 0.081, 0.05, 0.022).rotation.x = PI / 2;
@@ -610,7 +642,7 @@ const designs = {
     }));
     return {
       hold: V(0, -0.94, 0),
-      update({ pod, end, time, work, size }) {
+      update({ pod, end, time, work, size, via }) {
         blades.forEach((r, i) => (r.rotation.y = (i === 0 || i === 3 ? 1 : -1) * time * 36));
         const load = work?.load;
         const depth = load && load.z > load.x;
@@ -625,7 +657,16 @@ const designs = {
           span(strap, V(sides[i] * 0.04, 0.27, 0), V(pad.position.x, 0.105, 0));
         });
         const block = V(0, 0.38, 0).applyEuler(hook.rotation).add(end);
-        span(cable, winch.clone().applyEuler(pod.rotation).add(pod.position), block);
+        const from = winch.clone().applyEuler(pod.rotation).add(pod.position);
+        const middle = from.clone().lerp(block, 0.5);
+        if (via.amount) middle.lerp(via.point, via.amount);
+        const across = Math.hypot(block.x - from.x, block.z - from.z);
+        const stiff = 1 + 1.7 * THREE.MathUtils.smoothstep(across / Math.max(0.1, from.y - block.y), 0.6, 1.2);
+        span(cable[0], from, middle);
+        span(cable[1], middle, block);
+        for (const part of cable) part.scale.x = part.scale.z = stiff;
+        joint.position.copy(middle);
+        joint.scale.setScalar(0.022 * (stiff + (stiff > 1.01 ? 0.9 : 0)));
       },
     };
   },
@@ -762,6 +803,8 @@ export class Builder {
     this.base = spec.bases[0];
     this.static = kit.engine.reducedMotion;
     this.heading = 0;
+    // On the way in or out: where it looks, and whether it is on foot.
+    this.look = this.walk = 0;
     this.workTurn = 0;
     this.phase = index * 2.41;
     this.root = group(parent, 0, 0, 0);
@@ -813,19 +856,36 @@ export class Builder {
       (base === "P" ? 0 : jam) * 0.3 * Math.cos(t * 24) +
       (spec.flies ? idle * 0.033 * Math.sin(t * 2.7) - bank * 0.052 : 0);
     pod.rotation.x = spec.flies ? -0.04 - 0.12 * turn : spec.climbs ? -0.1 * turn : 0;
+    // Nod along with its line (school/gestures.js), and hop at good news.
+    const level = this.static ? 0 : talking(this.line, performance.now());
+    this.talk = (this.talk ?? 0) + (level - (this.talk ?? 0)) * 0.55;
+    const beat = this.line ? (Math.floor((performance.now() - this.line.started) / 260) % 2 ? 1 : -1) : 0;
+    this.nod = (this.nod ?? 0) + (beat * this.talk - (this.nod ?? 0)) * 0.3;
+    if (this.driver) this.driver.rotation.z = 0.085 * this.nod;
+    else {
+      pod.position.y += 0.05 * this.talk;
+      pod.rotation.z += 0.07 * this.nod;
+    }
     for (const eye of this.eyes)
-      eye.scale.y = eye.userData.radius * (!this.static && Math.cos(t * 1.84) > 0.993 ? 0.09 : jam ? 0.46 : 1);
+      eye.scale.y = eye.userData.radius * (!this.static && Math.cos(t * 1.84) > 0.993 ? 0.09 : jam ? 0.46 : 1) * (1 + 0.4 * this.talk);
     const hold = this.rig.hold.clone().applyEuler(pod.rotation).add(pod.position);
     const end = hold.clone().lerp(goal, power);
     const floor = (this.floor(at.x, at.z, at.y) - at.y) / size;
     const wallZ = this.wall(at.x, at.y, at.z);
     const wall = wallZ === null ? null : (wallZ - at.z) / size;
     const fix = this.work?.fix?.clone().sub(at).divideScalar(size) ?? end;
+    // Swing the elbow over to its detour and back, rather than jump there.
+    const detour = this.work?.via;
+    const ease = dt > 0 ? 1 - Math.exp(-dt * 9) : 1;
+    this.bend = THREE.MathUtils.lerp(this.bend ?? 0, detour ? 1 : 0, ease);
+    if (detour) this.elbow = this.bend > ease + 0.01 && this.elbow ? this.elbow.lerp(detour, ease) : detour.clone();
+    const via = { amount: this.elbow ? this.bend : 0, point: this.elbow?.clone().sub(at).divideScalar(size) };
     const tip =
       this.rig.update({
         pod,
         end,
         fix,
+        via,
         at,
         size,
         floor,
@@ -836,6 +896,7 @@ export class Builder {
         step,
         work: this.work,
         stock: this.stock,
+        walk: this.walk,
       }) || end;
     this.grip.copy(end).multiplyScalar(size).add(at);
     // Sparks at the torch, mist at the spray head, dust at the trowel.

@@ -1,5 +1,5 @@
+import * as THREE from "three";
 import { carrierFor } from "../teams.js";
-import { constrain } from "./clearance.js";
 import { PI, V } from "./kit.js";
 
 export const clamp = (t) => Math.min(1, Math.max(0, t));
@@ -19,10 +19,6 @@ const drop = (p, t) => {
 };
 const slide = (p, t) => {
   p.position.x += 2.5 * (1 - smooth(t));
-};
-const spin = (p, t) => {
-  grow(p, t);
-  p.rotation.y += 2 * PI * (1 - smooth(t));
 };
 const plant = (p, t) => {
   const k = smooth(t);
@@ -51,10 +47,112 @@ const arc = (p, t, i) => {
 const punch = (p, t) => {
   p.position.y += 1.31 * (1 - smooth(t * 1.55)) + 0.17 * bell(clamp((t - 0.65) / 0.35));
 };
-const print = (p, t) => {
-  grow(p, t);
-  p.scale.x = 0.1 + 0.9 * smooth(t * 2);
-};
+// Grow a part along one of its own axes. Every solid grows inside its own
+// finished outline, so nothing is squashed into the work around it.
+const build =
+  (axis, dir = 1) =>
+  (p, t) => {
+    const own = (p.userData.grown ??= outline(p));
+    const from = own.box[dir > 0 ? "min" : "max"][axis];
+    const to = own.box[dir > 0 ? "max" : "min"][axis];
+    const at = from + (to - from) * smooth(t);
+    p.userData.edge = { axis, at };
+    for (const { child, position, scale, box, round, upright, slopes } of own.children) {
+      const near = box[dir > 0 ? "min" : "max"][axis];
+      const far = box[dir > 0 ? "max" : "min"][axis];
+      const k = Math.max(0.001, clamp((at - near) / (far - near || dir * 0.01)));
+      child.visible = k > 0.001;
+      child.scale.copy(scale);
+      child.position.copy(position);
+      if (upright[axis] && !round) {
+        child.scale[axis] *= k;
+        child.position[axis] = near + (position[axis] - near) * k;
+      } else if (round) {
+        child.scale.multiplyScalar(k);
+        child.position.sub(box.getCenter(point)).multiplyScalar(k).add(point);
+      } else {
+        // A slope is extended from its foot, along its own length. Anything
+        // that tapers grows out of its foot in all directions.
+        const { along, foot } = slopes[axis + dir];
+        if (along) child.scale[along] *= k;
+        else child.scale.multiplyScalar(k);
+        child.position.addScaledVector(foot, 1 - k);
+      }
+    }
+  };
+const probe = V();
+// For growth along each axis: which of a tilted part's own axes climbs that
+// way the most, and where its foot is, seen from the part's origin.
+function slopesOf(child, own, straight, spin) {
+  const slopes = {};
+  const corners = [];
+  child.traverse((mesh) => {
+    const at = !mesh.userData.outline && mesh.geometry?.attributes.position;
+    if (!at) return;
+    const matrix = child.matrixWorld.clone().invert().multiply(mesh.matrixWorld);
+    for (let i = 0; i < at.count; i++)
+      corners.push(V().fromBufferAttribute(at, i).applyMatrix4(matrix).multiply(child.scale));
+  });
+  for (const axis of ["x", "y"]) {
+    const rise = {};
+    for (const along of ["x", "y", "z"]) {
+      const span = V();
+      span[along] = (own.max[along] - own.min[along]) * child.scale[along];
+      rise[along] = span.applyQuaternion(spin);
+    }
+    const along = Object.keys(rise).reduce((a, b) => (Math.abs(rise[b][axis]) > Math.abs(rise[a][axis]) ? b : a));
+    for (const dir of [1, -1]) {
+      const foot = V();
+      if (straight(along)) {
+        foot[along] = own[rise[along][axis] * dir > 0 ? "min" : "max"][along] * child.scale[along];
+        slopes[axis + dir] = { along, foot: foot.applyQuaternion(child.quaternion) };
+        continue;
+      }
+      const height = corners.map((p) => probe.copy(p).applyQuaternion(spin)[axis] * dir);
+      const end = height.reduce((least, h) => Math.min(least, h), Infinity);
+      const edge = corners.filter((_, i) => height[i] < end + 0.03);
+      foot.copy(edge.reduce((sum, p) => sum.add(p), foot).divideScalar(edge.length));
+      slopes[axis + dir] = { foot: foot.applyQuaternion(child.quaternion) };
+    }
+  }
+  return slopes;
+}
+// The parts of a piece and the room each one takes, in the piece's own axes.
+function outline(piece) {
+  piece.updateWorldMatrix(true, true);
+  const inverse = piece.matrixWorld.clone().invert();
+  const turned = piece.getWorldQuaternion(new THREE.Quaternion()).invert();
+  // The layers of a tilted panel are extended one by one.
+  const layered = (child) => child.isGroup && Math.abs(child.quaternion.w) < 0.9999 && child.children.every((c) => c.isMesh);
+  const all = piece.children.flatMap((child) => (layered(child) ? child.children.filter((c) => !c.userData.outline) : [child]));
+  const children = all.map((child) => {
+    const box = new THREE.Box3();
+    const own = new THREE.Box3();
+    let round = false;
+    const shapes = [];
+    child.traverse((mesh) => {
+      if (!mesh.isMesh || mesh.userData.outline) return;
+      round ||= mesh.geometry.type === "SphereGeometry";
+      shapes.push(mesh);
+      if (!mesh.geometry.boundingBox) mesh.geometry.computeBoundingBox();
+      box.union(mesh.geometry.boundingBox.clone().applyMatrix4(inverse.clone().multiply(mesh.matrixWorld)));
+      own.union(mesh.geometry.boundingBox.clone().applyMatrix4(child.matrixWorld.clone().invert().multiply(mesh.matrixWorld)));
+    });
+    // The same all the way along, so it can be made longer without a bulge.
+    const straight = (along) => {
+      const { type } = shapes[0]?.geometry ?? {};
+      return shapes.length === 1 && shapes[0] === child && (/Box/.test(type) || (along === "y" && type === "CylinderGeometry"));
+    };
+    const spin = turned.clone().multiply(child.getWorldQuaternion(new THREE.Quaternion()));
+    const { x, y, z } = new THREE.Euler().setFromQuaternion(spin);
+    const level = child.parent === piece && Math.abs(x) + Math.abs(z) < 0.001;
+    const upright = { y: level, x: level && Math.abs(y) < 0.001 };
+    const slopes = slopesOf(child, own, straight, spin);
+    return { child, position: child.position.clone(), scale: child.scale.clone(), box, round, upright, slopes };
+  });
+  return { children, box: children.reduce((all, { box }) => all.union(box), new THREE.Box3()) };
+}
+const rise = build("y");
 const turn = (p, t) => {
   p.rotation.z += PI * 2 * (1 - smooth(t));
 };
@@ -81,11 +179,11 @@ const route = (p, t, sign) => {
 // Moves are sampled from rest, never integrated from the previous frame.
 // This also makes a skipped, interrupted or replayed build deterministic.
 export const moves = {
-  up: grow,
-  down: sweep("y", -1),
-  wipe: across,
-  right: across,
-  left: sweep("x", -1),
+  up: rise,
+  down: build("y", -1),
+  wipe: build("x"),
+  right: build("x"),
+  left: build("x", -1),
   tip: tilt,
   hinge,
   unfold,
@@ -95,7 +193,7 @@ export const moves = {
   pair,
   punch,
   swing,
-  print,
+  print: rise,
   lift(p, t) {
     p.position.y += 2.3 * (1 - smooth(t));
     p.position.z += 1.06 * bell(t);
@@ -142,9 +240,8 @@ export const moves = {
   },
   scan(p, t) {
     p.scale.x = Math.max(0.002, smooth(t));
-    p.rotation.y += 0.48 * bell(t);
   },
-  twist: spin,
+  twist: rise,
   pulse: strobe,
   screw: drill,
   center(p, t) {
@@ -176,8 +273,10 @@ export const moves = {
     p.position.y += 1.1 * (1 - t);
   },
   copy(p, t) {
-    p.position.x -= 1.5 * (1 - smooth(t));
-    p.scale.setScalar(Math.max(0.002, smooth(t * 2)));
+    // Each copy swells from its own middle, where it will stand.
+    const k = Math.max(0.002, smooth(t * 1.4));
+    p.scale.setScalar(k);
+    p.position.addScaledVector(p.offset, 1 - k);
   },
   patch(p, t) {
     p.position.z += 1.14 * (1 - smooth(t));
@@ -188,8 +287,9 @@ export const moves = {
     p.position.z += 1.46 * (1 - smooth(t));
   },
   banner(p, t) {
+    // It sags from the ceiling until the last hook is up.
     p.scale.x = Math.max(0.002, smooth(t));
-    p.position.y += 0.47 * bell(t);
+    p.position.y -= 0.24 * bell(t) + 0.12 * (1 - smooth((t - 0.8) / 0.2));
   },
   roll(p, t) {
     p.rotation.z -= 0.63 * (1 - smooth(t));
@@ -215,7 +315,7 @@ export const moves = {
   },
   type(p, t) {
     p.scale.y = Math.max(0.01, Math.ceil(t * 8) / 8);
-    p.position.y += 0.3 * bell(t);
+    p.position.z += 0.2 * (1 - smooth((t - 0.7) / 0.3));
   },
   erase(p, t) {
     p.scale.x = Math.max(0.002, smooth(t));
@@ -261,14 +361,14 @@ export const moves = {
     p.scale.y = 0.09 + 0.91 * smooth((t - 0.35) * 1.54);
   },
   antenna(p, t) {
-    grow(p, t);
+    rise(p, t);
     p.rotation.y += PI * (1 - t);
   },
   tune(p, t) {
     p.rotation.y += PI * 1.5 * (1 - smooth(t));
     p.rotation.z += 0.43 * bell(4 * t) * (1 - t);
   },
-  send: sweep("y", -1),
+  send: build("y", -1),
   seal(p, t) {
     p.rotation.x -= 1.33 * (1 - smooth(t));
     p.position.z += 0.64 * (1 - smooth(t));
@@ -298,7 +398,7 @@ export const moves = {
     p.rotation.z += PI * 2 * (i === 1 ? 2 : 1) * (1 - smooth(t));
   },
   wire(p, t) {
-    grow(p, t);
+    rise(p, t);
     p.rotation.y += 0.8 * bell(t);
   },
   wave(p, t) {
@@ -309,8 +409,8 @@ export const moves = {
     if (i < 2) {
       p.rotation.z *= smooth((t - 0.48) * 1.93);
     } else {
-      p.position.y -= 3 * (1 - smooth(t));
-      p.position.x += 0.34 * bell(t * 2);
+      // The balloons fill up one after another along the arch.
+      p.scale.setScalar(Math.max(0.001, smooth(t * 2.1 - Math.abs(i - 6) * 0.23)));
     }
   },
   pave(p, t, i) {
@@ -325,11 +425,27 @@ export const moves = {
   hingeX: tilt,
 };
 
+// The floor of a room rolls out from the foot of its wall.
+export function rollOut(piece, t) {
+  const finish = piece.getObjectByName("finish");
+  if (!finish) return;
+  finish.visible = t > 0.001;
+  finish.scale.z = Math.max(0.001, t);
+}
+
 export function resetPiece(piece) {
   piece.visible = true;
+  rollOut(piece, 1);
   piece.position.copy(piece.rest);
   piece.rotation.copy(piece.angles);
   piece.scale.setScalar(1);
+  if (!piece.userData.edge) return;
+  delete piece.userData.edge;
+  for (const { child, position, scale } of piece.userData.grown.children) {
+    child.position.copy(position);
+    child.scale.copy(scale);
+    child.visible = true;
+  }
 }
 
 // Assign parallel runs to physical pilots. Rapid operations (e.g. printing
@@ -376,6 +492,10 @@ export function schedule(model, direction, id) {
     } else if (id === 54) {
       start = [0, 0.23, 0.48][at];
       end = [0.23, 0.46, 0.94][at];
+    } else if (id === 61 && (i === 3 || i === 5)) {
+      // The sill is laid across all three panels, so it waits for the last.
+      start = i === 3 ? 0.58 : 0.77;
+      end = i === 3 ? 0.77 : 1;
     } else if (id === 125) {
       start = i / 4;
       end = (i + 1) / 4;
@@ -447,6 +567,24 @@ export function placement(track, k) {
   return 0.91 * smooth(run / 0.78) + 0.09 * smooth((run - 0.72) / 0.28);
 }
 
+// A point on the way from the hold to the socket, by distance travelled.
+// Averaging a short stretch either side rounds the corners off.
+const point = V();
+function onRoute(route, t) {
+  const legs = route.slice(1).map((to, i) => to.distanceTo(route[i]));
+  let left = t * legs.reduce((sum, leg) => sum + leg, 0);
+  let i = 0;
+  while (i < legs.length - 1 && left > legs[i]) left -= legs[i++];
+  return point.lerpVectors(route[i], route[i + 1], legs[i] ? Math.min(1, left / legs[i]) : 1);
+}
+export function along(route, t) {
+  const at = V();
+  if (route.length === 2) return at.copy(onRoute(route, t));
+  const reach = Math.min(0.09, t, 1 - t);
+  for (const step of [-1, -0.5, 0, 0.5, 1]) at.addScaledVector(onRoute(route, t + step * reach), 0.2);
+  return at;
+}
+
 export function sample(track, t) {
   const { piece: p, i, move, start, pickup } = track;
   const k = phase(track, t);
@@ -461,14 +599,17 @@ export function sample(track, t) {
   }
   if (pickup) {
     const travel = placement(track, k);
+    rollOut(p, smooth((k - 0.72) / 0.28));
     p.visible = t >= pickup.from;
     if (pickup.rack) {
       const up = smooth(travel / 0.37);
       const across = smooth((travel - 0.18) / 0.7);
       p.position.addScaledVector(pickup.offset, 1 - across);
-      p.position.z = p.rest.z + pickup.offset.z * (1 - smooth((travel - 0.09) / 0.54));
+      // Over to the ladder first, then in between its rails.
+      if (pickup.offset.z) p.position.x = p.rest.x + pickup.offset.x * (1 - smooth((travel - 0.08) / 0.4));
+      p.position.z = p.rest.z + pickup.offset.z * (1 - smooth((travel - 0.4) / 0.4));
       p.position.y = p.rest.y + (pickup.offset.y + up * pickup.lift) * (1 - smooth((travel - 0.73) / 0.27));
-    } else p.position.addScaledVector(pickup.offset, 1 - travel);
+    } else p.position.add(along(pickup.route, travel));
     p.position.y += hoistHeight(pickup, t);
     if (pickup.turn) {
       // Apply just the joint rotation. The lift owns the translation.
@@ -484,7 +625,6 @@ export function sample(track, t) {
   }
   // Printing, cable laying, compaction and the opening ceremony.
   moves[move](p, k, i);
-  if (track.bay) constrain(p, track.bay);
   return k;
 }
 
@@ -501,11 +641,10 @@ export function contact(track, base) {
   const high = base === "H";
   local.y += high ? extent.y * 0.5 : 0;
   if (!high) local.z += extent.z * 0.5;
-  if (["up", "print", "wire", "antenna", "gate"].includes(track.move)) local.y = p.offset.y + extent.y * 0.5;
-  if (["scan", "wipe", "right", "engrave", "left", "erase"].includes(track.move))
-    local.x += ((["left", "erase"].includes(track.move) ? -1 : 1) * extent.x) / 2;
+  if (["scan", "engrave", "erase"].includes(track.move)) local.x += ((track.move === "erase" ? -1 : 1) * extent.x) / 2;
   // The bounding box was measured in the rest orientation.
   local.applyQuaternion(p.quaternion.clone().setFromEuler(p.angles).invert());
+  if (p.userData.edge) local[p.userData.edge.axis] = p.userData.edge.at;
   local.multiply(p.scale).applyQuaternion(p.quaternion);
   return V().copy(p.parent.position).add(p.position).add(local);
 }

@@ -47,6 +47,6 @@ export function expression(bot, seconds, order, jam = 0, mood = "idle") {
   // Keep the recoil on a missed answer visible even mid-smile.
   for (const eye of bot.eyes) {
     eye.morphTargetInfluences[0] = (eye.position.x > 0 ? smile * (1 - wink) : smile) * (1 - jam);
-    eye.scale.y = eye.userData.radius * (1 + 0.17 * lift - 0.81 * blink) * (1 - jam * 0.56);
+    eye.scale.y = eye.userData.radius * (1 + 0.17 * lift - 0.81 * blink + 0.42 * (bot.talk || 0)) * (1 - jam * 0.56);
   }
 }

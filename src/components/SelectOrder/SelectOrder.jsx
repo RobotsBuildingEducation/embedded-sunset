@@ -1,6 +1,7 @@
 import React, { useState } from "react";
-import { VStack, Text, Box, useColorModeValue } from "@chakra-ui/react";
+import { HStack, VStack, Text, Box, useColorModeValue } from "@chakra-ui/react";
 import { DragDropContext, Droppable, Draggable } from "react-beautiful-dnd";
+import { AnswerText } from "../Code/Code.jsx";
 
 const SelectOrderQuestion = ({ items, setItems }) => {
   const [focusedIndex, setFocusedIndex] = useState(null);
@@ -114,8 +115,8 @@ const SelectOrderQuestion = ({ items, setItems }) => {
                       onFocus={() => setFocusedIndex(index)}
                       aria-pressed={draggedIndex === index}
                       mb={2}
-                      px={6}
-                      py={5}
+                      px={{ base: 4, md: 5 }}
+                      py={{ base: 3.5, md: 4 }}
                       borderRadius="2xl"
                       borderWidth="1px"
                       borderColor="appBorder"
@@ -153,7 +154,14 @@ const SelectOrderQuestion = ({ items, setItems }) => {
                         WebkitTouchCallout: "none",
                       }}
                     >
-                      {index + 1 + ". " + item}
+                      <HStack align="baseline" spacing={3} fontSize={{ base: "15px", md: "16px" }} lineHeight="1.5">
+                        <Box as="span" flexShrink={0} color="appTextMuted">
+                          {index + 1}.
+                        </Box>
+                        <Box flex="1" minW={0}>
+                          <AnswerText text={item} />
+                        </Box>
+                      </HStack>
                       {draggedIndex === index && (
                         <Text mt={2} fontSize="sm" color="appTextMuted">
                           (Picked up)

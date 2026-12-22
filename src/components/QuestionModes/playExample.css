@@ -36,7 +36,7 @@
   --ex-code-pink: #ff9ad9;
   --ex-code-yellow: #ffd84d;
   --ex-code-orange: #ffab8a;
-  --ex-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --ex-mono: var(--code-font);
 
   /* Tints: each state color washed into the card. */
   --ex-good-soft: color-mix(in srgb, var(--ex-good) 14%, var(--ex-paper));
@@ -125,9 +125,10 @@ html[data-theme-mode="dark"] .ex-play {
   overflow-wrap: anywhere;
 }
 
-.ex-play-card [style*="--ex-mono"] *,
-.sk-stage .sk-notes .ex-play [style*="--ex-mono"] * {
-  font-family: inherit;
+.ex-play-card [style*="--ex-mono"],
+.ex-play-card [style*="--ex-mono"] * {
+  font-family: var(--ex-mono) !important;
+  font-variant-ligatures: none;
 }
 
 /* Rows in the examples (a label and its buttons, a navbar's links) wrap on a

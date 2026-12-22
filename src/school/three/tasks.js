@@ -5,9 +5,12 @@ import { batchCampus } from "./batch.js";
 import { Builder, grows, fleet } from "./builders.js";
 import { assist, circuits } from "./support.js";
 import { teamFor, supportFor } from "../teams.js";
-import { clamp, smooth, resetPiece, schedule, contact, sample, phase, pavingPass, hoistHeight } from "./motion.js";
+import { clamp, smooth, resetPiece, rollOut, schedule, contact, sample, phase, pavingPass, hoistHeight } from "./motion.js";
 import { hoist, stockStand } from "./rigging.js";
+import { boxSolid, measure, restSolids } from "./clearance.js";
+import { placed } from "./collide.js";
 import { WorkZone } from "./traffic.js";
+import { lastThrough, planTrips, traveller, viewOf } from "./arrivals.js";
 import { supplyYard } from "./yard.js";
 import { directionFor } from "../jobs.js";
 import { WINGS_PARTS } from "../campus.js";
@@ -52,6 +55,12 @@ export class Site {
     this.students = group(this.root, 0, 0, 0);
     this.obstacles = this.landscape.obstacles;
     this.supply = supplyYard(this.root, this.kit);
+    this.root.updateMatrixWorld(true);
+    // The cranes and the supply yard, as things to steer around.
+    this.scenery = [...this.cranes, this.supply.root].map((root) => {
+      const solids = placed(measure(root), root.matrixWorld);
+      return { root, solids, box: solids.reduce((box, solid) => box.union(solid.box), new THREE.Box3()) };
+    });
     this.pool = new Map();
     this.hooks = [];
     this.effects = group(this.root, 0, 0, 0);
@@ -148,7 +157,7 @@ export class Site {
     this.students.visible = !this.cutaway;
   }
 
-  // The site map lifts the hall's street face away to show the classrooms.
+  // Looking inside the hall lifts its street face away to show the classrooms.
   setCutaway(on) {
     if (this.cutaway === on) return;
     this.cutaway = on;
@@ -164,6 +173,15 @@ export class Site {
       active.visible = false;
     } else if (active && this.hiddenActive !== undefined) active.visible = this.hiddenActive;
     if (!on) this.hiddenActive = undefined;
+  }
+
+  // Everything standing on the lot, part by part.
+  standing() {
+    const blocks = this.scenery.filter((item) => item.root.visible);
+    for (const box of this.obstacles) blocks.push({ box, solids: [boxSolid(box)] });
+    for (const id of this.built)
+      for (const piece of this.models[id].children) blocks.push({ box: piece.bounds, solids: restSolids(piece) });
+    return blocks;
   }
 
   // One robot per slot. The slot's letter is its motion; the team names
@@ -186,9 +204,11 @@ export class Site {
 }
 
 // Use the learner's values and sequence when they fit on the crew's
-// display. Longer submissions remain on the review board and in the map.
-export function readoutFor(job, answer) {
-  const fallback = directionFor(job).readout;
+// display. Longer submissions remain on the review board.
+export function readoutFor(job, answer, language = "en") {
+  const written = directionFor(job).readout;
+  if (!written) return [];
+  const fallback = Array.isArray(written) ? written : written[language];
   if (!answer || job.type === "conversationReview") return fallback;
   const short = (text) => String(text).trim().replace(/\s+/g, " ");
   let cues = [];
@@ -212,6 +232,20 @@ export function readoutFor(job, answer) {
   return cues.length && cues.length <= 6 && cues.every((text) => text.length > 0 && text.length <= 28)
     ? cues
     : fallback;
+}
+
+// A load as it waits, before its floor is rolled out.
+function stock(piece) {
+  const load = piece.clone(true);
+  rollOut(load, 0);
+  return load;
+}
+
+// The exact outline of a load where it waits.
+function standingLoad({ piece, proxy }) {
+  proxy.updateWorldMatrix(true, false);
+  const solids = placed(piece.solids, proxy.matrixWorld);
+  return { box: solids.reduce((box, solid) => box.union(solid.box), new THREE.Box3()), solids };
 }
 
 // One cancellable timeline per job, including all pilots, their tools,
@@ -244,7 +278,7 @@ export class Task {
     if (this.id === 6) this.size = 0.79;
     this.zone = new WorkZone(this);
     for (const bot of this.bots) {
-      bot.floor = (x, z, top) => this.zone.floorAt(x, z, top);
+      bot.floor = (x, z, top) => (bot.spec.drives ? this.zone.groundFor(x, z, top) : this.zone.floorAt(x, z, top));
       bot.wall = (x, y, z) => this.zone.wallAt(x, y, z);
     }
     // The model is hidden during the briefing. Hold the first loads in
@@ -254,20 +288,23 @@ export class Task {
       if (!track.pickup || track.bundled) continue;
       if (track.pickup.rack) {
         this.rack ??= stockStand(this);
-        track.proxy = track.piece.clone(true);
+        track.proxy = stock(track.piece);
         track.proxy.position.copy(track.pickup.position).add(this.model.position).sub(this.rack.position);
         this.rack.add(track.proxy);
       } else if (track.pickup.waiting) {
-        track.proxy = track.piece.clone(true);
+        track.proxy = stock(track.piece);
         track.proxy.visible = false;
         site.root.add(track.proxy);
       } else {
         if (!track.pickup.rise) {
-          // A part below a ceiling is already suspended in the bay.
-          track.proxy = track.piece.clone(true);
+          // No crane reaches under a ceiling. This part is standing ready
+          // on the floor of the room before the crew gets there.
+          track.staged = true;
+          track.proxy = stock(track.piece);
           track.proxy.position.copy(track.pickup.position).add(this.model.position);
           track.proxy.quaternion.copy(track.pickup.quaternion);
           site.root.add(track.proxy);
+          continue;
         }
         track.hook = site.hooks[hook] ??= hoist(site);
         track.hook.update(track, 0);
@@ -361,6 +398,8 @@ export class Task {
       focus.z += this.model.size.z * 0.4;
       focus.y += 0.18;
     }
+    // Helo works to the left of the railing here, past the edge of a phone.
+    if (mode === "action" && this.id === 66 && w < h) focus.x -= 0.2;
     if (mode === "complete") angle -= 0.11;
     let width = this.width,
       height = this.height;
@@ -428,6 +467,25 @@ export class Task {
     const up = V().crossVectors(normal, right);
     if (board) focus.addScaledVector(right, -span * aspect * (1 - usable) * 0.49);
     focus.addScaledVector(up, elevation);
+    if (mode === "arrive") return this.keepCrewIn(focus, normal, up, distance);
+    return { position: focus.clone().addScaledVector(normal, distance), target: focus };
+  }
+
+  // Whoever gives the briefing has to be in the picture. Where a hovering
+  // robot would be cut off, look up a little and step back a little.
+  keepCrewIn(focus, normal, up, distance) {
+    const reach = Math.tan((this.engine.camera.fov * Math.PI) / 360);
+    const limit = 1 - (2 * 70) / this.engine.height;
+    for (let pass = 0; pass < 6; pass++) {
+      let over = 0;
+      for (const spot of this.parked ?? []) {
+        const from = spot.clone().addScaledVector(up, 0.6 * this.size).sub(focus);
+        over = Math.max(over, from.dot(up) / ((distance - from.dot(normal)) * reach) - limit);
+      }
+      if (over < 0.004) break;
+      focus.addScaledVector(up, over * distance * reach * 0.62);
+      distance *= 1 + over * 0.4;
+    }
     return { position: focus.clone().addScaledVector(normal, distance), target: focus };
   }
 
@@ -450,24 +508,87 @@ export class Task {
     );
   }
 
-  enter() {
+  // The shot the learner will be looking at, unless the page has its own.
+  framing(mode) {
+    return this.site.framing?.(this, mode) ?? this.shot(mode);
+  }
+
+  // Work out everyone's way in or out from where they are to stand.
+  route(leaving, from) {
+    const { camera, width, height } = this.engine;
+    const aspect = width / height || camera.aspect;
+    const views = [viewOf(this.framing(leaving ? "complete" : "arrive"), camera.fov, aspect)];
+    // Nobody may pop up in the picture the camera is leaving either.
+    if (from) views.push(viewOf(from, camera.fov, aspect));
+    const crew = this.crew.map((bot, i) => {
+      if (bot.role === "T") {
+        const load = new THREE.Box3().setFromObject(this.rack).union(new THREE.Box3().setFromObject(bot.root));
+        return traveller(bot, this.rackHome, 1, { kind: "cart", load });
+      }
+      const spot = bot.root.position;
+      const track = this.schedule.lanes[i]?.[0];
+      const holding = !leaving && track?.pickup?.waiting && track.carrier === i && !track.staged;
+      const { box: load, solids: cargo } = holding ? standingLoad(track) : { box: null };
+      const floor = this.zone.floorAt(spot.x, spot.z, spot.y);
+      const middle = load?.getCenter(V());
+      const over = load ? this.zone.floorAt(middle.x, middle.z, load.min.y + 0.1) : 0;
+      const stands = Boolean(load) && load.min.y - over < 0.08;
+      return traveller(bot, spot, bot.root.scale.x, { load, cargo, floor, over, stands });
+    });
+    if (this.rack && this.id === 9) {
+      crew.push(traveller(null, this.rackHome, 1, { kind: "hung", load: new THREE.Box3().setFromObject(this.rack) }));
+    }
+    const plan = (shots) => planTrips(crew, { views: shots, leaving, blocks: this.site.standing() });
+    let { trips, far, missed } = plan(views);
+    if (missed >= 1 && from) ({ trips, far } = plan(views.slice(0, 1)));
+    this.trips = trips;
+    this.leaving = leaving;
+    if (leaving) return far;
+    this.bots.forEach((bot, i) => {
+      if (trips.get(bot)?.who.standing) this.schedule.lanes[i][0].staged = true;
+    });
+    // Parts are set down one after another as the crew comes in, each as
+    // soon as nobody has to come through there any more.
+    for (const track of this.schedule.tracks)
+      if (track.staged) track.ready = Math.min(0.86, Math.max(0.12 + 0.07 * (track.i % 7), lastThrough(trips, standingLoad(track))));
+    return far;
+  }
+
+  // Take a robot from its spot to where it is on the way in or out.
+  travel(bot, p) {
+    const trip = this.trips?.get(bot);
+    if (!trip || !this.transit) {
+      if (bot) bot.look = bot.walk = bot.heading = 0;
+      return null;
+    }
+    return trip.carry(p, bot ?? {}, this.leaving ? this.transit : 1 - this.transit);
+  }
+
+  // `from` is the view the camera is flying in from.
+  enter(from, delay = 0) {
     this.engine.cancel("trip");
+    this.trips = null;
+    this.transit = 0;
+    this.tick(0);
+    const far = this.route(false, from);
     this.transit = 1;
     this.tick(0);
-    return this.engine.tween(
-      1180,
+    this.arrived = this.engine.tween(
+      clamp((700 + far * 95) / 2600) * 2600,
       (t) => {
         this.transit = 1 - t;
       },
-      { tag: "trip" },
+      { tag: "trip", delay },
     );
+    return this.arrived;
   }
 
   leave() {
     this.engine.cancel("trip");
     const start = this.transit;
+    const far = start ? 10 : this.route(true);
     return this.engine.tween(
-      1060,
+      clamp((560 + far * 72) / 2200) * 2200,
       (t) => {
         this.transit = start + (1 - start) * t;
       },
@@ -499,11 +620,12 @@ export class Task {
     this.model.getObjectByName("chess").visible = time >= 0.88;
   }
 
-  async perform(onCue, answer) {
+  // `limit` caps the running time, for a build seen in passing.
+  async perform(onCue, answer, limit = Infinity) {
     this.engine.finish("fumble");
     this.engine.finish("trip");
     this.state = "building";
-    for (const bot of this.bots) bot.heading = 0;
+    for (const bot of this.crew) bot.heading = bot.look = bot.walk = 0;
     this.progress = 0;
     this.publishNotices(0);
     // Never render a rest pose between the work outline and the first sample.
@@ -515,11 +637,11 @@ export class Task {
     this.site.ghost.visible = false;
     this.site.effects.visible = true;
     const pathSection = pathJobs.indexOf(this.id);
-    const cues = readoutFor(this.job, answer);
+    const cues = readoutFor(this.job, answer, this.site.language === "es" ? "es" : "en");
     const count = this.id === 1 ? Number(answer) || this.model.children.length : 0;
     let last;
     await this.engine.tween(
-      this.engine.reducedMotion ? 0 : this.schedule.duration,
+      this.engine.reducedMotion ? 0 : Math.min(limit, this.schedule.duration),
       (t) => {
         if (this.site.task !== this) return;
         this.progress = t;
@@ -543,7 +665,7 @@ export class Task {
             ? (es ? 'crearAviso("Arte")' : 'addNotice("Art")')
             : (es ? 'crearAviso("Ajedrez")' : 'addNotice("Chess")');
         }
-        if (cue !== last) onCue?.(cue);
+        if (cue && cue !== last) onCue?.(cue);
         last = cue;
       },
       { tag: "construction" },
@@ -567,7 +689,13 @@ export class Task {
     if (this.rack) {
       this.rack.visible = this.transit < 1 && (this.state !== "complete" || this.transit > 0 || this.progress === 1);
       this.rack.position.copy(this.rackHome);
-      this.rack.position[this.id === 9 ? "y" : "z"] += 12 * smooth(this.transit);
+      this.travel(this.helpers.find((bot) => bot.role === "T") ?? null, this.rack.position);
+    }
+    for (const track of this.schedule.tracks) {
+      if (!track.staged || this.state !== "waiting") continue;
+      const x = clamp((1 - this.transit - (track.ready ?? 0)) / 0.14);
+      track.proxy.visible = x > 0;
+      track.proxy.scale.setScalar(Math.max(0.01, 1 - (1 - x) ** 3));
     }
     this.bots.forEach((bot, i) => {
       const side = i % 2 ? 1 : -1;
@@ -586,8 +714,11 @@ export class Task {
       this.zone.park(rest, bot, i);
       const first = this.schedule.lanes[i][0];
       if (bot.spec.flies && first.pickup?.waiting && first.carrier === i) {
-        rest.y = Math.max(rest.y, first.pickup.top.y + size * (bot.role === "H" ? 1.12 : 0.76));
+        const grip = first.pickup.sockets[this.socket(first, bot, i)].clone().applyQuaternion(first.pickup.quaternion);
+        const top = grip.add(first.pickup.position).y + model.position.y;
+        rest.y = Math.max(rest.y, top + size * (bot.role === "H" ? 1.12 : 0.76));
       }
+      (this.parked ??= [])[i] = rest.clone();
       if (!running) {
         const aims = this.state === "waiting" && this.previewStrength > i && !this.jam;
         this.standby(bot, i, rest, time, aims);
@@ -633,7 +764,8 @@ export class Task {
     const role = bot.role;
     if (this.id === 3) return i ? "near" : "far";
     if (role === "B") return "B";
-    if (bot.spec.flies) return "H";
+    // Under a ceiling a flyer works from the open side of the room.
+    if (bot.spec.flies) return this.id >= 39 && this.id <= 54 ? "face" : "H";
     if (track.relay) return i ? "right" : "left";
     return "face";
   }
@@ -644,9 +776,11 @@ export class Task {
     const ground = bot.base === "P";
     const side = i % 2 ? 1 : -1;
     const shift = rest.clone().negate();
-    this.zone.travel(rest, bot, i, this.transit);
+    const trip = this.travel(bot, rest);
     shift.add(rest);
     const holding = track.pickup?.waiting && track.carrier === i && this.state === "waiting";
+    // Take hold of a part that is standing ready once the wheels stop.
+    const reach = track.staged ? smooth(1 - (trip?.away ?? 0) / 0.2) : 1;
     bot.work = null;
     bot.stock = this.state === "complete" ? 0 : this.schedule.lanes[i].length;
     const target = this.center.clone();
@@ -656,16 +790,19 @@ export class Task {
     if (bot.base === "H") target.y += this.model.size.y * 0.22;
     if (holding) {
       const { pickup } = track;
-      cargo.visible = this.transit < 1;
-      cargo.position.copy(pickup.position).add(this.model.position).add(shift);
-      const bottom = track.piece.bounds.min.y + pickup.offset.y + shift.y;
-      if (bot.spec.drives) cargo.position.y += Math.max(0, 0.12 * this.size - bottom) * smooth(this.transit * 5);
+      cargo.position.copy(pickup.position).add(this.model.position);
+      if (!track.staged) {
+        cargo.visible = this.transit < 1;
+        cargo.position.add(shift);
+        if (trip) cargo.position.y += trip.lift;
+      }
       cargo.quaternion.copy(pickup.quaternion);
       target
         .copy(pickup.sockets[this.socket(track, bot, i)])
         .applyQuaternion(cargo.quaternion)
         .add(cargo.position);
-      bot.work = { mode: "carry", grip: 1, load: track.piece.extent, slope: cargo.rotation.z };
+      bot.work = { mode: "carry", grip: reach, load: track.piece.extent, slope: cargo.rotation.z };
+      if ((!this.transit || reach > 0) && this.id >= 7) bot.work.via = this.zone.detour(rest, target);
     } else if (aims) this.zone.reach(rest, target);
     if (this.id === 1)
       bot.work = { mode: i ? "supply" : "pave", remaining: this.state === "complete" ? 0 : 1, flow: false, lift: 1 };
@@ -677,8 +814,8 @@ export class Task {
       rest,
       target,
       this.size,
-      ground ? 0 : -side * 0.23,
-      holding ? 1 : aims && !this.transit ? 0.66 : 0,
+      (ground ? 0 : -side * 0.23) * (1 - Math.min(1, Math.abs(bot.look))) + bot.look,
+      holding ? reach : aims && !this.transit ? 0.66 : 0,
       time,
       this.jam,
     );
@@ -826,6 +963,7 @@ export class Task {
         ? model.position.clone().add(V(id === 30 ? item.piece.rest.x || 1.65 : 0))
         : null,
     };
+    if (id >= 7 && id !== 149) bot.work.via = this.zone.detour(rest, target);
     bot.stock = lane.length - index - Number(local > 0.22);
     let power = item.pickup ? reach * (loaded && carrying ? 1 : pulse) : pulse;
     // Travel between consecutive contacts on a clear arc, with the jaws
@@ -870,7 +1008,10 @@ export class Task {
     this.engine.finish("construction");
     this.model.children.forEach(resetPiece);
     this.model.visible = this.site.built.has(this.id);
-    this.crew.forEach((bot) => (bot.root.visible = false));
+    this.crew.forEach((bot) => {
+      bot.root.visible = false;
+      bot.line = bot.mood = null;
+    });
     this.site.effects.visible = false;
     this.site.ghost.visible = false;
   }

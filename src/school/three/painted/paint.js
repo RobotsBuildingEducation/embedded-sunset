@@ -20,10 +20,12 @@ export class PaintedSite {
     // the shaders can snap the toon steps into cel bands in either theme.
     this.sunMax = { value: 0.44 };
     this.task = null;
+    this.party = [];
     if (!this.engine.reducedMotion) {
       this.engine.addTicker((_, dt) => {
         this.seconds.value += dt;
-        (this.task?.crew ?? this.task?.bots)?.forEach((bot, order) => expression(bot, this.seconds.value, order, this.task.jam));
+        (this.task?.crew ?? this.task?.bots)?.forEach((bot, order) => expression(bot, this.seconds.value, order, this.task.jam, bot.mood));
+        this.party.forEach((bot, order) => expression(bot, this.seconds.value, order, 0, bot.mood));
       });
     }
     // Keep a finer, steady pen on the crew even as the world lines move.

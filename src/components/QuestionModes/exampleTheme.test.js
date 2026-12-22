@@ -54,3 +54,13 @@ test("text that only looks like a color is left alone", () => {
   const source = card("<span>Order #123 for room #abc</span>");
   assert.match(themeExample(source), /Order #123 for room #abc/);
 });
+
+test("an element that holds only code is drawn as code", () => {
+  const mono = (inner) => themeExample(card(inner)).includes("var(--ex-mono)");
+  assert.ok(mono("<button style={{ fontSize: 11 }} onClick={() => add('beam')}>.push('beam')</button>"));
+  assert.ok(mono("<span style={{ fontSize: 11 }}>&lt;main&gt;</span>"));
+  assert.ok(mono("<div style={{ fontSize: 11 }}>{short ? 'const { a } = room;' : 'const a = room.a;'}</div>"));
+  assert.ok(!mono("<button style={{ fontSize: 11 }}>Show the {count} rooms</button>"));
+  assert.ok(!mono("<button style={{ fontSize: 11 }}>{on ? 'Hide' : 'Show'}</button>"));
+  assert.ok(!mono("<div style={{ padding: 4 }}><b>const</b></div>"));
+});

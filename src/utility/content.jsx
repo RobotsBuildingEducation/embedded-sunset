@@ -373,24 +373,24 @@ export const steps = {
     question: {
       questionText: "Match each literal value to its correct primitive data type in JavaScript:",
       pairs: [{
-        left: "\"concrete\"",
-        right: "string"
+        left: "`\"concrete\"`",
+        right: "`string`"
       }, {
-        left: "42",
-        right: "number"
+        left: "`42`",
+        right: "`number`"
       }, {
-        left: "true",
-        right: "boolean"
+        left: "`true`",
+        right: "`boolean`"
       }, {
-        left: "undefined",
-        right: "undefined"
+        left: "`undefined`",
+        right: "`undefined`"
       }],
-      choices: ["string", "number", "boolean", "undefined"],
+      choices: ["`string`", "`number`", "`boolean`", "`undefined`"],
       answer: {
-        42: "number",
-        "\"concrete\"": "string",
-        true: "boolean",
-        undefined: "undefined"
+        "`42`": "`number`",
+        "`\"concrete\"`": "`string`",
+        "`true`": "`boolean`",
+        "`undefined`": "`undefined`"
       }
     }
   }, {
@@ -401,8 +401,8 @@ export const steps = {
     description: "Select the correct function header and parameter syntax.",
     isCodeCompletion: true,
     question: {
-      questionText: "Which code snippet correctly defines the function header to accept a column height argument?",
-      code: "function raiseColumn(height) {\n  return 'Column height: ' + height;\n}",
+      questionText: "Which function header completes this code so it can take a column’s height?",
+      code: "_____ {\n  return 'Column height: ' + height;\n}",
       options: ["function raiseColumn(height)", "function raiseColumn()", "def raiseColumn(height)", "fun raiseColumn(height)"],
       answer: "function raiseColumn(height)"
     }
@@ -416,8 +416,8 @@ export const steps = {
     question: {
       questionText: "`measureColumn()` logs the column’s height, but the next column gets `NaN`. What is the primary difference between returning a value from a function and calling `console.log()`?",
       code: "function measureColumn() {\n  console.log(3);\n}\n\nconst nextHeight = measureColumn() + 1;\nconsole.log(nextHeight); // NaN",
-      options: ["return sends data back to the caller for code to use, whereas console.log only displays a value for observation.", "console.log sends its displayed value back to the caller, whereas return only shows it in developer tools.", "return ends the entire JavaScript program, whereas console.log continues it.", "Both make the value available to later calculations in exactly the same way."],
-      answer: "return sends data back to the caller for code to use, whereas console.log only displays a value for observation."
+      options: ["`return` sends data back to the caller for code to use, whereas `console.log` only displays a value for observation.", "`console.log` sends its displayed value back to the caller, whereas `return` only shows it in developer tools.", "`return` ends the entire JavaScript program, whereas `console.log` continues it.", "Both make the value available to later calculations in exactly the same way."],
+      answer: "`return` sends data back to the caller for code to use, whereas `console.log` only displays a value for observation."
     }
   }, {
     group: "1",
@@ -429,7 +429,7 @@ export const steps = {
     showPreview: true,
     question: {
       questionText: "Refactor the classic `addHeights` function, which stacks two column sections, into a one-line arrow function:",
-      previewCode: "function ArrowFunctionPreview() {\n  const [a, setA] = React.useState(3);\n  const [b, setB] = React.useState(5);\n  const result = a + b;\n  return (\n    <div style={{ fontFamily: 'system-ui, sans-serif', padding: '10px 12px', background: '#f8fafc', borderRadius: 8, border: '1px solid #cbd5e1', maxWidth: '100%', boxSizing: 'border-box' }}>\n      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8, flexWrap: 'wrap', gap: 6 }}>\n        <span style={{ fontSize: 11.5, fontWeight: 700, color: '#334155' }}>Arrow Function: const addHeights = (a, b) =&gt; a + b;</span>\n        <span style={{ background: '#3b82f6', color: 'white', fontWeight: 800, padding: '2px 8px', borderRadius: 6, fontSize: 12.5 }}>addHeights({a}, {b}) = {result}</span>\n      </div>\n      <div style={{ display: 'flex', gap: 8, marginBottom: 8, flexWrap: 'wrap' }}>\n        <div style={{ flex: '1 1 100px' }}>\n          <label style={{ fontSize: 10.5, color: '#64748b', fontWeight: 600, display: 'block', marginBottom: 2 }}>Param a: {a}</label>\n          <input type=\"range\" min=\"1\" max=\"20\" value={a} onChange={(e) => setA(Number(e.target.value))} style={{ width: '100%' }} />\n        </div>\n        <div style={{ flex: '1 1 100px' }}>\n          <label style={{ fontSize: 10.5, color: '#64748b', fontWeight: 600, display: 'block', marginBottom: 2 }}>Param b: {b}</label>\n          <input type=\"range\" min=\"1\" max=\"20\" value={b} onChange={(e) => setB(Number(e.target.value))} style={{ width: '100%' }} />\n        </div>\n      </div>\n      <div style={{ padding: '6px 8px', background: '#0f172a', borderRadius: 6, color: '#38bdf8', fontSize: 11, fontFamily: 'monospace', overflowX: 'auto', whiteSpace: 'nowrap' }}>\n        <span style={{ color: '#f472b6' }}>const</span> addHeights = ({a}, {b}) =&gt; {a} + {b} <span style={{ color: '#10b981' }}>// returns {result}</span>\n      </div>\n    </div>\n  );\n}",
+      previewCode: "function ArrowFunctionPreview() {\n  const [a, setA] = React.useState(3);\n  const [b, setB] = React.useState(5);\n  const result = a + b;\n  return (\n    <div style={{ fontFamily: 'system-ui, sans-serif', padding: '10px 12px', background: '#f8fafc', borderRadius: 8, border: '1px solid #cbd5e1', maxWidth: '100%', boxSizing: 'border-box' }}>\n      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8, flexWrap: 'wrap', gap: 6 }}>\n        <span style={{ fontSize: 11.5, fontWeight: 700, color: '#334155' }}>Arrow Function: <span style={{ fontFamily: 'monospace' }}>const addHeights = (a, b) =&gt; a + b;</span></span>\n        <span style={{ background: '#3b82f6', color: 'white', fontWeight: 800, padding: '2px 8px', borderRadius: 6, fontSize: 12.5 }}>addHeights({a}, {b}) = {result}</span>\n      </div>\n      <div style={{ display: 'flex', gap: 8, marginBottom: 8, flexWrap: 'wrap' }}>\n        <div style={{ flex: '1 1 100px' }}>\n          <label style={{ fontSize: 10.5, color: '#64748b', fontWeight: 600, display: 'block', marginBottom: 2 }}>Param a: {a}</label>\n          <input type=\"range\" min=\"1\" max=\"20\" value={a} onChange={(e) => setA(Number(e.target.value))} style={{ width: '100%' }} />\n        </div>\n        <div style={{ flex: '1 1 100px' }}>\n          <label style={{ fontSize: 10.5, color: '#64748b', fontWeight: 600, display: 'block', marginBottom: 2 }}>Param b: {b}</label>\n          <input type=\"range\" min=\"1\" max=\"20\" value={b} onChange={(e) => setB(Number(e.target.value))} style={{ width: '100%' }} />\n        </div>\n      </div>\n      <div style={{ padding: '6px 8px', background: '#0f172a', borderRadius: 6, color: '#38bdf8', fontSize: 11, fontFamily: 'monospace', overflowX: 'auto', whiteSpace: 'nowrap' }}>\n        <span style={{ color: '#f472b6' }}>const</span> addHeights = ({a}, {b}) =&gt; {a} + {b} <span style={{ color: '#10b981', display: 'inline-block' }}>// returns {result}</span>\n      </div>\n    </div>\n  );\n}",
       starterCode: "function addHeights(a, b) {\n  return a + b;\n}",
       answer: "const addHeights = (a, b) => a + b;",
       tests: ["Returns 7 when passed (3, 4)", "Uses concise arrow function syntax"]
@@ -443,44 +443,44 @@ export const steps = {
     question: {
       questionText: "Both alignment sensors must agree before the beam goes up: `left === right && gap >= 2`. Match each operator to its logical comparison role:",
       pairs: [{
-        left: "===",
+        left: "`===`",
         right: "Strict equality (checks both value and data type)"
       }, {
-        left: "!==",
+        left: "`!==`",
         right: "Strict inequality (checks if value or type differs)"
       }, {
-        left: ">=",
+        left: "`>=`",
         right: "Greater than or equal to comparison"
       }, {
-        left: "&&",
+        left: "`&&`",
         right: "Logical AND (true only if both expressions are true)"
       }],
       choices: ["Strict equality (checks both value and data type)", "Strict inequality (checks if value or type differs)", "Greater than or equal to comparison", "Logical AND (true only if both expressions are true)"],
       answer: {
-        "===": "Strict equality (checks both value and data type)",
-        "!==": "Strict inequality (checks if value or type differs)",
-        ">=": "Greater than or equal to comparison",
-        "&&": "Logical AND (true only if both expressions are true)"
+        "`===`": "Strict equality (checks both value and data type)",
+        "`!==`": "Strict inequality (checks if value or type differs)",
+        "`>=`": "Greater than or equal to comparison",
+        "`&&`": "Logical AND (true only if both expressions are true)"
       }
     }
   }, {
     group: "1",
     title: "Constructing an If-Else Tree",
-    skill: "You put the highest grade first so each score takes the first matching branch.",
-    description: "Arrange lines to create a clean cascading grade calculation conditional structure.",
+    skill: "You checked the highest grade first so each steel bar takes the first matching branch.",
+    description: "Arrange lines into a clean cascading conditional that grades steel by its strength.",
     isParsonsProblem: true,
     showPreview: true,
     question: {
-      questionText: "Route each test score to its letter grade. Arrange the lines into a structured `if` / `else if` / `else` conditional chain:",
-      previewCode: "function GradeBranchPreview() {\n  const [score, setScore] = React.useState(85);\n  const grade = score >= 90 ? 'A' : score >= 80 ? 'B' : 'C';\n  return (\n    <div style={{ fontFamily: 'system-ui, sans-serif', padding: '10px 12px', background: '#f8fafc', borderRadius: 8, border: '1px solid #cbd5e1', maxWidth: '100%', boxSizing: 'border-box' }}>\n      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8, flexWrap: 'wrap', gap: 6 }}>\n        <span style={{ fontSize: 12, fontWeight: 700, color: '#334155' }}>Score: {score}</span>\n        <span style={{ background: grade === 'A' ? '#10b981' : grade === 'B' ? '#3b82f6' : '#f59e0b', color: 'white', fontWeight: 800, padding: '2px 8px', borderRadius: 6, fontSize: 13 }}>Grade: {grade}</span>\n      </div>\n      <input type=\"range\" min=\"50\" max=\"100\" value={score} onChange={(e) => setScore(Number(e.target.value))} style={{ width: '100%', marginBottom: 10 }} />\n      <div style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 11, fontFamily: 'monospace' }}>\n        <div style={{ padding: '4px 6px', borderRadius: 4, background: score >= 90 ? '#dcfce7' : '#f1f5f9', color: score >= 90 ? '#15803d' : '#94a3b8', borderLeft: score >= 90 ? '3px solid #22c55e' : '3px solid transparent', overflowX: 'auto', whiteSpace: 'nowrap' }}>if (score &gt;= 90) return \"A\" {score >= 90 ? '\u2713 Active' : ''}</div>\n        <div style={{ padding: '4px 6px', borderRadius: 4, background: score < 90 && score >= 80 ? '#dbeafe' : '#f1f5f9', color: score < 90 && score >= 80 ? '#1d4ed8' : '#94a3b8', borderLeft: score < 90 && score >= 80 ? '3px solid #3b82f6' : '3px solid transparent', overflowX: 'auto', whiteSpace: 'nowrap' }}>else if (score &gt;= 80) return \"B\" {score < 90 && score >= 80 ? '\u2713 Active' : ''}</div>\n        <div style={{ padding: '4px 6px', borderRadius: 4, background: score < 80 ? '#fef3c7' : '#f1f5f9', color: score < 80 ? '#b45309' : '#94a3b8', borderLeft: score < 80 ? '3px solid #f59e0b' : '3px solid transparent', overflowX: 'auto', whiteSpace: 'nowrap' }}>else return \"C\" {score < 80 ? '\u2713 Active' : ''}</div>\n      </div>\n    </div>\n  );\n}",
-      lines: ["if (score >= 90) {", '  return "A";', "} else if (score >= 80) {", '  return "B";', "} else {", '  return "C";', "}"],
-      answer: ["if (score >= 90) {", '  return "A";', "} else if (score >= 80) {", '  return "B";', "} else {", '  return "C";', "}"]
+      questionText: "Grade each steel bar by its strength score, so only the best one goes into the last column. Arrange the lines into a structured `if` / `else if` / `else` chain:",
+      previewCode: "function GradeBranchPreview() {\n  const [strength, setStrength] = React.useState(85);\n  const grade = strength >= 90 ? 'A' : strength >= 80 ? 'B' : 'C';\n  return (\n    <div style={{ fontFamily: 'system-ui, sans-serif', padding: '10px 12px', background: '#f8fafc', borderRadius: 8, border: '1px solid #cbd5e1', maxWidth: '100%', boxSizing: 'border-box' }}>\n      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8, flexWrap: 'wrap', gap: 6 }}>\n        <span style={{ fontSize: 12, fontWeight: 700, color: '#334155' }}>Strength: {strength}</span>\n        <span style={{ background: grade === 'A' ? '#10b981' : grade === 'B' ? '#3b82f6' : '#f59e0b', color: 'white', fontWeight: 800, padding: '2px 8px', borderRadius: 6, fontSize: 13 }}>Grade: {grade}</span>\n      </div>\n      <input type=\"range\" min=\"50\" max=\"100\" value={strength} onChange={(e) => setStrength(Number(e.target.value))} style={{ width: '100%', marginBottom: 10 }} />\n      <div style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 11, fontFamily: 'monospace' }}>\n        <div style={{ padding: '4px 6px', borderRadius: 4, background: strength >= 90 ? '#dcfce7' : '#f1f5f9', color: strength >= 90 ? '#15803d' : '#94a3b8', borderLeft: strength >= 90 ? '3px solid #22c55e' : '3px solid transparent', overflowX: 'auto', whiteSpace: 'nowrap' }}>if (strength &gt;= 90) return \"A\" {strength >= 90 ? '✓ Active' : ''}</div>\n        <div style={{ padding: '4px 6px', borderRadius: 4, background: strength < 90 && strength >= 80 ? '#dbeafe' : '#f1f5f9', color: strength < 90 && strength >= 80 ? '#1d4ed8' : '#94a3b8', borderLeft: strength < 90 && strength >= 80 ? '3px solid #3b82f6' : '3px solid transparent', overflowX: 'auto', whiteSpace: 'nowrap' }}>else if (strength &gt;= 80) return \"B\" {strength < 90 && strength >= 80 ? '✓ Active' : ''}</div>\n        <div style={{ padding: '4px 6px', borderRadius: 4, background: strength < 80 ? '#fef3c7' : '#f1f5f9', color: strength < 80 ? '#b45309' : '#94a3b8', borderLeft: strength < 80 ? '3px solid #f59e0b' : '3px solid transparent', overflowX: 'auto', whiteSpace: 'nowrap' }}>else return \"C\" {strength < 80 ? '✓ Active' : ''}</div>\n      </div>\n    </div>\n  );\n}",
+      lines: ["if (strength >= 90) {", "  return \"A\";", "} else if (strength >= 80) {", "  return \"B\";", "} else {", "  return \"C\";", "}"],
+      answer: ["if (strength >= 90) {", "  return \"A\";", "} else if (strength >= 80) {", "  return \"B\";", "} else {", "  return \"C\";", "}"]
     }
   }, {
     group: "1",
     title: "Fixing an Off-By-One Comparison Bug",
     skill: "You included the boundary value with >= so a beam exactly 21 meters long passes.",
-    description: "Correct the condition so that users aged 21 or older can enter.",
+    description: "Correct the comparison so that a value exactly on the limit passes.",
     isFixBug: true,
     mission: "gate",
     question: {
@@ -571,7 +571,7 @@ export const steps = {
     isCode: true,
     question: {
       questionText: "Write a function `sumHeights(heights)` that iterates through an array of column heights and returns their total:",
-      starterCode: "function sumHeights(heights) {\n  // Start with a total, visit each height, and return the result.\n}",
+      starterCode: "function sumHeights(heights) {\n  // Start with a total, visit each height,\n  // and return the result.\n}",
       answer: "function sumHeights(heights) {\n  let total = 0;\n  for (let n of heights) {\n    total += n;\n  }\n  return total;\n}",
       tests: ["sumHeights returns a number", "sumHeights([1, 2, 3, 4]) returns 10"]
     }
@@ -584,8 +584,8 @@ export const steps = {
     isBestImplementation: true,
     question: {
       questionText: "Which implementation provides the cleanest, most declarative approach to add up an array of column section heights?",
-      options: ["const stackHeight = (sections) => sections.reduce(\n  (total, n) => total + n, 0\n);", "function stackHeight(sections) {\n  let total = 0;\n  for (let i = 0; i < sections.length; i++) {\n    total = total + sections[i];\n  }\n  return total;\n}", "const stackHeight = (sections) => {\n  let total = 0;\n  sections.forEach((n) => {\n    total += n;\n  });\n  return total;\n};", "function stackHeight(sections) {\n  return eval(sections.join('+'));\n}"],
-      answer: "const stackHeight = (sections) => sections.reduce(\n  (total, n) => total + n, 0\n);"
+      options: ["const stackHeight = (sections) =>\n  sections.reduce((total, n) => total + n, 0);", "function stackHeight(sections) {\n  let total = 0;\n  for (let i = 0; i < sections.length; i++) {\n    total = total + sections[i];\n  }\n  return total;\n}", "const stackHeight = (sections) => {\n  let total = 0;\n  sections.forEach((n) => {\n    total += n;\n  });\n  return total;\n};", "function stackHeight(sections) {\n  return eval(sections.join('+'));\n}"],
+      answer: "const stackHeight = (sections) =>\n  sections.reduce((total, n) => total + n, 0);"
     }
   }, {
     group: "1",
@@ -626,7 +626,7 @@ export const steps = {
     question: {
       questionText: "Refactor the crew badge’s string concatenation below to use an ES6 template literal with backticks:",
       previewCode: "function TemplateLiteralPreview() {\n  const [name, setName] = React.useState('Mason');\n  const [role, setRole] = React.useState('Bricklayer');\n  return (\n    <div style={{ fontFamily: 'system-ui, sans-serif', padding: '10px 12px', background: '#f8fafc', borderRadius: 8, border: '1px solid #cbd5e1', maxWidth: '100%', boxSizing: 'border-box' }}>\n      <div style={{ display: 'flex', gap: 6, marginBottom: 8, flexWrap: 'wrap' }}>\n        <input value={name} onChange={(e) => setName(e.target.value)} placeholder=\"Name\" style={{ flex: '1 1 90px', minHeight: 32, padding: '4px 8px', fontSize: 11.5, borderRadius: 5, border: '1px solid #cbd5e1', boxSizing: 'border-box' }} />\n        <select value={role} onChange={(e) => setRole(e.target.value)} style={{ flex: '1 1 110px', minHeight: 32, padding: '4px 6px', fontSize: 11.5, borderRadius: 5, border: '1px solid #cbd5e1', background: 'white' }}>\n          <option value=\"Bricklayer\">Bricklayer</option>\n          <option value=\"Painter\">Painter</option>\n          <option value=\"Welder\">Welder</option>\n        </select>\n      </div>\n      <div style={{ padding: '8px 10px', background: '#0f172a', borderRadius: 6, color: '#f8fafc', fontSize: 11.5, fontFamily: 'monospace', overflowX: 'auto', whiteSpace: 'nowrap' }}>\n        <span style={{ color: '#38bdf8' }}>`Builder </span>\n        <span style={{ background: '#ec4899', color: 'white', padding: '1px 4px', borderRadius: 3 }}>${'{name}'}</span>\n        <span style={{ color: '#38bdf8' }}> is a </span>\n        <span style={{ background: '#8b5cf6', color: 'white', padding: '1px 4px', borderRadius: 3 }}>${'{role}'}</span>\n        <span style={{ color: '#38bdf8' }}>.`</span>\n      </div>\n      <div style={{ marginTop: 6, fontSize: 11.5, color: '#0f172a', fontWeight: 600 }}>\n        Result: <span style={{ color: '#16a34a' }}>\"Builder {name} is a {role}.\"</span>\n      </div>\n    </div>\n  );\n}",
-      starterCode: "function createBadge(name, role) {\n  return \"Builder \" + name + \" is a \" + role + \".\";\n}",
+      starterCode: "function createBadge(name, role) {\n  return \"Builder \" + name +\n    \" is a \" + role + \".\";\n}",
       answer: "function createBadge(name, role) {\n  return `Builder ${name} is a ${role}.`;\n}",
       tests: ["Returns \"Builder Mason is a Bricklayer.\"", "Uses template literal backticks"]
     }
@@ -690,32 +690,32 @@ export const steps = {
         left: "Object Value",
         right: "The data stored at a specific property key"
       }, {
-        left: "room.teacher",
+        left: "`room.teacher`",
         right: "Dot notation for direct property access"
       }, {
-        left: "room[\"subject\"]",
+        left: "`room[\"subject\"]`",
         right: "Bracket notation for dynamic or string-keyed access"
       }],
       choices: ["The named identifier for a property in an object", "The data stored at a specific property key", "Dot notation for direct property access", "Bracket notation for dynamic or string-keyed access"],
       answer: {
         "Object Key": "The named identifier for a property in an object",
         "Object Value": "The data stored at a specific property key",
-        "room.teacher": "Dot notation for direct property access",
-        "room[\"subject\"]": "Bracket notation for dynamic or string-keyed access"
+        "`room.teacher`": "Dot notation for direct property access",
+        "`room[\"subject\"]`": "Bracket notation for dynamic or string-keyed access"
       }
     }
   }, {
     group: "2",
     gameKey: "factory",
     title: "Code Writing: Object Factory Function",
-    skill: "You wrote a factory function that returns a new student object for each enrollment.",
-    description: "Write a function that constructs and returns a structured user object.",
+    skill: "You wrote a factory function that returns a new desk object every time it is called.",
+    description: "Write a function that builds and returns a structured object.",
     isCode: true,
     question: {
-      questionText: "Write a function `createStudent(name, grade)` that returns an object containing `name`, `grade`, and an `isEnrolled` property set to `true`:",
-      starterCode: "function createStudent(name, grade) {\n  // Return an object with name, grade, and isEnrolled.\n}",
-      answer: "function createStudent(name, grade) {\n  return {\n    name,\n    grade,\n    isEnrolled: true\n  };\n}",
-      tests: ["createStudent returns an object", "createStudent('Maya', 3).isEnrolled is true"]
+      questionText: "Every seat in room 101 needs its own desk. Write a function `createDesk(row, seat)` that returns an object containing `row`, `seat`, and an `isBuilt` property set to `true`:",
+      starterCode: "function createDesk(row, seat) {\n  // Return an object with row, seat,\n  // and isBuilt.\n}",
+      answer: "function createDesk(row, seat) {\n  return {\n    row,\n    seat,\n    isBuilt: true\n  };\n}",
+      tests: ["createDesk returns an object", "createDesk(2, 3).isBuilt is true"]
     }
   }, {
     group: "2",
@@ -762,14 +762,14 @@ export const steps = {
     group: "2",
     gameKey: "instance",
     title: "Fixing Class Constructor Property Assignment",
-    skill: "You used this to store a name and email on each new student instance.",
+    skill: "You used this to store the number and seat count on each new classroom.",
     description: "Correct the constructor property assignment to bind values to this.",
     isFixBug: true,
     question: {
-      questionText: "Fix the `Student` class constructor below so that the `name` and `email` arguments are saved to the instance:",
-      starterCode: "class Student {\n  constructor(name, email) {\n    name = name;\n    email = email;\n  }\n}",
-      answer: "class Student {\n  constructor(name, email) {\n    this.name = name;\n    this.email = email;\n  }\n}",
-      tests: ["new Student('Sam', 'sam@school.edu').name equals 'Sam'", "Uses this.name and this.email"]
+      questionText: "Room 103 went up without a number or a seat count. Fix the `Classroom` constructor so that the `number` and `seats` arguments are saved to the instance:",
+      starterCode: "class Classroom {\n  constructor(number, seats) {\n    number = number;\n    seats = seats;\n  }\n}",
+      answer: "class Classroom {\n  constructor(number, seats) {\n    this.number = number;\n    this.seats = seats;\n  }\n}",
+      tests: ["new Classroom(103, 6).number equals 103", "Uses this.number and this.seats"]
     }
   }, {
     group: "2",
@@ -780,11 +780,11 @@ export const steps = {
     isMultipleChoice: true,
     showPreview: true,
     question: {
-      questionText: "What occurs during the execution of this line?",
-      code: "const student = new Student('Maya', 'maya@school.edu');",
-      previewCode: "function ClassInstancePreview() {\n  const [instances, setInstances] = React.useState([\n    { name: 'Maya', email: 'maya@school.edu' }\n  ]);\n  const [name, setName] = React.useState('');\n  const handleSpawn = () => {\n    if (name.trim()) {\n      setInstances([...instances, { name: name.trim(), email: `${name.toLowerCase().replace(/\\s+/g, '')}@school.edu` }]);\n      setName('');\n    }\n  };\n  return (\n    <div style={{ fontFamily: 'system-ui, sans-serif', padding: '10px 12px', background: '#f8fafc', borderRadius: 8, border: '1px solid #cbd5e1', maxWidth: '100%', boxSizing: 'border-box' }}>\n      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 8 }}>\n        <input value={name} onChange={(e) => setName(e.target.value)} placeholder=\"Student name (e.g. Sam)\" style={{ flex: '1 1 120px', minHeight: 34, padding: '4px 8px', fontSize: 11.5, borderRadius: 6, border: '1px solid #cbd5e1', boxSizing: 'border-box' }} />\n        <button onClick={handleSpawn} style={{ minHeight: 34, padding: '4px 12px', background: '#ec4899', color: 'white', border: 0, borderRadius: 6, fontWeight: 700, fontSize: 11.5, cursor: 'pointer' }}>new Student()</button>\n      </div>\n      <div style={{ fontSize: 11, color: '#64748b', marginBottom: 4, fontWeight: 700 }}>Active Class Instances ({instances.length}):</div>\n      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>\n        {instances.map((inst, i) => (\n          <div key={i} style={{ padding: '4px 8px', background: 'white', border: '1px solid #3b82f6', borderRadius: 6, fontSize: 11, wordBreak: 'break-all' }}>\n            <strong style={{ color: '#1d4ed8' }}>{inst.name}</strong> <span style={{ color: '#64748b', fontSize: 10 }}>({inst.email})</span>\n          </div>\n        ))}\n      </div>\n    </div>\n  );\n}",
-      options: ["A new object instance is allocated in memory, its constructor executes with 'this' bound to the new instance, and the instance is returned.", "The Student class definition is deleted and replaced by a plain function.", "The code serializes the class into a static JSON string on disk.", "The class executes without allocating internal state."],
-      answer: "A new object instance is allocated in memory, its constructor executes with 'this' bound to the new instance, and the instance is returned."
+      questionText: "The desk plan is written, but room 103 is still empty. What happens when this line runs?",
+      code: "const desk = new Desk(1, 4);",
+      previewCode: "function ClassInstancePreview() {\n  const [desks, setDesks] = React.useState([{ row: 1, seat: 1 }]);\n  const build = () => {\n    const n = desks.length;\n    if (n < 6) setDesks([...desks, { row: Math.floor(n / 3) + 1, seat: (n % 3) + 1 }]);\n  };\n  return (\n    <div style={{ fontFamily: 'system-ui, sans-serif', padding: '10px 12px', background: '#f8fafc', borderRadius: 8, border: '1px solid #cbd5e1', maxWidth: '100%', boxSizing: 'border-box' }}>\n      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 8, alignItems: 'center', justifyContent: 'space-between' }}>\n        <span style={{ fontSize: 11.5, color: '#334155', fontWeight: 700 }}>class Desk → {desks.length} {desks.length === 1 ? 'desk' : 'desks'}</span>\n        <button onClick={build} disabled={desks.length >= 6} style={{ minHeight: 34, padding: '4px 12px', background: '#ec4899', color: 'white', border: 0, borderRadius: 6, fontWeight: 700, fontSize: 11.5, cursor: 'pointer' }}>new Desk()</button>\n      </div>\n      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 6 }}>\n        {desks.map((desk, i) => (\n          <div key={i} style={{ padding: '6px 8px', background: 'white', border: '1px solid #3b82f6', borderRadius: 6, fontSize: 11, color: '#1d4ed8', textAlign: 'center' }}>\n            row {desk.row}, seat {desk.seat}\n          </div>\n        ))}\n      </div>\n    </div>\n  );\n}",
+      options: ["A new object instance is allocated in memory, its constructor executes with `this` bound to the new instance, and the instance is returned.", "The Desk class definition is deleted and replaced by a plain function.", "The code serializes the class into a static JSON string on disk.", "The class executes without allocating internal state."],
+      answer: "A new object instance is allocated in memory, its constructor executes with `this` bound to the new instance, and the instance is returned."
     }
   }, {
     group: "2",
@@ -793,37 +793,37 @@ export const steps = {
     description: "Sequence the execution milestones of defining and invoking class instances.",
     isSelectOrder: true,
     question: {
-      questionText: "Enrolling a student uses a `Student` class with a `getSchedule()` method. Arrange the phases of defining and using a class instance in chronological execution order:",
-      options: ["Define the class template with constructor and methods", "Instantiate the object with the new ClassName(args) syntax", "The constructor method executes and initializes properties on this", "Invoke an instance method (e.g. student.getSchedule())"],
-      answer: ["Define the class template with constructor and methods", "Instantiate the object with the new ClassName(args) syntax", "The constructor method executes and initializes properties on this", "Invoke an instance method (e.g. student.getSchedule())"]
+      questionText: "Room 104 goes up from a `Classroom` class with an `openDoor()` method. Arrange the phases of defining and using a class instance in chronological execution order:",
+      options: ["Define the class template with `constructor` and methods", "Instantiate the object with the `new ClassName(args)` syntax", "The `constructor` method executes and initializes properties on `this`", "Invoke an instance method (e.g. `room.openDoor()`)"],
+      answer: ["Define the class template with `constructor` and methods", "Instantiate the object with the `new ClassName(args)` syntax", "The `constructor` method executes and initializes properties on `this`", "Invoke an instance method (e.g. `room.openDoor()`)"]
     }
   }, {
     group: "2",
     gameKey: "detach",
     title: "Locating Detached Method Context Bug",
-    skill: "You found why a detached method loses its notebook as this when called on its own.",
+    skill: "You found why a detached method loses its desk as this when called on its own.",
     description: "Identify the line where this becomes undefined when decoupling a method.",
     isRelevantLine: true,
     showPreview: true,
     question: {
-      questionText: "`detachedAddPages(50)` should add pages to the desk’s notebook, but it throws an error. Select the line where detaching the method from the instance causes lost `this` context:",
-      previewCode: "function DetachedContextPreview() {\n  const [pages, setBalance] = React.useState(100);\n  const [error, setError] = React.useState(null);\n  const handleMethodCall = () => {\n    setBalance(b => b + 50);\n    setError(null);\n  };\n  const handleDetachedCall = () => {\n    setError('TypeError: Cannot read properties of undefined (reading pages)');\n  };\n  return (\n    <div style={{ fontFamily: 'system-ui, sans-serif', padding: '10px 12px', background: '#f8fafc', borderRadius: 8, border: '1px solid #cbd5e1', maxWidth: '100%', boxSizing: 'border-box' }}>\n      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8, flexWrap: 'wrap', gap: 6 }}>\n        <span style={{ fontSize: 11.5, fontWeight: 700, color: '#334155' }}>notebook = new Notebook(100)</span>\n        <span style={{ background: '#10b981', color: 'white', fontWeight: 800, padding: '2px 8px', borderRadius: 6, fontSize: 12 }}>pages: {pages}</span>\n      </div>\n      <div style={{ display: 'flex', gap: 6, marginBottom: 8, flexWrap: 'wrap' }}>\n        <button onClick={handleMethodCall} style={{ flex: '1 1 120px', minHeight: 34, padding: '4px 6px', borderRadius: 5, background: '#3b82f6', color: 'white', border: 0, fontWeight: 700, fontSize: 11, cursor: 'pointer' }}>notebook.addPages(50) (this ✓)</button>\n        <button onClick={handleDetachedCall} style={{ flex: '1 1 120px', minHeight: 34, padding: '4px 6px', borderRadius: 5, background: '#ef4444', color: 'white', border: 0, fontWeight: 700, fontSize: 11, cursor: 'pointer' }}>detached(50) (this ✗)</button>\n      </div>\n      {error && (\n        <div style={{ padding: '6px 8px', background: '#fee2e2', borderRadius: 6, color: '#b91c1c', fontSize: 11, fontFamily: 'monospace', overflowX: 'auto', whiteSpace: 'nowrap' }}>\n          ✗ {error}\n        </div>\n      )}\n    </div>\n  );\n}",
-      code: "class Notebook {\n  constructor(pages) {\n    this.pages = pages;\n  }\n  addPages(count) {\n    this.pages += count;\n  }\n}\nconst notebook = new Notebook(100);\nconst detachedAddPages = notebook.addPages;\ndetachedAddPages(50);\nconsole.log(notebook.pages);",
+      questionText: "`detachedRaise(10)` should make the desk 10 cm taller, but it throws an error. Select the line where detaching the method from the instance causes lost `this` context:",
+      previewCode: "function DetachedContextPreview() {\n  const [height, setHeight] = React.useState(60);\n  const [error, setError] = React.useState(null);\n  const handleMethodCall = () => {\n    setHeight(h => h + 10);\n    setError(null);\n  };\n  const handleDetachedCall = () => {\n    setError('TypeError: Cannot read properties of undefined (reading height)');\n  };\n  return (\n    <div style={{ fontFamily: 'system-ui, sans-serif', padding: '10px 12px', background: '#f8fafc', borderRadius: 8, border: '1px solid #cbd5e1', maxWidth: '100%', boxSizing: 'border-box' }}>\n      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8, flexWrap: 'wrap', gap: 6 }}>\n        <span style={{ fontSize: 11.5, fontWeight: 700, color: '#334155' }}>desk = new Desk(60)</span>\n        <span style={{ background: '#10b981', color: 'white', fontWeight: 800, padding: '2px 8px', borderRadius: 6, fontSize: 12 }}>height: {height} cm</span>\n      </div>\n      <div style={{ display: 'flex', gap: 6, marginBottom: 8, flexWrap: 'wrap' }}>\n        <button onClick={handleMethodCall} style={{ flex: '1 1 120px', minHeight: 34, padding: '4px 6px', borderRadius: 5, background: '#3b82f6', color: 'white', border: 0, fontWeight: 700, fontSize: 11, cursor: 'pointer' }}>desk.raise(10) (this ✓)</button>\n        <button onClick={handleDetachedCall} style={{ flex: '1 1 120px', minHeight: 34, padding: '4px 6px', borderRadius: 5, background: '#ef4444', color: 'white', border: 0, fontWeight: 700, fontSize: 11, cursor: 'pointer' }}>detachedRaise(10) (this ✗)</button>\n      </div>\n      {error && (\n        <div style={{ padding: '6px 8px', background: '#fee2e2', borderRadius: 6, color: '#b91c1c', fontSize: 11, fontFamily: 'monospace', overflowX: 'auto', whiteSpace: 'nowrap' }}>\n          ✗ {error}\n        </div>\n      )}\n    </div>\n  );\n}",
+      code: "class Desk {\n  constructor(height) {\n    this.height = height;\n  }\n  raise(cm) {\n    this.height += cm;\n  }\n}\nconst desk = new Desk(60);\nconst detachedRaise = desk.raise;\ndetachedRaise(10);\nconsole.log(desk.height);",
       answer: 10
     }
   }, {
     group: "2",
     gameKey: "active",
     title: "Best Implementation: Array of Objects Transformation",
-    skill: "You filtered the roster by attendance, then mapped the remaining students to names.",
-    description: "Choose the cleanest way to extract an array of active usernames.",
+    skill: "You filtered the rooms by readiness, then mapped the finished ones to their numbers.",
+    description: "Choose the cleanest way to extract an array of room numbers.",
     isBestImplementation: true,
     showPreview: true,
     question: {
-      questionText: "Which method chain cleanest filters the students who are present and maps their names?",
-      previewCode: "function ArrayTransformPreview() {\n  const [students, setUsers] = React.useState([\n    { id: 1, name: 'Alice', isPresent: true },\n    { id: 2, name: 'Bob', isPresent: false },\n    { id: 3, name: 'Charlie', isPresent: true },\n  ]);\n  const presentNames = students.filter(s => s.isPresent).map(s => s.name);\n  const toggleUser = (id) => {\n    setUsers(students.map(s => s.id === id ? { ...s, isPresent: !s.isPresent } : s));\n  };\n  return (\n    <div style={{ fontFamily: 'system-ui, sans-serif', padding: '10px 12px', background: '#f8fafc', borderRadius: 8, border: '1px solid #cbd5e1', maxWidth: '100%', boxSizing: 'border-box' }}>\n      <div style={{ fontSize: 11, fontWeight: 700, color: '#64748b', marginBottom: 6 }}>Toggle Attendance:</div>\n      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 8 }}>\n        {students.map(s => (\n          <button key={s.id} onClick={() => toggleUser(s.id)} style={{ flex: '1 1 80px', minHeight: 34, padding: '5px 8px', borderRadius: 6, border: '1px solid', borderColor: s.isPresent ? '#10b981' : '#cbd5e1', background: s.isPresent ? '#dcfce7' : 'white', color: s.isPresent ? '#15803d' : '#64748b', fontSize: 11.5, fontWeight: 700, cursor: 'pointer', textAlign: 'center' }}>{s.name}: {s.isPresent ? 'Present ✓' : 'Absent'}</button>\n        ))}\n      </div>\n      <div style={{ padding: '6px 8px', background: '#0f172a', borderRadius: 6, color: '#f8fafc', fontSize: 11, fontFamily: 'monospace', overflowX: 'auto', whiteSpace: 'nowrap' }}>\n        <span style={{ color: '#38bdf8' }}>presentNames</span> = [{presentNames.map(n => `\"${n}\"`).join(', ')}]\n      </div>\n    </div>\n  );\n}",
-      options: ["const names = students\n  .filter((s) => s.isPresent)\n  .map((s) => s.name);", "const names = [];\nfor (let i = 0; i < students.length; i++) {\n  if (students[i].isPresent) {\n    names.push(students[i].name);\n  }\n}", "const names = students\n  .map((s) => (s.isPresent ? s.name : null))\n  .filter(Boolean);", "const names = students.reduce((acc, s) => {\n  return s.isPresent ? [...acc, s.name]\n    :\n    acc;\n}, []);"],
-      answer: "const names = students\n  .filter((s) => s.isPresent)\n  .map((s) => s.name);"
+      questionText: "Desks only go into finished rooms. Which method chain most cleanly filters the rooms that are ready and maps their numbers?",
+      previewCode: "function ArrayTransformPreview() {\n  const [rooms, setRooms] = React.useState([\n    { id: 1, number: 101, isReady: true },\n    { id: 2, number: 102, isReady: false },\n    { id: 3, number: 103, isReady: true },\n  ]);\n  const readyRooms = rooms.filter(s => s.isReady).map(s => s.number);\n  const toggleRoom = (id) => {\n    setRooms(rooms.map(s => s.id === id ? { ...s, isReady: !s.isReady } : s));\n  };\n  return (\n    <div style={{ fontFamily: 'system-ui, sans-serif', padding: '10px 12px', background: '#f8fafc', borderRadius: 8, border: '1px solid #cbd5e1', maxWidth: '100%', boxSizing: 'border-box' }}>\n      <div style={{ fontSize: 11, fontWeight: 700, color: '#64748b', marginBottom: 6 }}>Mark a room as ready:</div>\n      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 8 }}>\n        {rooms.map(s => (\n          <button key={s.id} onClick={() => toggleRoom(s.id)} style={{ flex: '1 1 80px', minHeight: 34, padding: '5px 8px', borderRadius: 6, border: '1px solid', borderColor: s.isReady ? '#10b981' : '#cbd5e1', background: s.isReady ? '#dcfce7' : 'white', color: s.isReady ? '#15803d' : '#64748b', fontSize: 11.5, fontWeight: 700, cursor: 'pointer', textAlign: 'center' }}>{s.number}: {s.isReady ? 'Ready ✓' : 'Not yet'}</button>\n        ))}\n      </div>\n      <div style={{ padding: '6px 8px', background: '#0f172a', borderRadius: 6, color: '#f8fafc', fontSize: 11, fontFamily: 'monospace', overflowX: 'auto', whiteSpace: 'nowrap' }}>\n        <span style={{ color: '#38bdf8' }}>readyRooms</span> = [{readyRooms.join(', ')}]\n      </div>\n    </div>\n  );\n}",
+      options: ["const numbers = rooms\n  .filter((r) => r.isReady)\n  .map((r) => r.number);", "const numbers = [];\nfor (let i = 0; i < rooms.length; i++) {\n  if (rooms[i].isReady) {\n    numbers.push(rooms[i].number);\n  }\n}", "const numbers = rooms\n  .map((r) => (r.isReady ? r.number : null))\n  .filter(Boolean);", "const numbers = rooms.reduce(\n  (acc, r) =>\n    r.isReady ? [...acc, r.number] : acc,\n  []\n);"],
+      answer: "const numbers = rooms\n  .filter((r) => r.isReady)\n  .map((r) => r.number);"
     }
   }, {
     group: "2",
@@ -843,58 +843,58 @@ export const steps = {
     description: "Select all true characteristics of JavaScript objects.",
     isMultipleAnswerChoice: true,
     question: {
-      questionText: "The crew changed `roomPlan`, and `deskPlan` changed too. Select all true statements regarding JavaScript objects and references:",
-      code: "const deskPlan = {\n  chairs: 2,\n  lamp: { on: false },\n};\nconst roomPlan = deskPlan;\nroomPlan.chairs = 3;\n\nconsole.log(deskPlan.chairs); // 3",
-      options: ["Object variables hold a memory reference to the object, not the object data itself", "Mutating a nested property on a cloned object affects both if a shallow copy was made", "const prevents the variable identifier from being reassigned, but object properties can still be modified", "Objects can only store string values, never functions or arrays", "Object keys must be integer numbers starting at index 0"],
-      answer: ["Object variables hold a memory reference to the object, not the object data itself", "Mutating a nested property on a cloned object affects both if a shallow copy was made", "const prevents the variable identifier from being reassigned, but object properties can still be modified"]
+      questionText: "The crew added a window to `plan202`, and `plan201` changed too. Select all true statements regarding JavaScript objects and references:",
+      code: "const plan201 = {\n  windows: 2,\n  lamp: { on: false },\n};\nconst plan202 = plan201;\nplan202.windows = 3;\n\nconsole.log(plan201.windows); // 3",
+      options: ["Object variables hold a memory reference to the object, not the object data itself", "Mutating a nested property on a cloned object affects both if a shallow copy was made", "`const` prevents the variable identifier from being reassigned, but object properties can still be modified", "Objects can only store string values, never functions or arrays", "Object keys must be integer numbers starting at index 0"],
+      answer: ["Object variables hold a memory reference to the object, not the object data itself", "Mutating a nested property on a cloned object affects both if a shallow copy was made", "`const` prevents the variable identifier from being reassigned, but object properties can still be modified"]
     }
   }, {
     group: "2",
     title: "Code Tracing: Object Reference Mutation",
-    skill: "You traced a shared reference. Writing 25 through one variable changes the score read through both.",
+    skill: "You traced a shared reference. Writing 25 through one variable changes the number read through both.",
     description: "Trace variable references pointing to the same underlying object in memory.",
     isCodeTracing: true,
     traceKey: "twins",
     mission: "twins",
     question: {
-      questionText: "Two desks share one score sheet. What will be printed for `studentA.score` after running this code?",
-      code: "let studentA = { score: 10 };\nlet studentB = studentA;\nstudentB.score = 25;\nconsole.log(studentA.score);",
+      questionText: "`deskA` and `deskB` are two names for the same desk. What will be printed for `deskA.number` after running this code?",
+      code: "let deskA = { number: 10 };\nlet deskB = deskA;\ndeskB.number = 25;\nconsole.log(deskA.number);",
       options: ["25", "10", "undefined", "NaN"],
       answer: "25"
     }
   }, {
     group: "2",
     title: "Class Inheritance with extends and super",
-    skill: "You extended a class and called super to initialize the inherited name before adding a subject.",
+    skill: "You extended a class and called super to set the inherited room number before adding the sinks.",
     description: "Organize class extension and parent constructor invocation.",
     isParsonsProblem: true,
     question: {
-      questionText: "Arrange the lines to create a `Teacher` class that inherits from `Person`:",
-      lines: ["class Teacher extends Person {", "  constructor(name, subject) {", "    super(name);", "    this.subject = subject;", "  }", "}"],
-      answer: ["class Teacher extends Person {", "  constructor(name, subject) {", "    super(name);", "    this.subject = subject;", "  }", "}"]
+      questionText: "Room 203 is the art room. It works like any other classroom, plus sinks for washing brushes. Arrange the lines to create an `ArtRoom` class that inherits from `Classroom`:",
+      lines: ["class ArtRoom extends Classroom {", "  constructor(number, sinks) {", "    super(number);", "    this.sinks = sinks;", "  }", "}"],
+      answer: ["class ArtRoom extends Classroom {", "  constructor(number, sinks) {", "    super(number);", "    this.sinks = sinks;", "  }", "}"]
     }
   }, {
     group: "2",
     gameKey: "mutation",
     title: "Open Response: Immutability in JavaScript",
-    skill: "You explained how copying the data you change protects other rooms that share the original plan.",
+    skill: "You explained how copying the data you change protects everything else that shares the original.",
     description: "Explain why avoiding direct object mutation is critical in modern applications.",
     isText: true,
     question: {
-      questionText: "The crew edits `deskPlan.chairs = 3` directly, and every room built from that plan changes too. Why is immutability important when modifying objects or arrays in JavaScript applications? Explain what unexpected side effects direct mutation causes."
+      questionText: "The crew edits `desk.height = 80` directly, and every desk that shares that plan changes too. Why is immutability important when modifying objects or arrays in JavaScript applications? Explain what unexpected side effects direct mutation causes."
     }
   }, {
     group: "2",
     gameKey: "chain",
     title: "Optional Chaining for Safe Property Access",
-    skill: "You used optional chaining so a missing homeroom yields undefined without throwing an error.",
+    skill: "You used optional chaining so a room without a teacher yields undefined instead of throwing an error.",
     description: "Select the operator that safely reads deeply nested properties without crashing.",
     isCodeCompletion: true,
     showPreview: true,
     question: {
-      questionText: "A new student may not have a homeroom yet. Which operator safely accesses deeply nested properties when an intermediate property might be null or undefined?",
-      previewCode: "function OptionalChainingPreview() {\n  const [hasAddress, setHasAddress] = React.useState(false);\n  const student = hasAddress ? { schedule: { homeroom: { room: 'Room 204' } } } : { schedule: null };\n  return (\n    <div style={{ fontFamily: 'system-ui, sans-serif', padding: '10px 12px', background: '#f8fafc', borderRadius: 8, border: '1px solid #cbd5e1', maxWidth: '100%', boxSizing: 'border-box' }}>\n      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8, flexWrap: 'wrap', gap: 6 }}>\n        <span style={{ fontSize: 11.5, fontWeight: 700, color: '#334155' }}>student.schedule state:</span>\n        <button onClick={() => setHasAddress(a => !a)} style={{ padding: '4px 8px', minHeight: 30, borderRadius: 5, border: '1px solid #3b82f6', background: '#eff6ff', color: '#1d4ed8', fontWeight: 700, fontSize: 11, cursor: 'pointer' }}>Toggle {hasAddress ? 'Homeroom: Room 204' : 'schedule: null'}</button>\n      </div>\n      <div style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 11, fontFamily: 'monospace' }}>\n        <div style={{ padding: '4px 6px', borderRadius: 4, background: hasAddress ? '#dcfce7' : '#fee2e2', color: hasAddress ? '#15803d' : '#b91c1c', overflowX: 'auto', whiteSpace: 'nowrap' }}>student.schedule.homeroom.room → {hasAddress ? '\"Room 204\"' : '✗ TypeError: Cannot read property' }</div>\n        <div style={{ padding: '4px 6px', borderRadius: 4, background: '#dcfce7', color: '#15803d', overflowX: 'auto', whiteSpace: 'nowrap' }}>student?.schedule?.homeroom?.room → {hasAddress ? '\"Room 204\"' : 'undefined (✓ Safe)'}</div>\n      </div>\n    </div>\n  );\n}",
-      code: "const room = student?.schedule?.homeroom?.room;",
+      questionText: "Room 204 doesn’t have a teacher yet. Which operator fills every blank so the code gives `undefined` instead of crashing?",
+      previewCode: "function OptionalChainingPreview() {\n  const [hasTeacher, setHasTeacher] = React.useState(false);\n  const room = hasTeacher ? { schedule: { teacher: { name: 'Ms. Rivera' } } } : { schedule: null };\n  return (\n    <div style={{ fontFamily: 'system-ui, sans-serif', padding: '10px 12px', background: '#f8fafc', borderRadius: 8, border: '1px solid #cbd5e1', maxWidth: '100%', boxSizing: 'border-box' }}>\n      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8, flexWrap: 'wrap', gap: 6 }}>\n        <span style={{ fontSize: 11.5, fontWeight: 700, color: '#334155' }}>room.schedule state:</span>\n        <button onClick={() => setHasTeacher(a => !a)} style={{ padding: '4px 8px', minHeight: 30, borderRadius: 5, border: '1px solid #3b82f6', background: '#eff6ff', color: '#1d4ed8', fontWeight: 700, fontSize: 11, cursor: 'pointer' }}>Toggle {hasTeacher ? 'Teacher: Ms. Rivera' : 'schedule: null'}</button>\n      </div>\n      <div style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 11, fontFamily: 'monospace' }}>\n        <div style={{ padding: '4px 6px', borderRadius: 4, background: hasTeacher ? '#dcfce7' : '#fee2e2', color: hasTeacher ? '#15803d' : '#b91c1c', overflowX: 'auto', whiteSpace: 'nowrap' }}>room.schedule.teacher.name → {hasTeacher ? '\"Ms. Rivera\"' : '✗ TypeError: Cannot read property' }</div>\n        <div style={{ padding: '4px 6px', borderRadius: 4, background: '#dcfce7', color: '#15803d', overflowX: 'auto', whiteSpace: 'nowrap' }}>room ___ schedule ___ teacher ___ name → {hasTeacher ? '\"Ms. Rivera\"' : 'undefined (✓ Safe)'}</div>\n      </div>\n    </div>\n  );\n}",
+      code: "const teacher = room ___ schedule ___ teacher ___ name;",
       options: ["?.", "??", "||", "&&"],
       answer: "?."
     }
@@ -943,31 +943,31 @@ export const steps = {
       questionText: "Give the school’s front page a clear structure: match each HTML5 element to its semantic role:",
       previewCode: "function SemanticLayoutPreview() {\n  const [activeTab, setActiveTab] = React.useState('Home');\n  return (\n    <div style={{ fontFamily: 'system-ui, sans-serif', fontSize: 12, border: '1px solid #cbd5e1', borderRadius: 8, overflow: 'hidden' }}>\n      <header style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: '#0f172a', color: 'white', padding: '5px 10px' }}>\n        <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>\n          <span style={{ background: '#ec4899', color: 'white', padding: '1px 5px', borderRadius: 4, fontSize: 9.5, fontWeight: 700 }}>&lt;header&gt;</span>\n          <strong style={{ fontSize: 12, color: '#f472b6' }}>RO.B.E School</strong>\n        </div>\n        <nav style={{ display: 'flex', gap: 4 }}>\n          {['Home', 'Classes'].map(t => (\n            <button key={t} onClick={() => setActiveTab(t)} style={{ border: 0, borderRadius: 4, padding: '2px 7px', background: activeTab === t ? '#ec4899' : '#334155', color: 'white', fontSize: 10.5, cursor: 'pointer', fontWeight: 600 }}>{t}</button>\n          ))}\n        </nav>\n      </header>\n\n      <main style={{ padding: '6px 8px', background: '#f8fafc' }}>\n        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 }}>\n          <span style={{ background: '#3b82f6', color: 'white', padding: '1px 5px', borderRadius: 4, fontSize: 9.5, fontWeight: 700 }}>&lt;main&gt;</span>\n          <span style={{ fontSize: 10, color: '#64748b' }}>Primary Document Body</span>\n        </div>\n        <section style={{ background: 'white', border: '1.5px dashed #10b981', borderRadius: 6, padding: '6px 8px' }}>\n          <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 2 }}>\n            <span style={{ background: '#10b981', color: 'white', padding: '1px 5px', borderRadius: 4, fontSize: 9, fontWeight: 700 }}>&lt;section&gt;</span>\n            <span style={{ fontSize: 11, color: '#0f172a', fontWeight: 700 }}>{activeTab} Thematic Content</span>\n          </div>\n          <p style={{ margin: 0, fontSize: 10.5, color: '#64748b' }}>A standalone section grouped by topic.</p>\n        </section>\n      </main>\n\n      <footer style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: '#0f172a', color: '#94a3b8', padding: '4px 10px', fontSize: 10 }}>\n        <span style={{ background: '#f59e0b', color: '#0f172a', padding: '1px 5px', borderRadius: 4, fontSize: 9, fontWeight: 700 }}>&lt;footer&gt;</span>\n        <span>© 2026 RO.B.E School</span>\n      </footer>\n    </div>\n  );\n}",
       pairs: [{
-        left: "<header>",
+        left: "`<header>`",
         right: "Introductory content, site title, or top-level navigation"
       }, {
-        left: "<main>",
+        left: "`<main>`",
         right: "The dominant, unique content of the document body"
       }, {
-        left: "<section>",
+        left: "`<section>`",
         right: "A standalone thematic grouping of related content"
       }, {
-        left: "<footer>",
+        left: "`<footer>`",
         right: "Closing information, copyright notices, or author links"
       }],
       choices: ["Introductory content, site title, or top-level navigation", "The dominant, unique content of the document body", "A standalone thematic grouping of related content", "Closing information, copyright notices, or author links"],
       answer: {
-        "<header>": "Introductory content, site title, or top-level navigation",
-        "<main>": "The dominant, unique content of the document body",
-        "<section>": "A standalone thematic grouping of related content",
-        "<footer>": "Closing information, copyright notices, or author links"
+        "`<header>`": "Introductory content, site title, or top-level navigation",
+        "`<main>`": "The dominant, unique content of the document body",
+        "`<section>`": "A standalone thematic grouping of related content",
+        "`<footer>`": "Closing information, copyright notices, or author links"
       }
     }
   }, {
     group: "3",
     gameKey: "email",
     title: "HTML Attributes and Inputs",
-    skill: "You set the email input type and added a hint for students filling out the form.",
+    skill: "You set the email input type and added a hint for families filling out the form.",
     description: "Complete an input element with the correct type and placeholder.",
     isFillCodeBlanks: true,
     showPreview: true,
@@ -998,10 +998,10 @@ export const steps = {
     isBestImplementation: true,
     showPreview: true,
     question: {
-      questionText: "Which implementation provides native keyboard accessibility and screen reader support for the school’s Enroll button?",
-      previewCode: "function AccessibleButtonPreview() {\n  const [submitted, setSubmitted] = React.useState(0);\n  return (\n    <div style={{ padding: '8px 4px', fontFamily: 'system-ui, sans-serif', textAlign: 'center' }}>\n      <button\n        type=\"button\"\n        onClick={() => setSubmitted(c => c + 1)}\n        style={{ background: '#ec4899', color: 'white', border: 0, padding: '7px 20px', borderRadius: 8, cursor: 'pointer', fontWeight: 700, fontSize: 13, boxShadow: '0 2px 8px rgba(236,72,153,.25)' }}\n      >\n        Enroll\n      </button>\n      <p aria-live=\"polite\" style={{ margin: '6px 0 0', color: '#475569', fontSize: 11.5 }}>\n        {submitted ? `Submitted ${submitted} ${submitted === 1 ? 'time' : 'times'}` : 'Interactive button with keyboard focus and ARIA'}\n      </p>\n    </div>\n  );\n}",
-      options: ["<button\n  type=\"button\"\n  onClick={handleClick}\n>\n  Enroll\n</button>", "<div onClick={handleClick}>\n  Enroll\n</div>", "<span onClick={handleClick}>\n  Enroll\n</span>", "<a\n  href=\"#\"\n  onClick={handleClick}\n>\n  Enroll\n</a>"],
-      answer: "<button\n  type=\"button\"\n  onClick={handleClick}\n>\n  Enroll\n</button>"
+      questionText: "A button opens the canopy over the front door. Which implementation provides native keyboard accessibility and screen reader support?",
+      previewCode: "function AccessibleButtonPreview() {\n  const [open, setOpen] = React.useState(false);\n  return (\n    <div style={{ padding: '8px 4px', fontFamily: 'system-ui, sans-serif', textAlign: 'center' }}>\n      <div style={{ height: 34, marginBottom: 8, display: 'flex', justifyContent: 'center', alignItems: 'flex-start' }}>\n        <div style={{ width: 150, height: open ? 28 : 8, transition: 'height .35s ease', borderRadius: '4px 4px 10px 10px', background: 'repeating-linear-gradient(90deg, #ec4899 0 18px, #fce7f3 18px 36px)' }} />\n      </div>\n      <button\n        type=\"button\"\n        onClick={() => setOpen(o => !o)}\n        style={{ background: '#ec4899', color: 'white', border: 0, padding: '7px 20px', borderRadius: 8, cursor: 'pointer', fontWeight: 700, fontSize: 13, boxShadow: '0 2px 8px rgba(236,72,153,.25)' }}\n      >\n        {open ? 'Close canopy' : 'Open canopy'}\n      </button>\n      <p aria-live=\"polite\" style={{ margin: '6px 0 0', color: '#475569', fontSize: 11.5 }}>\n        {open ? 'The canopy is open.' : 'Try it with Tab and Enter.'}\n      </p>\n    </div>\n  );\n}",
+      options: ["<button\n  type=\"button\"\n  onClick={openCanopy}\n>\n  Open canopy\n</button>", "<div onClick={openCanopy}>\n  Open canopy\n</div>", "<span onClick={openCanopy}>\n  Open canopy\n</span>", "<a\n  href=\"#\"\n  onClick={openCanopy}\n>\n  Open canopy\n</a>"],
+      answer: "<button\n  type=\"button\"\n  onClick={openCanopy}\n>\n  Open canopy\n</button>"
     }
   }, {
     group: "3",
@@ -1011,9 +1011,9 @@ export const steps = {
     description: "Add meaningful alternative text so an HTML image is accessible.",
     isFixBug: true,
     question: {
-      questionText: "Fix the classroom photo so a screen reader can communicate what it represents:",
+      questionText: "Room 101 is the first photo on the school’s website. Fix it so a screen reader can communicate what it represents:",
       starterCode: "<img src=\"classroom.jpg\">",
-      answer: "<img src=\"classroom.jpg\" alt=\"Students reading in room 101\">",
+      answer: "<img src=\"classroom.jpg\" alt=\"Classroom 101 with two rows of desks\">",
       tests: ["Includes a meaningful alt attribute", "Keeps the original image source"]
     }
   }, {
@@ -1064,24 +1064,24 @@ export const steps = {
     question: {
       questionText: "The crew styles each classroom window with these four declarations. Match each CSS layout property to its effect on the element:",
       pairs: [{
-        left: "box-sizing: border-box",
+        left: "`box-sizing: border-box`",
         right: "Includes padding and border inside declared width"
       }, {
-        left: "margin: 0 auto",
+        left: "`margin: 0 auto`",
         right: "Horizontally centers a block element with defined width"
       }, {
-        left: "gap: 16px",
+        left: "`gap: 16px`",
         right: "Sets spacing between flex/grid child elements"
       }, {
-        left: "overflow: hidden",
+        left: "`overflow: hidden`",
         right: "Clips child content that exceeds container boundary"
       }],
       choices: ["Includes padding and border inside declared width", "Horizontally centers a block element with defined width", "Sets spacing between flex/grid child elements", "Clips child content that exceeds container boundary"],
       answer: {
-        "box-sizing: border-box": "Includes padding and border inside declared width",
-        "margin: 0 auto": "Horizontally centers a block element with defined width",
-        "gap: 16px": "Sets spacing between flex/grid child elements",
-        "overflow: hidden": "Clips child content that exceeds container boundary"
+        "`box-sizing: border-box`": "Includes padding and border inside declared width",
+        "`margin: 0 auto`": "Horizontally centers a block element with defined width",
+        "`gap: 16px`": "Sets spacing between flex/grid child elements",
+        "`overflow: hidden`": "Clips child content that exceeds container boundary"
       }
     }
   }, {
@@ -1104,8 +1104,8 @@ export const steps = {
     isMultipleAnswerChoice: true,
     question: {
       questionText: "On phones, the school’s page scrolls sideways because a 900px-wide classroom photo spills out of its frame. Which techniques help prevent unexpected horizontal overflow and page scrollbars on mobile viewports?",
-      options: ["Use box-sizing: border-box globally across all elements", "Use max-width: 100% on images and media containers", "Avoid fixed wide pixel widths on layout wrappers (use percentages, flex, or rem)", "Set min-width: 2000px on all container elements"],
-      answer: ["Use box-sizing: border-box globally across all elements", "Use max-width: 100% on images and media containers", "Avoid fixed wide pixel widths on layout wrappers (use percentages, flex, or rem)"]
+      options: ["Use `box-sizing: border-box` globally across all elements", "Use `max-width: 100%` on images and media containers", "Avoid fixed wide pixel widths on layout wrappers (use percentages, `flex`, or `rem`)", "Set `min-width: 2000px` on all container elements"],
+      answer: ["Use `box-sizing: border-box` globally across all elements", "Use `max-width: 100%` on images and media containers", "Avoid fixed wide pixel widths on layout wrappers (use percentages, `flex`, or `rem`)"]
     }
   }, {
     group: "3",
@@ -1124,17 +1124,17 @@ export const steps = {
   }, {
     group: "3",
     gameKey: "search",
-    title: "Code Writing: Controlled Search Input",
-    skill: "You connected the search field’s value and onChange handler to React state.",
-    description: "Write a React functional component rendering a controlled text input.",
+    title: "Code Writing: Controlled Range Input",
+    skill: "You connected the slider’s value and onChange handler to React state.",
+    description: "Write a React functional component that renders a controlled range input.",
     isCode: true,
     showPreview: true,
     question: {
-      questionText: "Write a React component `SearchInput({ query, setQuery })` that binds `value` and `onChange` to control the class search input:",
-      previewCode: "function ControlledSearchPreview() {\n  const [query, setQuery] = React.useState('');\n  const projects = ['Art', 'Music', 'Science'];\n  const matches = projects.filter(p => p.toLowerCase().includes(query.toLowerCase()));\n  return (\n    <div style={{ padding: '6px 4px', fontFamily: 'system-ui, sans-serif' }}>\n      <input type=\"search\" value={query} onChange={(e) => setQuery(e.target.value)} placeholder=\"Type to filter classes...\" style={{ width: '100%', boxSizing: 'border-box', padding: '6px 10px', fontSize: 12.5, border: '1.5px solid #cbd5e1', borderRadius: 7, outline: 'none' }} />\n      <div style={{ marginTop: 6, display: 'flex', flexWrap: 'wrap', gap: 5 }}>\n        {matches.map(p => <span key={p} style={{ padding: '3px 7px', borderRadius: 999, background: '#fce7f3', color: '#9d174d', fontSize: 11, fontWeight: 600 }}>{p}</span>)}\n        {!matches.length && <span style={{ color: '#64748b', fontSize: 11 }}>No matching classes</span>}\n      </div>\n    </div>\n  );\n}",
-      starterCode: "function SearchInput({ query, setQuery }) {\n  // Return a controlled text input.\n}",
-      answer: "function SearchInput({ query, setQuery }) {\n  return (\n    <input\n      type=\"text\"\n      value={query}\n      onChange={(e) => setQuery(e.target.value)}\n      placeholder=\"Search classes...\"\n    />\n  );\n}",
-      tests: ["Renders an input element", "Binds value to query and updates via onChange"]
+      questionText: "The last window can be any width, so the crew sets it with a slider. Write a React component `WidthSlider({ width, setWidth })` that binds `value` and `onChange` to control the window’s width:",
+      previewCode: "function ControlledSliderPreview() {\n  const [width, setWidth] = React.useState(120);\n  return (\n    <div style={{ padding: '6px 4px', fontFamily: 'system-ui, sans-serif', textAlign: 'center' }}>\n      <div style={{ height: 62, display: 'flex', justifyContent: 'center', alignItems: 'center' }}>\n        <div style={{ width, height: 54, border: '4px solid #0f766e', borderRadius: 5, background: 'linear-gradient(120deg, #bae6fd 0 42%, #e0f2fe 42% 54%, #bae6fd 54%)', boxSizing: 'border-box' }} />\n      </div>\n      <input type=\"range\" min=\"60\" max=\"180\" value={width} onChange={(e) => setWidth(Number(e.target.value))} aria-label=\"Window width\" style={{ width: '100%', maxWidth: 220 }} />\n      <p style={{ margin: 0, color: '#475569', fontSize: 11.5, fontFamily: 'monospace' }}>width = {width}</p>\n    </div>\n  );\n}",
+      starterCode: "function WidthSlider({ width, setWidth }) {\n  // Return a controlled range input.\n}",
+      answer: "function WidthSlider({ width, setWidth }) {\n  return (\n    <input\n      type=\"range\"\n      min=\"60\"\n      max=\"180\"\n      value={width}\n      onChange={(e) => setWidth(Number(e.target.value))}\n    />\n  );\n}",
+      tests: ["Renders an input element", "Binds value to width and updates it via onChange"]
     }
   }, {
     group: "3",
@@ -1169,7 +1169,7 @@ export const steps = {
     isRefactoringChallenge: true,
     question: {
       questionText: "Refactor the enrollment form’s imperative `document.getElementById` read into a controlled React input with `useState`:",
-      starterCode: "function EnrollForm() {\n  const handleSubmit = () => {\n    const text = document.getElementById('name').value;\n    alert(text);\n  };\n  return <input id='name' />;\n}",
+      starterCode: "function EnrollForm() {\n  const handleSubmit = () => {\n    const text = document\n      .getElementById('name').value;\n    alert(text);\n  };\n  return <input id='name' />;\n}",
       answer: "function EnrollForm() {\n  const [name, setName] = useState('');\n  const handleSubmit = () => { alert(name); };\n  return <input value={name} onChange={e => setName(e.target.value)} />;\n}",
       tests: ["Uses useState('') for name", "Binds value and onChange to input"]
     }
@@ -1177,13 +1177,13 @@ export const steps = {
     group: "3",
     gameKey: "field",
     title: "Code Writing: Immutable Field Updater",
-    skill: "You copied the form and used a computed key to update one field without mutating the original.",
-    description: "Write a helper function that immutably updates a form field in state.",
+    skill: "You copied the trim and used a computed key to update one field without mutating the original.",
+    description: "Write a helper function that immutably updates one field of an object in state.",
     isCode: true,
     question: {
-      questionText: "Update one field of a student’s enrollment form: write a function `updateField(formData, fieldName, value)` that returns a new object with the specified field updated immutably:",
-      starterCode: "function updateField(formData, fieldName, value) {\n  // Return a new object with the requested field updated.\n}",
-      answer: "function updateField(formData, fieldName, value) {\n  return {\n    ...formData,\n    [fieldName]: value\n  };\n}",
+      questionText: "All the roof trim shares one plan, but this section needs a different color. Write a function `updateTrim(trim, fieldName, value)` that returns a new object with the specified field updated immutably:",
+      starterCode: "function updateTrim(trim, fieldName, value) {\n  // Return a new object with the\n  // requested field updated.\n}",
+      answer: "function updateTrim(trim, fieldName, value) {\n  return {\n    ...trim,\n    [fieldName]: value\n  };\n}",
       tests: ["Returns a new object without mutating original", "Updates the dynamic field key correctly"]
     }
   }, {
@@ -1209,8 +1209,8 @@ export const steps = {
     question: {
       questionText: "Signed-in students see their class dashboard. Which ternary JSX expression renders `Dashboard` when `isLoggedIn` is `true` and `LoginView` otherwise?",
       previewCode: "function TernaryPreview() {\n  const [isLoggedIn, setIsLoggedIn] = React.useState(false);\n  return (\n    <div style={{ padding: '8px 4px', textAlign: 'center', fontFamily: 'system-ui, sans-serif', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10 }}>\n      <div style={{ textAlign: 'left' }}>\n        <strong style={{ color: isLoggedIn ? '#047857' : '#334155', fontSize: 13 }}>{isLoggedIn ? '👋 Dashboard Unlocked' : '🔒 Log In to Continue'}</strong>\n        <p style={{ margin: 0, color: '#64748b', fontSize: 11 }}>{isLoggedIn ? 'Welcome back, student!' : 'Ternary evaluates the condition.'}</p>\n      </div>\n      <button onClick={() => setIsLoggedIn(!isLoggedIn)} style={{ border: 0, borderRadius: 7, padding: '6px 12px', background: '#ec4899', color: 'white', cursor: 'pointer', fontWeight: 600, fontSize: 12, flexShrink: 0 }}>{isLoggedIn ? 'Log out' : 'Log in'}</button>\n    </div>\n  );\n}",
-      options: ["{\n  isLoggedIn ? (\n    <Dashboard />\n  ) : (\n    <LoginView />\n  )\n}", "{\n  if (isLoggedIn) (\n    <Dashboard />\n  ) else (\n    <LoginView />\n  )\n}", "{\n  isLoggedIn && (\n    <Dashboard />\n  ) || (\n    <LoginView />\n  )\n}", "{\n  isLoggedIn ? (\n    <Dashboard />\n  ,\n    <LoginView />\n  )\n}"],
-      answer: "{\n  isLoggedIn ? (\n    <Dashboard />\n  ) : (\n    <LoginView />\n  )\n}"
+      options: ["{isLoggedIn ? (\n  <Dashboard />\n) : (\n  <LoginView />\n)}", "{if (isLoggedIn) (\n  <Dashboard />\n) else (\n  <LoginView />\n)}", "{isLoggedIn && (\n  <Dashboard />\n) || (\n  <LoginView />\n)}", "{isLoggedIn ? (\n  <Dashboard />\n), (\n  <LoginView />\n)}"],
+      answer: "{isLoggedIn ? (\n  <Dashboard />\n) : (\n  <LoginView />\n)}"
     }
   }, {
     group: "3",
@@ -1221,8 +1221,8 @@ export const steps = {
     question: {
       questionText: "The crew paints the facade mural with the `Mural` component below. Select all valid syntax rules required when writing JSX:",
       code: "function Mural({ artist }) {\n  return (\n    <>\n      <img src=\"mural.png\" alt=\"School mural\" />\n      <p className=\"caption\">{artist}</p>\n    </>\n  );\n}",
-      options: ["Every tag must be explicitly closed (e.g. <img /> or <br />)", "Components must return a single root element or Fragment (<>...</>)", "Use camelCase attributes like className and htmlFor instead of class and for", "JavaScript expressions inside JSX must be enclosed in curly braces {}", "HTML class names must always be written in all-caps"],
-      answer: ["Every tag must be explicitly closed (e.g. <img /> or <br />)", "Components must return a single root element or Fragment (<>...</>)", "Use camelCase attributes like className and htmlFor instead of class and for", "JavaScript expressions inside JSX must be enclosed in curly braces {}"]
+      options: ["Every tag must be explicitly closed (e.g. `<img />` or `<br />`)", "Components must return a single root element or Fragment (`<>...</>`)", "Use camelCase attributes like `className` and `htmlFor` instead of `class` and `for`", "JavaScript expressions inside JSX must be enclosed in curly braces `{}`", "HTML class names must always be written in all-caps"],
+      answer: ["Every tag must be explicitly closed (e.g. `<img />` or `<br />`)", "Components must return a single root element or Fragment (`<>...</>`)", "Use camelCase attributes like `className` and `htmlFor` instead of `class` and `for`", "JavaScript expressions inside JSX must be enclosed in curly braces `{}`"]
     }
   }, {
     group: "3",
@@ -1252,15 +1252,15 @@ export const steps = {
     group: "3",
     gameKey: "tabs",
     title: "Best Implementation: Conditional Tab Switching",
-    skill: "You used the active tab in state to choose which view React renders.",
+    skill: "You used the active tab in state to choose which mural React renders.",
     description: "Select the most declarative tab switching implementation.",
     isBestImplementation: true,
     showPreview: true,
     question: {
-      questionText: "Which React tab implementation cleanly renders the school site’s classes and schedule views based on active tab state?",
-      previewCode: "function TabSwitcherPreview() {\n  const [tab, setTab] = React.useState('classes');\n  const tabs = { classes: ['Today’s Classes', 'Art, Music and Science'], schedule: ['Weekly Schedule', '5 days · 3 rooms'] };\n  return (\n    <div style={{ padding: '6px 4px', fontFamily: 'system-ui, sans-serif' }}>\n      <nav style={{ display: 'flex', gap: 6, marginBottom: 6 }}>\n        {Object.keys(tabs).map(name => (\n          <button key={name} onClick={() => setTab(name)} style={{ flex: 1, border: 0, borderRadius: 6, padding: '5px 8px', cursor: 'pointer', textTransform: 'capitalize', background: tab === name ? '#ec4899' : '#e2e8f0', color: tab === name ? 'white' : '#334155', fontWeight: 700, fontSize: 11.5 }}>{name}</button>\n        ))}\n      </nav>\n      <div style={{ padding: '6px 10px', background: '#f8fafc', borderRadius: 7, border: '1px solid #e2e8f0' }}>\n        <strong style={{ color: '#0f172a', fontSize: 12 }}>{tabs[tab][0]}</strong>\n        <p style={{ margin: 0, color: '#64748b', fontSize: 11 }}>{tabs[tab][1]}</p>\n      </div>\n    </div>\n  );\n}",
-      options: ["<div>\n  <nav>\n    <button onClick={() => setTab('classes')}>\n      Classes\n    </button>\n    <button onClick={() => setTab('schedule')}>\n      Schedule\n    </button>\n  </nav>\n  {\n    tab === 'classes' ? (\n      <ClassesView />\n    ) : (\n      <ScheduleView />\n    )\n  }\n</div>", "<div>\n  <button onclick=\"tab='classes'\">\n    Classes\n  </button>\n  <script>render()</script>\n</div>", "<div>\n  {setTab('classes')}\n  <ClassesView />\n</div>", "<div>\n  <iframe src={tab} />\n</div>"],
-      answer: "<div>\n  <nav>\n    <button onClick={() => setTab('classes')}>\n      Classes\n    </button>\n    <button onClick={() => setTab('schedule')}>\n      Schedule\n    </button>\n  </nav>\n  {\n    tab === 'classes' ? (\n      <ClassesView />\n    ) : (\n      <ScheduleView />\n    )\n  }\n</div>"
+      questionText: "There are two designs for this mural, one for day and one for night. Which React tab implementation cleanly renders them based on active tab state?",
+      previewCode: "function TabSwitcherPreview() {\n  const [tab, setTab] = React.useState('day');\n  const tabs = { day: ['Day mural', 'Sun, hills and open flowers'], night: ['Night mural', 'Moon, stars and lit windows'] };\n  return (\n    <div style={{ padding: '6px 4px', fontFamily: 'system-ui, sans-serif' }}>\n      <nav style={{ display: 'flex', gap: 6, marginBottom: 6 }}>\n        {Object.keys(tabs).map(name => (\n          <button key={name} onClick={() => setTab(name)} style={{ flex: 1, border: 0, borderRadius: 6, padding: '5px 8px', cursor: 'pointer', textTransform: 'capitalize', background: tab === name ? '#ec4899' : '#e2e8f0', color: tab === name ? 'white' : '#334155', fontWeight: 700, fontSize: 11.5 }}>{name}</button>\n        ))}\n      </nav>\n      <div style={{ padding: '6px 10px', background: '#f8fafc', borderRadius: 7, border: '1px solid #e2e8f0' }}>\n        <strong style={{ color: '#0f172a', fontSize: 12 }}>{tabs[tab][0]}</strong>\n        <p style={{ margin: 0, color: '#64748b', fontSize: 11 }}>{tabs[tab][1]}</p>\n      </div>\n    </div>\n  );\n}",
+      options: ["<div>\n  <nav>\n    <button onClick={() => setTab('day')}>\n      Day\n    </button>\n    <button onClick={() => setTab('night')}>\n      Night\n    </button>\n  </nav>\n  {tab === 'day' ? (\n    <DayMural />\n  ) : (\n    <NightMural />\n  )}\n</div>", "<div>\n  <button onclick=\"tab='day'\">\n    Day\n  </button>\n  <script>render()</script>\n</div>", "<div>\n  {setTab('day')}\n  <DayMural />\n</div>", "<div>\n  <iframe src={tab} />\n</div>"],
+      answer: "<div>\n  <nav>\n    <button onClick={() => setTab('day')}>\n      Day\n    </button>\n    <button onClick={() => setTab('night')}>\n      Night\n    </button>\n  </nav>\n  {tab === 'day' ? (\n    <DayMural />\n  ) : (\n    <NightMural />\n  )}\n</div>"
     }
   }, {
     group: "3",
@@ -1293,8 +1293,8 @@ export const steps = {
     isCodeTracing: true,
     traceKey: "renders",
     question: {
-      questionText: "In a production build without a `StrictMode` wrapper, how many total times will `'Render App'` log if the button is clicked twice?",
-      code: "function App() {\n  const [count, setCount] = React.useState(0);\n  console.log('Render App');\n  return (\n    <button onClick={() => setCount((c) => c + 1)}>\n      Click {count}\n    </button>\n  );\n}",
+      questionText: "Every time `Mural` renders, the printer stamps the wall and logs a line. In a production build without a `StrictMode` wrapper, how many times will `'Render mural'` log if the button is clicked twice?",
+      code: "function Mural() {\n  const [count, setCount] = React.useState(0);\n  console.log('Render mural');\n  return (\n    <button onClick={() => setCount((c) => c + 1)}>\n      Stamps: {count}\n    </button>\n  );\n}",
       options: ["3 times (1 initial mount render + 2 click re-renders)", "2 times (only clicks re-render)", "1 time (components render once)", "0 times (functions don't run console logs)"],
       answer: "3 times (1 initial mount render + 2 click re-renders)"
     }
@@ -1307,22 +1307,22 @@ export const steps = {
     isFixBug: true,
     question: {
       questionText: "Fix the increment handler below so it calls `setTilt` instead of mutating `tilt` directly:",
-      starterCode: "function Sunshade() {\n  let [tilt, setTilt] = useState(0);\n  const handleIncrement = () => {\n    tilt = tilt + 1;\n  };\n  return <button onClick={handleIncrement}>{tilt}</button>;\n}",
+      starterCode: "function Sunshade() {\n  let [tilt, setTilt] = useState(0);\n  const handleIncrement = () => {\n    tilt = tilt + 1;\n  };\n  return (\n    <button onClick={handleIncrement}>\n      {tilt}\n    </button>\n  );\n}",
       answer: "function Sunshade() {\n  const [tilt, setTilt] = useState(0);\n  const handleIncrement = () => {\n    setTilt(t => t + 1);\n  };\n  return <button onClick={handleIncrement}>{tilt}</button>;\n}",
       tests: ["Uses setTilt(t => t + 1) or setTilt(tilt + 1)", "Triggers component re-render on click"]
     }
   }, {
     group: "3",
     gameKey: "event",
-    title: "Event Handling in React (Synthetic Events)",
-    skill: "You identified how React events give handlers a consistent interface across browsers.",
-    description: "Understand how React wraps native browser events in cross-browser SyntheticEvents.",
+    title: "Event Handlers: Passing vs Calling a Function",
+    skill: "You passed a function to onClick instead of calling it while the component renders.",
+    description: "Tell the difference between handing React a function and running it during render.",
     isMultipleChoice: true,
     question: {
-      questionText: "Students press the sunshade switch from Chrome, Safari and Firefox. Why does React wrap native browser DOM events in SyntheticEvents before passing them to `handleClick`?",
-      code: "function SunshadeSwitch() {\n  const handleClick = (event) => {\n    event.preventDefault();\n    tiltSunshade();\n  };\n  return <button onClick={handleClick}>Tilt</button>;\n}",
-      options: ["To provide consistent event behavior and properties across all web browsers.", "To prevent any keyboard events from firing in the browser.", "To automatically send every click event to a remote database.", "To convert all mouse clicks into right-click events."],
-      answer: "To provide consistent event behavior and properties across all web browsers."
+      questionText: "This sunshade tilts by itself as soon as the page loads, and clicking the switch does nothing. What went wrong with the click event?",
+      code: "function SunshadeSwitch() {\n  return (\n    <button onClick={tiltSunshade()}>\n      Tilt\n    </button>\n  );\n}",
+      options: ["`tiltSunshade()` runs while the component renders, and `onClick` only gets its return value. Pass the function itself: `onClick={tiltSunshade}`.", "React event handlers must be arrow functions, so a named function never runs.", "`onClick` must be written in lowercase, or React ignores the click.", "A button needs `type=\"submit\"` before it can run a function."],
+      answer: "`tiltSunshade()` runs while the component renders, and `onClick` only gets its return value. Pass the function itself: `onClick={tiltSunshade}`."
     }
   }, {
     group: "3",
@@ -1350,26 +1350,26 @@ export const steps = {
     group: "3",
     gameKey: "key",
     title: "Identifying Missing Keys in List Rendering",
-    skill: "You found the list item missing a stable key that lets React track the same student.",
+    skill: "You found the list item missing a stable key, so React can tell two identical dots apart.",
     description: "Locate the list mapping item that lacks a unique key prop.",
     isRelevantLine: true,
     question: {
-      questionText: "Every student on the roster needs a stable identity. Select the line where the mapped element is missing a unique `key` prop:",
-      code: "function StudentList({ students }) {\n  return (\n    <ul>\n      {students.map(s => (\n        <li>{s.name} - {s.email}</li>\n      ))}\n    </ul>\n  );\n}",
+      questionText: "The sign spells RO.B.E, so two of its pieces are the same dot. React needs a way to tell them apart. Select the line where the mapped element is missing a unique `key` prop:",
+      code: "function Sign({ letters }) {\n  return (\n    <div>\n      {letters.map((letter) => (\n        <Bulb color={letter.color}>{letter.text}</Bulb>\n      ))}\n    </div>\n  );\n}",
       answer: 5
     }
   }, {
     group: "3",
     title: "Code Tracing: Props Down, Events Up",
-    skill: "You traced a child’s click to the parent’s state update and back down as a prop worth 15.",
+    skill: "You traced a child’s click to the parent’s state update and back down as a height of 15.",
     description: "Trace data flowing from a parent state into a child presentation component.",
     isCodeTracing: true,
     traceKey: "props",
     question: {
-      questionText: "Predict what text will display in the `Child` badge after clicking increment once:",
-      code: "function Parent() {\n  const [val, setVal] = React.useState(10);\n  return (\n    <Child\n      current={val}\n      onAdd={() => setVal((v) => v + 5)}\n    />\n  );\n}\n\nfunction Child({ current, onAdd }) {\n  return (\n    <button onClick={onAdd}>\n      Count: {current}\n    </button>\n  );\n}",
-      options: ["Count: 15", "Count: 10", "Count: 5", "Count: undefined"],
-      answer: "Count: 15"
+      questionText: "`Winch` keeps the letter’s height, and its button only reports clicks. Predict what text the button will display after one click:",
+      code: "function Winch() {\n  const [height, setHeight] = React.useState(10);\n  return (\n    <LiftButton\n      current={height}\n      onLift={() => setHeight((h) => h + 5)}\n    />\n  );\n}\n\nfunction LiftButton({ current, onLift }) {\n  return (\n    <button onClick={onLift}>\n      Height: {current}\n    </button>\n  );\n}",
+      options: ["Height: 15", "Height: 10", "Height: 5", "Height: undefined"],
+      answer: "Height: 15"
     }
   }, {
     group: "3",
@@ -1392,36 +1392,36 @@ export const steps = {
       questionText: "The crew can paint the letter B on the marquee four ways. Match each styling technique to its implementation style:",
       pairs: [{
         left: "Inline Style Object",
-        right: 'style={{ backgroundColor: "#3b82f6", padding: 12 }}'
+        right: "`style={{ backgroundColor: \"#3b82f6\", padding: 12 }}`"
       }, {
         left: "CSS Modules",
-        right: 'import styles from "./Letter.module.css"; className={styles.letter}'
+        right: "`import styles from \"./Letter.module.css\"` `className={styles.letter}`"
       }, {
         left: "Tailwind / Utility CSS",
-        right: 'className="bg-blue-500 p-3 rounded-lg text-white"'
+        right: "`className=\"bg-blue-500 p-3 rounded-lg text-white\"`"
       }, {
         left: "Vanilla Global CSS",
-        right: 'className="marquee-letter" with global style sheet'
+        right: "`className=\"marquee-letter\"` with global style sheet"
       }],
-      choices: ['style={{ backgroundColor: "#3b82f6", padding: 12 }}', 'import styles from "./Letter.module.css"; className={styles.letter}', 'className="bg-blue-500 p-3 rounded-lg text-white"', 'className="marquee-letter" with global style sheet'],
+      choices: ["`style={{ backgroundColor: \"#3b82f6\", padding: 12 }}`", "`import styles from \"./Letter.module.css\"` `className={styles.letter}`", "`className=\"bg-blue-500 p-3 rounded-lg text-white\"`", "`className=\"marquee-letter\"` with global style sheet"],
       answer: {
-        "Inline Style Object": 'style={{ backgroundColor: "#3b82f6", padding: 12 }}',
-        "CSS Modules": 'import styles from "./Letter.module.css"; className={styles.letter}',
-        "Tailwind / Utility CSS": 'className="bg-blue-500 p-3 rounded-lg text-white"',
-        "Vanilla Global CSS": 'className="marquee-letter" with global style sheet'
+        "Inline Style Object": "`style={{ backgroundColor: \"#3b82f6\", padding: 12 }}`",
+        "CSS Modules": "`import styles from \"./Letter.module.css\"` `className={styles.letter}`",
+        "Tailwind / Utility CSS": "`className=\"bg-blue-500 p-3 rounded-lg text-white\"`",
+        "Vanilla Global CSS": "`className=\"marquee-letter\"` with global style sheet"
       }
     }
   }, {
     group: "3",
     title: "Building Flexbox Card Layout",
     skill: "You centered an item on both Flexbox axes with justify-content and align-items.",
-    description: "Use Flexbox to center the crate on both axes of the column.",
+    description: "Use Flexbox to center the dot on both axes of its tile.",
     mission: "dock",
     isFillCodeBlanks: true,
     question: {
-      filename: "dock.css",
-      questionText: "Use Flexbox to center the crate on both axes of the column.",
-      template: ".dock {\n  display: flex;\n  flex-direction: column;\n  align-items: {{align}};\n  justify-content: {{justify}};\n}",
+      filename: "sign.css",
+      questionText: "The second dot goes in the middle of its tile on the sign. Use Flexbox to center it on both axes:",
+      template: ".tile {\n  display: flex;\n  flex-direction: column;\n  align-items: {{align}};\n  justify-content: {{justify}};\n}",
       blanks: [{ key: "align", hint: "align-items" }, { key: "justify", hint: "justify-content" }],
       answer: { align: "center", justify: "center" }
     }
@@ -1433,7 +1433,7 @@ export const steps = {
     description: "Lift state from child into parent so multiple sibling components share state.",
     isRefactoringChallenge: true,
     question: {
-      questionText: "The class search results must update as the student types. Refactor the isolated state inside `SearchInput` up into the parent `SearchPage`:",
+      questionText: "The class search results must update as someone types. Refactor the isolated state inside `SearchInput` up into the parent `SearchPage`:",
       starterCode: "function SearchPage() {\n  return (\n    <div>\n      <SearchInput />\n      <SearchResults />\n    </div>\n  );\n}\n\nfunction SearchInput() {\n  const [query, setQuery] = useState('');\n  return (\n    <input\n      value={query}\n      onChange={(e) => setQuery(e.target.value)}\n    />\n  );\n}",
       answer: "function SearchPage() {\n  const [query, setQuery] = useState('');\n  return (\n    <div>\n      <SearchInput\n        query={query}\n        setQuery={setQuery}\n      />\n      <SearchResults query={query} />\n    </div>\n  );\n}\n\nfunction SearchInput({ query, setQuery }) {\n  return (\n    <input\n      value={query}\n      onChange={(e) => setQuery(e.target.value)}\n    />\n  );\n}",
       tests: ["Defines const [query, setQuery] in SearchPage", "Passes query to SearchResults"]
@@ -1457,8 +1457,8 @@ export const steps = {
     question: {
       questionText: "The `ClassroomLamp` component starts blinking when it appears and stops when it is removed. Arrange the chronological phases of its React component lifecycle:",
       code: "function ClassroomLamp({ room }) {\n  useEffect(() => {\n    const id = setInterval(blink, 1000);\n    return () => clearInterval(id);\n  }, [room]);\n  return <Lamp room={room} />;\n}",
-      options: ["Initial component render (Mount)", "Execute useEffect setup functions", "State or prop update triggers re-render", "Component unmounts and executes useEffect cleanup"],
-      answer: ["Initial component render (Mount)", "Execute useEffect setup functions", "State or prop update triggers re-render", "Component unmounts and executes useEffect cleanup"]
+      options: ["Initial component render (Mount)", "Execute `useEffect` setup functions", "State or prop update triggers re-render", "Component unmounts and executes `useEffect` cleanup"],
+      answer: ["Initial component render (Mount)", "Execute `useEffect` setup functions", "State or prop update triggers re-render", "Component unmounts and executes `useEffect` cleanup"]
     }
   }, {
     group: "3",
@@ -1467,9 +1467,9 @@ export const steps = {
     description: "Order the stages of fetching data and managing loading/error states in an effect.",
     isSelectOrder: true,
     question: {
-      questionText: "The `Schedule` component loads today’s classes inside `useEffect`. Arrange the steps to fetch that data safely:",
-      options: ["Set loading state to true", "Execute await fetch(endpoint)", "Parse response JSON and set data state", "Catch potential errors and set loading to false"],
-      answer: ["Set loading state to true", "Execute await fetch(endpoint)", "Parse response JSON and set data state", "Catch potential errors and set loading to false"]
+      questionText: "The `Schedule` component loads opening week’s classes inside `useEffect`. Arrange the steps to fetch that data safely:",
+      options: ["Set loading state to true", "Execute `await fetch(endpoint)`", "Parse response JSON and set data state", "Catch potential errors and set loading to false"],
+      answer: ["Set loading state to true", "Execute `await fetch(endpoint)`", "Parse response JSON and set data state", "Catch potential errors and set loading to false"]
     }
   }, {
     group: "3",
@@ -1493,7 +1493,7 @@ export const steps = {
     question: {
       questionText: "One click turns on two lamps, queuing two updates to the lamp count. Why is `setCount((current) => current + 1)` safer than `setCount(count + 1)` when several updates may be queued?",
       code: "function turnOnTwoLamps() {\n  setCount(count + 1);\n  setCount(count + 1);\n}\n// count goes from 0 to 1, not 2",
-      options: ["React gives each updater the latest queued state, avoiding calculations from a stale render value.", "The updater directly mutates count without rendering.", "React state setters only accept functions, never values.", "The updater prevents the component from rendering again."],
+      options: ["React gives each updater the latest queued state, avoiding calculations from a stale render value.", "The updater directly mutates `count` without rendering.", "React state setters only accept functions, never values.", "The updater prevents the component from rendering again."],
       answer: "React gives each updater the latest queued state, avoiding calculations from a stale render value."
     }
   }, {
@@ -1517,8 +1517,8 @@ export const steps = {
     description: "Fill in the missing dependency array to prevent infinite re-render loops.",
     isFillCodeBlanks: true,
     question: {
-      questionText: "The schedule board should load the day’s schedule once, when it first appears. Fill in the empty dependency array to ensure the fetch effect runs only once when the component mounts:",
-      template: "useEffect(() => {\n  fetchSchedule();\n}, {{[]}});",
+      questionText: "These lamps need one self-test when they’re first switched on, not one every time the room changes. Fill in the empty dependency array so the effect runs only once, when the component mounts:",
+      template: "useEffect(() => {\n  testLamps();\n}, {{[]}});",
       blanks: [{
         key: "[]",
         hint: "An empty dependency array"
@@ -1534,10 +1534,10 @@ export const steps = {
     description: "Select all valid criteria and reasons for using key props in React.",
     isMultipleAnswerChoice: true,
     question: {
-      questionText: "The class list reorders as students add and drop classes. Select all true statements about the `key` props React uses to track each `ClassCard`:",
+      questionText: "The class list changes order as families sort and filter it. Select all true statements about the `key` props React uses to track each `ClassCard`:",
       code: "{classes.map((c) => (\n  <ClassCard key={c.id} name={c.name} />\n))}",
-      options: ["Keys allow React to identify which items have changed, added, or removed", "Keys should be unique and stable identifiers (e.g. item.id) rather than array indices", "Using Math.random() as a key forces unnecessary remounting of elements on every render", "Keys are automatically passed into child components as regular props accessible via props.key", "Key props are only required if the list has more than 1000 items"],
-      answer: ["Keys allow React to identify which items have changed, added, or removed", "Keys should be unique and stable identifiers (e.g. item.id) rather than array indices", "Using Math.random() as a key forces unnecessary remounting of elements on every render"]
+      options: ["Keys allow React to identify which items have changed, added, or removed", "Keys should be unique and stable identifiers (e.g. `item.id`) rather than array indices", "Using `Math.random()` as a `key` forces unnecessary remounting of elements on every render", "Keys are automatically passed into child components as regular props accessible via `props.key`", "Key props are only required if the list has more than 1000 items"],
+      answer: ["Keys allow React to identify which items have changed, added, or removed", "Keys should be unique and stable identifiers (e.g. `item.id`) rather than array indices", "Using `Math.random()` as a `key` forces unnecessary remounting of elements on every render"]
     }
   }, {
     group: "3",
@@ -1617,14 +1617,14 @@ export const steps = {
     group: "3",
     gameKey: "names",
     title: "Code Writing: Filtering and Mapping Pipeline",
-    skill: "You filtered for students who were present and mapped those records to their names.",
-    description: "Write a utility that filters active students and maps their names.",
+    skill: "You filtered for unfinished jobs and mapped those records to their names.",
+    description: "Write a utility that filters unfinished jobs and maps their names.",
     isCode: true,
     question: {
-      questionText: "Write a function `getPresentStudentNames(students)` that filters students where `isPresent` is `true` and returns an array of their `name` strings:",
-      starterCode: "function getPresentStudentNames(students) {\n  // Filter present students, then return their names.\n}",
-      answer: "function getPresentStudentNames(students) {\n  return students\n    .filter((s) => s.isPresent)\n    .map((s) => s.name);\n}",
-      tests: ["Filters out absent students", "Returns an array of string names"]
+      questionText: "The front of the school is almost done. Write a function `getRemainingJobs(jobs)` that filters jobs where `isDone` is `false` and returns an array of their `name` strings:",
+      starterCode: "function getRemainingJobs(jobs) {\n  // Filter unfinished jobs,\n  // then return their names.\n}",
+      answer: "function getRemainingJobs(jobs) {\n  return jobs\n    .filter((job) => !job.isDone)\n    .map((job) => job.name);\n}",
+      tests: ["Filters out finished jobs", "Returns an array of string names"]
     }
   }, {
     group: "3",
@@ -1655,31 +1655,31 @@ export const steps = {
     group: "4",
     lab: "http",
     title: "HTTP Methods and RESTful Actions",
-    skill: "You matched HTTP methods to reading, creating, updating and deleting classes.",
+    skill: "You matched HTTP methods to reading, placing, changing and canceling supply orders.",
     description: "Match core HTTP verbs to standard CRUD database operations.",
     isMatchPairs: true,
     question: {
-      previewCode: "function RestApiMethodsClient() {\n  const [method, setMethod] = React.useState('GET');\n  const responses = {\n    GET: { status: '200 OK', body: '[{ id: 1, name: \"Art Class\" }]' },\n    POST: { status: '201 Created', body: '{ success: true, id: 2 }' },\n    DELETE: { status: '204 No Content', body: '(Resource deleted)' }\n  };\n  return (\n    <div style={{ padding: '6px 4px', fontFamily: 'system-ui, sans-serif' }}>\n      <div style={{ display: 'flex', gap: 5, marginBottom: 6 }}>\n        {['GET', 'POST', 'DELETE'].map(m => (\n          <button key={m} onClick={() => setMethod(m)} style={{ flex: 1, border: 0, borderRadius: 5, padding: '4px', fontSize: 11, fontWeight: 700, cursor: 'pointer', background: method === m ? '#0f172a' : '#e2e8f0', color: method === m ? '#38bdf8' : '#334155' }}>{m} /api/classes</button>\n        ))}\n      </div>\n      <div style={{ background: '#0f172a', color: '#f8fafc', padding: '6px 10px', borderRadius: 7, fontFamily: 'monospace', fontSize: 11, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>\n        <span>{responses[method].body}</span>\n        <span style={{ color: '#10b981', fontWeight: 700 }}>{responses[method].status}</span>\n      </div>\n    </div>\n  );\n}",
-      questionText: "The school office API lists classes, adds a class, edits one and removes one. Match each HTTP request method to its primary API role:",
+      previewCode: "function RestApiMethodsClient() {\n  const [method, setMethod] = React.useState('GET');\n  const responses = {\n    GET: { status: '200 OK', body: '[{ id: 1, name: \"Concrete\" }]' },\n    POST: { status: '201 Created', body: '{ success: true, id: 2 }' },\n    DELETE: { status: '204 No Content', body: '(Resource deleted)' }\n  };\n  return (\n    <div style={{ padding: '6px 4px', fontFamily: 'system-ui, sans-serif' }}>\n      <div style={{ display: 'flex', gap: 5, marginBottom: 6 }}>\n        {['GET', 'POST', 'DELETE'].map(m => (\n          <button key={m} onClick={() => setMethod(m)} style={{ flex: 1, border: 0, borderRadius: 5, padding: '4px', fontSize: 11, fontWeight: 700, cursor: 'pointer', background: method === m ? '#0f172a' : '#e2e8f0', color: method === m ? '#38bdf8' : '#334155' }}>{m} /api/orders</button>\n        ))}\n      </div>\n      <div style={{ background: '#0f172a', color: '#f8fafc', padding: '6px 10px', borderRadius: 7, fontFamily: 'monospace', fontSize: 11, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>\n        <span>{responses[method].body}</span>\n        <span style={{ color: '#10b981', fontWeight: 700 }}>{responses[method].status}</span>\n      </div>\n    </div>\n  );\n}",
+      questionText: "The crew orders materials for the office through the supplier’s API. It can list orders, place one, change one or cancel one. Match each HTTP request method to its primary API role:",
       pairs: [{
-        left: "GET",
+        left: "`GET`",
         right: "Retrieve data or read resources from the server"
       }, {
-        left: "POST",
+        left: "`POST`",
         right: "Create a new resource with a request payload"
       }, {
-        left: "PUT / PATCH",
+        left: "`PUT` / `PATCH`",
         right: "Update or modify an existing resource"
       }, {
-        left: "DELETE",
+        left: "`DELETE`",
         right: "Remove a specified resource from the database"
       }],
       choices: ["Retrieve data or read resources from the server", "Create a new resource with a request payload", "Update or modify an existing resource", "Remove a specified resource from the database"],
       answer: {
-        GET: "Retrieve data or read resources from the server",
-        POST: "Create a new resource with a request payload",
-        "PUT / PATCH": "Update or modify an existing resource",
-        DELETE: "Remove a specified resource from the database"
+        "`GET`": "Retrieve data or read resources from the server",
+        "`POST`": "Create a new resource with a request payload",
+        "`PUT` / `PATCH`": "Update or modify an existing resource",
+        "`DELETE`": "Remove a specified resource from the database"
       }
     }
   }, {
@@ -1697,24 +1697,24 @@ export const steps = {
     group: "4",
     gameKey: "asyncIO",
     title: "Asynchronous JavaScript and the Event Loop",
-    skill: "You explained how Node.js can handle another request while it waits for the database.",
+    skill: "You explained how Node.js can keep working while it waits for the network or a database.",
     description: "Understand non-blocking I/O and how promises resolve in JavaScript.",
     isMultipleChoice: true,
     question: {
-      questionText: "While one student’s class list loads from the database, the school server keeps answering other students. Why does Node.js use non-blocking asynchronous I/O for network and database operations?",
+      questionText: "While Helo flies off for the next wall, Mason keeps fitting the one that’s here. Node.js waits in a similar way. Why does it use non-blocking asynchronous I/O for network and database operations?",
       options: ["It lets JavaScript continue handling work while the runtime waits for I/O and later queues the callback or promise continuation.", "It makes every database operation finish at the same time and in any order.", "It guarantees that network requests cannot fail or time out.", "It moves every JavaScript function into its own operating-system process."],
       answer: "It lets JavaScript continue handling work while the runtime waits for I/O and later queues the callback or promise continuation."
     }
   }, {
     group: "4",
     title: "Async / Await Promise Consumption",
-    skill: "You checked the response status before parsing and returning the student’s data.",
+    skill: "You checked the response status before parsing and returning the part’s data.",
     description: "Arrange lines to asynchronously fetch and parse JSON data from an endpoint.",
     isParsonsProblem: true,
     question: {
-      questionText: "Arrange the lines into a complete async function that fetches a student record:",
-      lines: ["async function getStudent(id) {", "  const res = await fetch(`/students/${id}`);", "  if (!res.ok) throw new Error('Error');", "  const data = await res.json();", "  return data;", "}"],
-      answer: ["async function getStudent(id) {", "  const res = await fetch(`/students/${id}`);", "  if (!res.ok) throw new Error('Error');", "  const data = await res.json();", "  return data;", "}"]
+      questionText: "The office roof comes from the supplier, one part at a time. Arrange the lines into a complete async function that fetches a part:",
+      lines: ["async function getPart(id) {", "  const res = await fetch(`/parts/${id}`);", "  if (!res.ok) throw new Error('Error');", "  const data = await res.json();", "  return data;", "}"],
+      answer: ["async function getPart(id) {", "  const res = await fetch(`/parts/${id}`);", "  if (!res.ok) throw new Error('Error');", "  const data = await res.json();", "  return data;", "}"]
     }
   }, {
     group: "4",
@@ -1725,7 +1725,7 @@ export const steps = {
     isCode: true,
     question: {
       questionText: "The school’s uptime monitor checks `/api/health` every minute to see whether the server is up. Write a function `registerHealthRoute(app)` that registers a GET route on `/api/health` returning a status 200 JSON object `{ status: 'healthy' }`:",
-      starterCode: "function registerHealthRoute(app) {\n  // Register GET /api/health and return the required response.\n}",
+      starterCode: "function registerHealthRoute(app) {\n  // Register GET /api/health and\n  // return the required response.\n}",
       answer: "function registerHealthRoute(app) {\n  app.get('/api/health', (req, res) => {\n    res.status(200).json({\n      status: 'healthy'\n    });\n  });\n}",
       tests: ["Registers GET /api/health", "Responds with 200 status and healthy JSON"]
     }
@@ -1770,14 +1770,14 @@ export const steps = {
     group: "4",
     gameKey: "async",
     title: "Refactoring Nested Callbacks to Async/Await",
-    skill: "You replaced nested callbacks with await and returned the student from an async function.",
+    skill: "You replaced nested callbacks with await and returned the window from an async function.",
     description: "Refactor deeply nested error-first callbacks into clean async/await.",
     isRefactoringChallenge: true,
     question: {
-      questionText: "Refactor the callback-based student lookup into a modern `async`/`await` function:",
-      starterCode: "function getStudent(id, callback) {\n  db.find(id, (err, student) => {\n    if (err) return callback(err);\n    callback(null, student);\n  });\n}",
-      answer: "async function getStudent(id) {\n  const student = await db.find(id);\n  return student;\n}",
-      tests: ["Uses async/await syntax", "Returns resolved student object directly"]
+      questionText: "The crew needs the office window from the parts catalog. Refactor the callback-based lookup into a modern `async`/`await` function:",
+      starterCode: "function getWindow(id, callback) {\n  parts.find(id, (err, part) => {\n    if (err) return callback(err);\n    callback(null, part);\n  });\n}",
+      answer: "async function getWindow(id) {\n  const part = await parts.find(id);\n  return part;\n}",
+      tests: ["Uses async/await syntax", "Returns the resolved part directly"]
     }
   }, {
     group: "4",
@@ -1811,9 +1811,9 @@ export const steps = {
     description: "Order the standard lifecycle steps of token-based API authentication.",
     isSelectOrder: true,
     question: {
-      questionText: "A student signs in to the school app, then loads their grades. Arrange the chronological steps in this token-based authentication flow:",
-      options: ["Client sends login credentials to /auth/login", "Server validates credentials and signs a JWT", "Client stores token in memory or secure storage", "Client sends token in Authorization Bearer header for API requests"],
-      answer: ["Client sends login credentials to /auth/login", "Server validates credentials and signs a JWT", "Client stores token in memory or secure storage", "Client sends token in Authorization Bearer header for API requests"]
+      questionText: "A student signs in to the school app, then loads their schedule. Arrange the chronological steps in this token-based authentication flow:",
+      options: ["Client sends login credentials to `/auth/login`", "Server validates credentials and signs a JWT", "Client stores token in memory or secure storage", "Client sends token in Authorization Bearer header for API requests"],
+      answer: ["Client sends login credentials to `/auth/login`", "Server validates credentials and signs a JWT", "Client stores token in memory or secure storage", "Client sends token in Authorization Bearer header for API requests"]
     }
   }, {
     showPreview: true,
@@ -1891,7 +1891,7 @@ export const steps = {
     isMultipleAnswerChoice: true,
     question: {
       questionText: "The school office API holds student passwords and grades. Select all essential security best practices for backend API servers:",
-      options: ["Sanitize and validate all incoming user input", "Implement rate limiting to prevent brute-force attacks", "Store passwords using salted cryptographic hashes (e.g. bcrypt)", "Use HTTPS / TLS to encrypt all traffic in transit", "Expose database credentials directly in client-side bundles", "Disable CORS checks for all domains with wildcard *"],
+      options: ["Sanitize and validate all incoming user input", "Implement rate limiting to prevent brute-force attacks", "Store passwords using salted cryptographic hashes (e.g. bcrypt)", "Use HTTPS / TLS to encrypt all traffic in transit", "Expose database credentials directly in client-side bundles", "Disable CORS checks for all domains with wildcard `*`"],
       answer: ["Sanitize and validate all incoming user input", "Implement rate limiting to prevent brute-force attacks", "Store passwords using salted cryptographic hashes (e.g. bcrypt)", "Use HTTPS / TLS to encrypt all traffic in transit"]
     }
   }, {
@@ -1903,19 +1903,19 @@ export const steps = {
     isRelevantLine: true,
     question: {
       questionText: "If the database fails, `/api/students` must answer with an error instead of crashing the school server. Select the line where the catch block intercepts database errors to prevent server crashes:",
-      code: "app.get('/api/students', async (req, res) => {\n  try {\n    const students = await db.query('SELECT * FROM students');\n    res.json(students);\n  } catch (error) {\n    res.status(500).json({ error: 'Database failed' });\n  }\n});",
-      answer: 5
+      code: "app.get('/api/students', async (req, res) => {\n  try {\n    const students = await db.query(\n      'SELECT * FROM students'\n    );\n    res.json(students);\n  } catch (error) {\n    res.status(500).json({\n      error: 'Database failed'\n    });\n  }\n});",
+      answer: 7
     }
   }, {
     group: "4",
     title: "Code Tracing: Async / Await Execution Order",
-    skill: "You traced synchronous logs first, then the promise microtask, then the timer. The order is 1, 4, 3, 2.",
-    description: "Trace asynchronous microtasks vs synchronous logs in Node.js.",
+    skill: "You traced the synchronous calls first, then the promise microtask, then the timer. The panels close 1, 4, 3, 2.",
+    description: "Trace asynchronous microtasks vs synchronous calls in Node.js.",
     isCodeTracing: true,
     traceKey: "queue",
     question: {
-      questionText: "The gate controller logs each panel number when it closes. Predict the order of the console messages.",
-      code: "console.log('1');\n\nsetTimeout(() => {\n  console.log('2');\n}, 0);\n\nPromise.resolve().then(() => {\n  console.log('3');\n});\n\nconsole.log('4');",
+      questionText: "The gate has four panels, and `closePanel` shuts one at a time. Predict the order in which they close:",
+      code: "closePanel(1);\n\nsetTimeout(() => {\n  closePanel(2);\n}, 0);\n\nPromise.resolve().then(() => {\n  closePanel(3);\n});\n\nclosePanel(4);",
       options: ["1, 4, 3, 2", "1, 2, 3, 4", "1, 3, 4, 2", "4, 3, 2, 1"],
       answer: "1, 4, 3, 2"
     }
@@ -1973,7 +1973,7 @@ export const steps = {
     isCode: true,
     question: {
       questionText: "Connect the school records database. Write a function `getDatabaseConfig()` that extracts `DB_HOST` and `DB_PORT` from `process.env` with default fallbacks (`'localhost'` and `5432`):",
-      starterCode: "function getDatabaseConfig() {\n  // Read DB_HOST and DB_PORT and provide both fallbacks.\n}",
+      starterCode: "function getDatabaseConfig() {\n  // Read DB_HOST and DB_PORT\n  // and provide both fallbacks.\n}",
       answer: "function getDatabaseConfig() {\n  return {\n    host: process.env.DB_HOST || 'localhost',\n    port: Number(process.env.DB_PORT) || 5432\n  };\n}",
       tests: ["Returns host and port keys", "Applies default fallbacks when env vars are missing"]
     }
@@ -1995,9 +1995,9 @@ export const steps = {
     description: "Arrange lines to create a clean commit and sync it with GitHub.",
     isParsonsProblem: true,
     question: {
-      questionText: "Arrange the chronological Git workflow commands to stage, commit, and push:",
-      lines: ["git status", "git add .", "git commit -m \"feat: add class notice board\"", "git push origin main"],
-      answer: ["git status", "git add .", "git commit -m \"feat: add class notice board\"", "git push origin main"]
+      questionText: "Solar panel four goes live when its code reaches GitHub. Arrange the chronological Git workflow commands to stage, commit, and push:",
+      lines: ["git status", "git add .", "git commit -m \"feat: connect solar panel 4\"", "git push origin main"],
+      answer: ["git status", "git add .", "git commit -m \"feat: connect solar panel 4\"", "git push origin main"]
     }
   }, {
     group: "5",
@@ -2027,14 +2027,14 @@ export const steps = {
     group: "5",
     gameKey: "modular",
     title: "Refactoring to Modular Firebase v9 SDK",
-    skill: "You passed auth and the provider to signInWithPopup using Firebase’s modular API.",
+    skill: "You updated the bell’s document with doc and updateDoc from Firebase’s modular API.",
     description: "Refactor legacy v8 namespaced Firebase calls into tree-shakeable modular functions.",
     isRefactoringChallenge: true,
     question: {
-      questionText: "Let students sign in to the school app. Refactor the legacy `firebase.auth().signInWithPopup(provider)` call to the modular v9 syntax:",
-      starterCode: "function login(provider) {\n  return firebase.auth().signInWithPopup(provider);\n}",
-      answer: "function login(provider) {\n  return signInWithPopup(auth, provider);\n}",
-      tests: ["Uses signInWithPopup(auth, provider)", "Removes legacy namespaced syntax"]
+      questionText: "The bell rings whenever its Firestore document changes, but it still uses the old Firebase syntax. Refactor the legacy `firebase.firestore()` call to the modular v9 syntax:",
+      starterCode: "function ringBell() {\n  return firebase\n    .firestore()\n    .doc('school/bell')\n    .update({ ringing: true });\n}",
+      answer: "function ringBell() {\n  return updateDoc(doc(db, 'school/bell'), {\n    ringing: true\n  });\n}",
+      tests: ["Uses updateDoc(doc(db, 'school/bell'), ...)", "Removes legacy namespaced syntax"]
     }
   }, {
     group: "5",
@@ -2127,23 +2127,23 @@ export const steps = {
     question: {
       questionText: "Build the notice board on its own branch: match each Git branch workflow command to its exact operation:",
       pairs: [{
-        left: "git checkout -b notice-board",
+        left: "`git checkout -b notice-board`",
         right: "Creates and switches to a new feature branch"
       }, {
-        left: "git merge notice-board",
+        left: "`git merge notice-board`",
         right: "Combines feature branch commits into the current branch"
       }, {
-        left: "git branch -d notice-board",
+        left: "`git branch -d notice-board`",
         right: "Deletes a local branch that is already merged"
       }, {
-        left: "git pull origin main",
+        left: "`git pull origin main`",
         right: "Fetches and merges latest remote commits"
       }],
       answer: {
-        "git checkout -b notice-board": "Creates and switches to a new feature branch",
-        "git merge notice-board": "Combines feature branch commits into the current branch",
-        "git branch -d notice-board": "Deletes a local branch that is already merged",
-        "git pull origin main": "Fetches and merges latest remote commits"
+        "`git checkout -b notice-board`": "Creates and switches to a new feature branch",
+        "`git merge notice-board`": "Combines feature branch commits into the current branch",
+        "`git branch -d notice-board`": "Deletes a local branch that is already merged",
+        "`git pull origin main`": "Fetches and merges latest remote commits"
       }
     }
   }, {
@@ -2155,7 +2155,7 @@ export const steps = {
     isFixBug: true,
     question: {
       questionText: "Fix the `useEffect` hook below so it cleans up the auth state listener when the component unmounts:",
-      starterCode: "useEffect(() => {\n  const unsubscribe = onAuthStateChanged(auth, setStudent);\n}, []);",
+      starterCode: "useEffect(() => {\n  const unsubscribe = onAuthStateChanged(\n    auth,\n    setStudent\n  );\n}, []);",
       answer: "useEffect(() => {\n  const unsubscribe = onAuthStateChanged(auth, setStudent);\n  return () => unsubscribe();\n}, []);",
       tests: ["Returns cleanup function () => unsubscribe()", "Prevents memory leak on unmount"]
     }
@@ -2202,7 +2202,7 @@ export const steps = {
     description: "Select key operational metrics to monitor after deploying a web app.",
     isMultipleAnswerChoice: true,
     question: {
-      questionText: "The school app is live, and you want a warning before students run into crashes or slow pages. Select all vital metrics and tools used to monitor live web applications:",
+      questionText: "The school app goes live on opening day, and you want a warning before anyone runs into crashes or slow pages. Select all vital metrics and tools used to monitor live web applications:",
       options: ["Real-time client-side JavaScript error tracking (e.g. Sentry)", "API latency and response time percentiles (p95 / p99)", "Core Web Vitals and Largest Contentful Paint (LCP)", "Database read/write quotas and query execution times", "Physical temperature of the user's laptop screen"],
       answer: ["Real-time client-side JavaScript error tracking (e.g. Sentry)", "API latency and response time percentiles (p95 / p99)", "Core Web Vitals and Largest Contentful Paint (LCP)", "Database read/write quotas and query execution times"]
     }
@@ -2215,7 +2215,7 @@ export const steps = {
     traceKey: "owner",
     question: {
       questionText: "Can this teacher edit the gradebook? Predict the authorization result after checking authentication, verification, and gradebook ownership:",
-      code: "const teacher = { uid: 't1', verified: true };\nconst gradebookOwnerId = 't1';\nconst canEdit = Boolean(\n  teacher &&\n  teacher.verified &&\n  teacher.uid === gradebookOwnerId\n);\nconsole.log(canEdit ? 'Edit allowed' : 'Edit blocked');",
+      code: "const teacher = { uid: 't1', verified: true };\nconst gradebookOwnerId = 't1';\nconst canEdit = Boolean(\n  teacher &&\n  teacher.verified &&\n  teacher.uid === gradebookOwnerId\n);\nconsole.log(\n  canEdit ? 'Edit allowed' : 'Edit blocked'\n);",
       options: ["Edit allowed", "Edit blocked", "Guest - false", "undefined"],
       answer: "Edit allowed"
     }
@@ -2596,24 +2596,24 @@ Stay focused and good luck with the rest!
     question: {
       questionText: "Relaciona cada valor literal con su tipo de dato primitivo correcto en JavaScript:",
       pairs: [{
-        left: "\"concreto\"",
-        right: "string"
+        left: "`\"concreto\"`",
+        right: "`string`"
       }, {
-        left: "42",
-        right: "number"
+        left: "`42`",
+        right: "`number`"
       }, {
-        left: "true",
-        right: "boolean"
+        left: "`true`",
+        right: "`boolean`"
       }, {
-        left: "undefined",
-        right: "undefined"
+        left: "`undefined`",
+        right: "`undefined`"
       }],
-      choices: ["string", "number", "boolean", "undefined"],
+      choices: ["`string`", "`number`", "`boolean`", "`undefined`"],
       answer: {
-        42: "number",
-        "\"concreto\"": "string",
-        true: "boolean",
-        undefined: "undefined"
+        "`42`": "`number`",
+        "`\"concreto\"`": "`string`",
+        "`true`": "`boolean`",
+        "`undefined`": "`undefined`"
       }
     }
   }, {
@@ -2624,8 +2624,8 @@ Stay focused and good luck with the rest!
     description: "Selecciona la sintaxis correcta para declarar una funci\xF3n con par\xE1metros.",
     isCodeCompletion: true,
     question: {
-      questionText: "¿Qué fragmento de código define correctamente el encabezado de la función para recibir el parámetro altura de la columna?",
-      code: "function levantarColumna(altura) {\n  return 'Altura de la columna: ' + altura;\n}",
+      questionText: "¿Qué encabezado de función completa este código para que reciba la altura de una columna?",
+      code: "_____ {\n  return 'Altura de la columna: ' + altura;\n}",
       options: ["function levantarColumna(altura)", "function levantarColumna()", "def levantarColumna(altura)", "fun levantarColumna(altura)"],
       answer: "function levantarColumna(altura)"
     }
@@ -2639,8 +2639,8 @@ Stay focused and good luck with the rest!
     question: {
       questionText: "`medirColumna()` muestra la altura de la columna, pero la siguiente columna recibe `NaN`. ¿Cuál es la diferencia principal entre retornar un valor desde una función y llamar a `console.log()`?",
       code: "function medirColumna() {\n  console.log(3);\n}\n\nconst siguienteAltura = medirColumna() + 1;\nconsole.log(siguienteAltura); // NaN",
-      options: ["return devuelve datos al invocador para usarlos en el código, mientras console.log solo muestra un valor para observarlo.", "console.log devuelve el valor mostrado al invocador, mientras return solo lo enseña en las herramientas de desarrollo.", "return termina todo el programa de JavaScript, mientras console.log permite continuarlo.", "Ambos dejan el valor disponible para cálculos posteriores exactamente de la misma manera."],
-      answer: "return devuelve datos al invocador para usarlos en el código, mientras console.log solo muestra un valor para observarlo."
+      options: ["`return` devuelve datos al invocador para usarlos en el código, mientras `console.log` solo muestra un valor para observarlo.", "`console.log` devuelve el valor mostrado al invocador, mientras `return` solo lo enseña en las herramientas de desarrollo.", "`return` termina todo el programa de JavaScript, mientras `console.log` permite continuarlo.", "Ambos dejan el valor disponible para cálculos posteriores exactamente de la misma manera."],
+      answer: "`return` devuelve datos al invocador para usarlos en el código, mientras `console.log` solo muestra un valor para observarlo."
     }
   }, {
     group: "1",
@@ -2652,7 +2652,7 @@ Stay focused and good luck with the rest!
     showPreview: true,
     question: {
       questionText: "Refactoriza la función clásica `sumarAlturas`, que apila dos secciones de columna, a una función flecha concisa en una sola línea:",
-      previewCode: "function ArrowFunctionPreview() {\n  const [a, setA] = React.useState(3);\n  const [b, setB] = React.useState(5);\n  const resultado = a + b;\n  return (\n    <div style={{ fontFamily: 'system-ui, sans-serif', padding: '10px 12px', background: '#f8fafc', borderRadius: 8, border: '1px solid #cbd5e1', maxWidth: '100%', boxSizing: 'border-box' }}>\n      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8, flexWrap: 'wrap', gap: 6 }}>\n        <span style={{ fontSize: 11.5, fontWeight: 700, color: '#334155' }}>Función Flecha: const sumarAlturas = (a, b) =&gt; a + b;</span>\n        <span style={{ background: '#3b82f6', color: 'white', fontWeight: 800, padding: '2px 8px', borderRadius: 6, fontSize: 12.5 }}>sumarAlturas({a}, {b}) = {resultado}</span>\n      </div>\n      <div style={{ display: 'flex', gap: 8, marginBottom: 8, flexWrap: 'wrap' }}>\n        <div style={{ flex: '1 1 100px' }}>\n          <label style={{ fontSize: 10.5, color: '#64748b', fontWeight: 600, display: 'block', marginBottom: 2 }}>Parámetro a: {a}</label>\n          <input type=\"range\" min=\"1\" max=\"20\" value={a} onChange={(e) => setA(Number(e.target.value))} style={{ width: '100%' }} />\n        </div>\n        <div style={{ flex: '1 1 100px' }}>\n          <label style={{ fontSize: 10.5, color: '#64748b', fontWeight: 600, display: 'block', marginBottom: 2 }}>Parámetro b: {b}</label>\n          <input type=\"range\" min=\"1\" max=\"20\" value={b} onChange={(e) => setB(Number(e.target.value))} style={{ width: '100%' }} />\n        </div>\n      </div>\n      <div style={{ padding: '6px 8px', background: '#0f172a', borderRadius: 6, color: '#38bdf8', fontSize: 11, fontFamily: 'monospace', overflowX: 'auto', whiteSpace: 'nowrap' }}>\n        <span style={{ color: '#f472b6' }}>const</span> sumarAlturas = ({a}, {b}) =&gt; {a} + {b} <span style={{ color: '#10b981' }}>// retorna {resultado}</span>\n      </div>\n    </div>\n  );\n}",
+      previewCode: "function ArrowFunctionPreview() {\n  const [a, setA] = React.useState(3);\n  const [b, setB] = React.useState(5);\n  const resultado = a + b;\n  return (\n    <div style={{ fontFamily: 'system-ui, sans-serif', padding: '10px 12px', background: '#f8fafc', borderRadius: 8, border: '1px solid #cbd5e1', maxWidth: '100%', boxSizing: 'border-box' }}>\n      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8, flexWrap: 'wrap', gap: 6 }}>\n        <span style={{ fontSize: 11.5, fontWeight: 700, color: '#334155' }}>Función Flecha: <span style={{ fontFamily: 'monospace' }}>const sumarAlturas = (a, b) =&gt; a + b;</span></span>\n        <span style={{ background: '#3b82f6', color: 'white', fontWeight: 800, padding: '2px 8px', borderRadius: 6, fontSize: 12.5 }}>sumarAlturas({a}, {b}) = {resultado}</span>\n      </div>\n      <div style={{ display: 'flex', gap: 8, marginBottom: 8, flexWrap: 'wrap' }}>\n        <div style={{ flex: '1 1 100px' }}>\n          <label style={{ fontSize: 10.5, color: '#64748b', fontWeight: 600, display: 'block', marginBottom: 2 }}>Parámetro a: {a}</label>\n          <input type=\"range\" min=\"1\" max=\"20\" value={a} onChange={(e) => setA(Number(e.target.value))} style={{ width: '100%' }} />\n        </div>\n        <div style={{ flex: '1 1 100px' }}>\n          <label style={{ fontSize: 10.5, color: '#64748b', fontWeight: 600, display: 'block', marginBottom: 2 }}>Parámetro b: {b}</label>\n          <input type=\"range\" min=\"1\" max=\"20\" value={b} onChange={(e) => setB(Number(e.target.value))} style={{ width: '100%' }} />\n        </div>\n      </div>\n      <div style={{ padding: '6px 8px', background: '#0f172a', borderRadius: 6, color: '#38bdf8', fontSize: 11, fontFamily: 'monospace', overflowX: 'auto', whiteSpace: 'nowrap' }}>\n        <span style={{ color: '#f472b6' }}>const</span> sumarAlturas = ({a}, {b}) =&gt; {a} + {b} <span style={{ color: '#10b981', display: 'inline-block' }}>// retorna {resultado}</span>\n      </div>\n    </div>\n  );\n}",
       starterCode: "function sumarAlturas(a, b) {\n  return a + b;\n}",
       answer: "const sumarAlturas = (a, b) => a + b;",
       tests: ["Devuelve 7 al pasar (3, 4)", "Utiliza la sintaxis concisa de función flecha"]
@@ -2666,44 +2666,44 @@ Stay focused and good luck with the rest!
     question: {
       questionText: "Los dos sensores de alineación deben coincidir antes de subir la viga: `izquierda === derecha && hueco >= 2`. Relaciona cada operador con su función de comparación lógica:",
       pairs: [{
-        left: "===",
+        left: "`===`",
         right: "Igualdad estricta (comprueba valor y tipo de dato)"
       }, {
-        left: "!==",
+        left: "`!==`",
         right: "Desigualdad estricta (comprueba si el valor o tipo difiere)"
       }, {
-        left: ">=",
+        left: "`>=`",
         right: "Comparación mayor o igual que"
       }, {
-        left: "&&",
+        left: "`&&`",
         right: "AND lógico (verdadero solo si ambas expresiones son verdaderas)"
       }],
       choices: ["Igualdad estricta (comprueba valor y tipo de dato)", "Desigualdad estricta (comprueba si el valor o tipo difiere)", "Comparación mayor o igual que", "AND lógico (verdadero solo si ambas expresiones son verdaderas)"],
       answer: {
-        "===": "Igualdad estricta (comprueba valor y tipo de dato)",
-        "!==": "Desigualdad estricta (comprueba si el valor o tipo difiere)",
-        ">=": "Comparación mayor o igual que",
-        "&&": "AND lógico (verdadero solo si ambas expresiones son verdaderas)"
+        "`===`": "Igualdad estricta (comprueba valor y tipo de dato)",
+        "`!==`": "Desigualdad estricta (comprueba si el valor o tipo difiere)",
+        "`>=`": "Comparación mayor o igual que",
+        "`&&`": "AND lógico (verdadero solo si ambas expresiones son verdaderas)"
       }
     }
   }, {
     group: "1",
     title: "Construyendo un Árbol If-Else",
-    skill: "Pusiste primero la nota más alta para que cada puntaje tome la primera rama que le corresponda.",
-    description: "Ordena las líneas para crear una estructura condicional en cascada para calcular calificaciones.",
+    skill: "Comprobaste primero el grado más alto para que cada barra de acero tome la primera rama que le corresponda.",
+    description: "Ordena las líneas para crear una estructura condicional en cascada que clasifique el acero según su resistencia.",
     isParsonsProblem: true,
     showPreview: true,
     question: {
-      questionText: "Asigna a cada puntaje su calificación. Ordena las líneas en una cadena condicional estructurada `if` / `else if` / `else`:",
-      previewCode: "function GradeBranchPreview() {\n  const [puntaje, setPuntaje] = React.useState(85);\n  const calificacion = puntaje >= 90 ? 'A' : puntaje >= 80 ? 'B' : 'C';\n  return (\n    <div style={{ fontFamily: 'system-ui, sans-serif', padding: '10px 12px', background: '#f8fafc', borderRadius: 8, border: '1px solid #cbd5e1', maxWidth: '100%', boxSizing: 'border-box' }}>\n      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8, flexWrap: 'wrap', gap: 6 }}>\n        <span style={{ fontSize: 12, fontWeight: 700, color: '#334155' }}>Puntaje: {puntaje}</span>\n        <span style={{ background: calificacion === 'A' ? '#10b981' : calificacion === 'B' ? '#3b82f6' : '#f59e0b', color: 'white', fontWeight: 800, padding: '2px 8px', borderRadius: 6, fontSize: 13 }}>Nota: {calificacion}</span>\n      </div>\n      <input type=\"range\" min=\"50\" max=\"100\" value={puntaje} onChange={(e) => setPuntaje(Number(e.target.value))} style={{ width: '100%', marginBottom: 10 }} />\n      <div style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 11, fontFamily: 'monospace' }}>\n        <div style={{ padding: '4px 6px', borderRadius: 4, background: puntaje >= 90 ? '#dcfce7' : '#f1f5f9', color: puntaje >= 90 ? '#15803d' : '#94a3b8', borderLeft: puntaje >= 90 ? '3px solid #22c55e' : '3px solid transparent', overflowX: 'auto', whiteSpace: 'nowrap' }}>if (puntaje &gt;= 90) return \"A\" {puntaje >= 90 ? '\u2713 Activo' : ''}</div>\n        <div style={{ padding: '4px 6px', borderRadius: 4, background: puntaje < 90 && puntaje >= 80 ? '#dbeafe' : '#f1f5f9', color: puntaje < 90 && puntaje >= 80 ? '#1d4ed8' : '#94a3b8', borderLeft: puntaje < 90 && puntaje >= 80 ? '3px solid #3b82f6' : '3px solid transparent', overflowX: 'auto', whiteSpace: 'nowrap' }}>else if (puntaje &gt;= 80) return \"B\" {puntaje < 90 && puntaje >= 80 ? '\u2713 Activo' : ''}</div>\n        <div style={{ padding: '4px 6px', borderRadius: 4, background: puntaje < 80 ? '#fef3c7' : '#f1f5f9', color: puntaje < 80 ? '#b45309' : '#94a3b8', borderLeft: puntaje < 80 ? '3px solid #f59e0b' : '3px solid transparent', overflowX: 'auto', whiteSpace: 'nowrap' }}>else return \"C\" {puntaje < 80 ? '\u2713 Activo' : ''}</div>\n      </div>\n    </div>\n  );\n}",
-      lines: ["if (puntaje >= 90) {", '  return "A";', "} else if (puntaje >= 80) {", '  return "B";', "} else {", '  return "C";', "}"],
-      answer: ["if (puntaje >= 90) {", '  return "A";', "} else if (puntaje >= 80) {", '  return "B";', "} else {", '  return "C";', "}"]
+      questionText: "Clasifica cada barra de acero por su resistencia, para que solo la mejor vaya en la última columna. Ordena las líneas en una cadena condicional estructurada `if` / `else if` / `else`:",
+      previewCode: "function GradeBranchPreview() {\n  const [resistencia, setResistencia] = React.useState(85);\n  const grado = resistencia >= 90 ? 'A' : resistencia >= 80 ? 'B' : 'C';\n  return (\n    <div style={{ fontFamily: 'system-ui, sans-serif', padding: '10px 12px', background: '#f8fafc', borderRadius: 8, border: '1px solid #cbd5e1', maxWidth: '100%', boxSizing: 'border-box' }}>\n      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8, flexWrap: 'wrap', gap: 6 }}>\n        <span style={{ fontSize: 12, fontWeight: 700, color: '#334155' }}>Resistencia: {resistencia}</span>\n        <span style={{ background: grado === 'A' ? '#10b981' : grado === 'B' ? '#3b82f6' : '#f59e0b', color: 'white', fontWeight: 800, padding: '2px 8px', borderRadius: 6, fontSize: 13 }}>Grado: {grado}</span>\n      </div>\n      <input type=\"range\" min=\"50\" max=\"100\" value={resistencia} onChange={(e) => setResistencia(Number(e.target.value))} style={{ width: '100%', marginBottom: 10 }} />\n      <div style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 11, fontFamily: 'monospace' }}>\n        <div style={{ padding: '4px 6px', borderRadius: 4, background: resistencia >= 90 ? '#dcfce7' : '#f1f5f9', color: resistencia >= 90 ? '#15803d' : '#94a3b8', borderLeft: resistencia >= 90 ? '3px solid #22c55e' : '3px solid transparent', overflowX: 'auto', whiteSpace: 'nowrap' }}>if (resistencia &gt;= 90) return \"A\" {resistencia >= 90 ? '✓ Activo' : ''}</div>\n        <div style={{ padding: '4px 6px', borderRadius: 4, background: resistencia < 90 && resistencia >= 80 ? '#dbeafe' : '#f1f5f9', color: resistencia < 90 && resistencia >= 80 ? '#1d4ed8' : '#94a3b8', borderLeft: resistencia < 90 && resistencia >= 80 ? '3px solid #3b82f6' : '3px solid transparent', overflowX: 'auto', whiteSpace: 'nowrap' }}>else if (resistencia &gt;= 80) return \"B\" {resistencia < 90 && resistencia >= 80 ? '✓ Activo' : ''}</div>\n        <div style={{ padding: '4px 6px', borderRadius: 4, background: resistencia < 80 ? '#fef3c7' : '#f1f5f9', color: resistencia < 80 ? '#b45309' : '#94a3b8', borderLeft: resistencia < 80 ? '3px solid #f59e0b' : '3px solid transparent', overflowX: 'auto', whiteSpace: 'nowrap' }}>else return \"C\" {resistencia < 80 ? '✓ Activo' : ''}</div>\n      </div>\n    </div>\n  );\n}",
+      lines: ["if (resistencia >= 90) {", "  return \"A\";", "} else if (resistencia >= 80) {", "  return \"B\";", "} else {", "  return \"C\";", "}"],
+      answer: ["if (resistencia >= 90) {", "  return \"A\";", "} else if (resistencia >= 80) {", "  return \"B\";", "} else {", "  return \"C\";", "}"]
     }
   }, {
     group: "1",
     title: "Corrigiendo un Error de Límite en Comparación",
     skill: "Incluiste el límite con >= para que pase una viga de exactamente 21 metros.",
-    description: "Corrige la condición para permitir el acceso a personas de 21 años o más.",
+    description: "Corrige la comparación para que pase un valor justo en el límite.",
     isFixBug: true,
     mission: "gate",
     question: {
@@ -2794,7 +2794,7 @@ Stay focused and good luck with the rest!
     isCode: true,
     question: {
       questionText: "Escribe una función `sumarAlturas(alturas)` que recorra un arreglo de alturas de columna y devuelva la altura total:",
-      starterCode: "function sumarAlturas(alturas) {\n  // Inicia un total, recorre cada altura y devuelve el resultado.\n}",
+      starterCode: "function sumarAlturas(alturas) {\n  // Inicia un total, recorre cada altura\n  // y devuelve el resultado.\n}",
       answer: "function sumarAlturas(alturas) {\n  let total = 0;\n  for (let n of alturas) {\n    total += n;\n  }\n  return total;\n}",
       tests: ["sumarAlturas devuelve un número", "sumarAlturas([1, 2, 3, 4]) es igual a 10"]
     }
@@ -2807,8 +2807,8 @@ Stay focused and good luck with the rest!
     isBestImplementation: true,
     question: {
       questionText: "¿Qué implementación proporciona el enfoque más limpio y declarativo para sumar un arreglo con las alturas de las secciones de columna?",
-      options: ["const alturaTotal = (secciones) => secciones.reduce((total, n) => total + n, 0);", "function alturaTotal(secciones) {\n  let total = 0;\n  for (let i = 0; i < secciones.length; i++) {\n    total = total + secciones[i];\n  }\n  return total;\n}", "const alturaTotal = (secciones) => {\n  let total = 0;\n  secciones.forEach(n => { total += n; });\n  return total;\n};", "function alturaTotal(secciones) { return eval(secciones.join('+')); }"],
-      answer: "const alturaTotal = (secciones) => secciones.reduce((total, n) => total + n, 0);"
+      options: ["const alturaTotal = (secciones) =>\n  secciones.reduce((total, n) => total + n, 0);", "function alturaTotal(secciones) {\n  let total = 0;\n  for (let i = 0; i < secciones.length; i++) {\n    total = total + secciones[i];\n  }\n  return total;\n}", "const alturaTotal = (secciones) => {\n  let total = 0;\n  secciones.forEach((n) => {\n    total += n;\n  });\n  return total;\n};", "function alturaTotal(secciones) {\n  return eval(secciones.join('+'));\n}"],
+      answer: "const alturaTotal = (secciones) =>\n  secciones.reduce((total, n) => total + n, 0);"
     }
   }, {
     group: "1",
@@ -2849,7 +2849,7 @@ Stay focused and good luck with the rest!
     question: {
       questionText: "Refactoriza la concatenación de la insignia del equipo para usar una plantilla literal de ES6 con comillas invertidas:",
       previewCode: "function TemplateLiteralPreview() {\n  const [nombre, setNombre] = React.useState('Mason');\n  const [rol, setRol] = React.useState('Albañil');\n  return (\n    <div style={{ fontFamily: 'system-ui, sans-serif', padding: '10px 12px', background: '#f8fafc', borderRadius: 8, border: '1px solid #cbd5e1', maxWidth: '100%', boxSizing: 'border-box' }}>\n      <div style={{ display: 'flex', gap: 6, marginBottom: 8, flexWrap: 'wrap' }}>\n        <input value={nombre} onChange={(e) => setNombre(e.target.value)} placeholder=\"Nombre\" style={{ flex: '1 1 90px', minHeight: 32, padding: '4px 8px', fontSize: 11.5, borderRadius: 5, border: '1px solid #cbd5e1', boxSizing: 'border-box' }} />\n        <select value={rol} onChange={(e) => setRol(e.target.value)} style={{ flex: '1 1 120px', minHeight: 32, padding: '4px 6px', fontSize: 11.5, borderRadius: 5, border: '1px solid #cbd5e1', background: 'white' }}>\n          <option value=\"Albañil\">Albañil</option>\n          <option value=\"Pintor\">Pintor</option>\n          <option value=\"Soldador\">Soldador</option>\n        </select>\n      </div>\n      <div style={{ padding: '8px 10px', background: '#0f172a', borderRadius: 6, color: '#f8fafc', fontSize: 11.5, fontFamily: 'monospace', overflowX: 'auto', whiteSpace: 'nowrap' }}>\n        <span style={{ color: '#38bdf8' }}>`Constructor </span>\n        <span style={{ background: '#ec4899', color: 'white', padding: '1px 4px', borderRadius: 3 }}>${'{nombre}'}</span>\n        <span style={{ color: '#38bdf8' }}> es un </span>\n        <span style={{ background: '#8b5cf6', color: 'white', padding: '1px 4px', borderRadius: 3 }}>${'{rol}'}</span>\n        <span style={{ color: '#38bdf8' }}>.`</span>\n      </div>\n      <div style={{ marginTop: 6, fontSize: 11.5, color: '#0f172a', fontWeight: 600 }}>\n        Resultado: <span style={{ color: '#16a34a' }}>\"Constructor {nombre} es un {rol}.\"</span>\n      </div>\n    </div>\n  );\n}",
-      starterCode: "function crearInsignia(nombre, rol) {\n  return \"Constructor \" + nombre + \" es un \" + rol + \".\";\n}",
+      starterCode: "function crearInsignia(nombre, rol) {\n  return \"Constructor \" + nombre +\n    \" es un \" + rol + \".\";\n}",
       answer: "function crearInsignia(nombre, rol) {\n  return `Constructor ${nombre} es un ${rol}.`;\n}",
       tests: ["Devuelve \"Constructor Mason es un Albañil.\"", "Utiliza comillas invertidas de plantilla literal"]
     }
@@ -2913,32 +2913,32 @@ Stay focused and good luck with the rest!
         left: "Valor del Objeto",
         right: "Los datos almacenados en una clave de propiedad específica"
       }, {
-        left: "aula.docente",
+        left: "`aula.docente`",
         right: "Notación de punto para acceso directo a propiedades"
       }, {
-        left: "aula[\"materia\"]",
+        left: "`aula[\"materia\"]`",
         right: "Notación de corchetes para acceso dinámico o con cadenas"
       }],
       choices: ["El identificador con nombre para una propiedad en un objeto", "Los datos almacenados en una clave de propiedad específica", "Notación de punto para acceso directo a propiedades", "Notación de corchetes para acceso dinámico o con cadenas"],
       answer: {
         "Clave del Objeto": "El identificador con nombre para una propiedad en un objeto",
         "Valor del Objeto": "Los datos almacenados en una clave de propiedad específica",
-        "aula.docente": "Notación de punto para acceso directo a propiedades",
-        "aula[\"materia\"]": "Notación de corchetes para acceso dinámico o con cadenas"
+        "`aula.docente`": "Notación de punto para acceso directo a propiedades",
+        "`aula[\"materia\"]`": "Notación de corchetes para acceso dinámico o con cadenas"
       }
     }
   }, {
     group: "2",
     gameKey: "factory",
     title: "Escritura de C\xF3digo: F\xE1brica de Objetos",
-    skill: "Escribiste una función que crea un objeto de estudiante por cada inscripción.",
-    description: "Escribe una funci\xF3n que construya y devuelva un objeto de usuario.",
+    skill: "Escribiste una función que devuelve un objeto de pupitre nuevo cada vez que se llama.",
+    description: "Escribe una función que construya y devuelva un objeto estructurado.",
     isCode: true,
     question: {
-      questionText: "Escribe una función `crearEstudiante(nombre, grado)` que devuelva un objeto con `nombre`, `grado` y la propiedad `isEnrolled` en `true`:",
-      starterCode: "function crearEstudiante(nombre, grado) {\n  // Devuelve un objeto con nombre, grado e isEnrolled.\n}",
-      answer: "function crearEstudiante(nombre, grado) {\n  return {\n    nombre,\n    grado,\n    isEnrolled: true\n  };\n}",
-      tests: ["crearEstudiante devuelve un objeto", "crearEstudiante('Maya', 3).isEnrolled es true"]
+      questionText: "Cada lugar del aula 101 necesita su propio pupitre. Escribe una función `crearPupitre(fila, asiento)` que devuelva un objeto con `fila`, `asiento` y la propiedad `estaListo` en `true`:",
+      starterCode: "function crearPupitre(fila, asiento) {\n  // Devuelve un objeto con fila,\n  // asiento y estaListo.\n}",
+      answer: "function crearPupitre(fila, asiento) {\n  return {\n    fila,\n    asiento,\n    estaListo: true\n  };\n}",
+      tests: ["crearPupitre devuelve un objeto", "crearPupitre(2, 3).estaListo es true"]
     }
   }, {
     group: "2",
@@ -2985,14 +2985,14 @@ Stay focused and good luck with the rest!
     group: "2",
     gameKey: "instance",
     title: "Corrigiendo Asignación en el Constructor",
-    skill: "Usaste this para guardar el nombre y el correo en cada nueva instancia de estudiante.",
+    skill: "Usaste this para guardar el número y los asientos en cada aula nueva.",
     description: "Corrige la asignación en el constructor para vincular los valores a this.",
     isFixBug: true,
     question: {
-      questionText: "Corrige el constructor de la clase `Estudiante` para que los argumentos `nombre` y `correo` se guarden en la instancia:",
-      starterCode: "class Estudiante {\n  constructor(nombre, correo) {\n    nombre = nombre;\n    correo = correo;\n  }\n}",
-      answer: "class Estudiante {\n  constructor(nombre, correo) {\n    this.nombre = nombre;\n    this.correo = correo;\n  }\n}",
-      tests: ["new Estudiante('Sam', 'sam@school.edu').nombre es igual a 'Sam'", "Utiliza this.nombre y this.correo"]
+      questionText: "El aula 103 quedó sin número y sin cantidad de asientos. Corrige el constructor de la clase `Aula` para que los argumentos `numero` y `asientos` se guarden en la instancia:",
+      starterCode: "class Aula {\n  constructor(numero, asientos) {\n    numero = numero;\n    asientos = asientos;\n  }\n}",
+      answer: "class Aula {\n  constructor(numero, asientos) {\n    this.numero = numero;\n    this.asientos = asientos;\n  }\n}",
+      tests: ["new Aula(103, 6).numero es igual a 103", "Utiliza this.numero y this.asientos"]
     }
   }, {
     group: "2",
@@ -3003,11 +3003,11 @@ Stay focused and good luck with the rest!
     isMultipleChoice: true,
     showPreview: true,
     question: {
-      questionText: "¿Qué sucede al ejecutar esta línea?",
-      code: "const estudiante = new Estudiante('Maya', 'maya@school.edu');",
-      previewCode: "function ClassInstancePreview() {\n  const [instancias, setInstancias] = React.useState([\n    { nombre: 'Maya', correo: 'maya@school.edu' }\n  ]);\n  const [nombre, setNombre] = React.useState('');\n  const handleSpawn = () => {\n    if (nombre.trim()) {\n      setInstancias([...instancias, { nombre: nombre.trim(), correo: `${nombre.toLowerCase().replace(/\\s+/g, '')}@school.edu` }]);\n      setNombre('');\n    }\n  };\n  return (\n    <div style={{ fontFamily: 'system-ui, sans-serif', padding: '10px 12px', background: '#f8fafc', borderRadius: 8, border: '1px solid #cbd5e1', maxWidth: '100%', boxSizing: 'border-box' }}>\n      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 8 }}>\n        <input value={nombre} onChange={(e) => setNombre(e.target.value)} placeholder=\"Nombre del estudiante (ej. Sam)\" style={{ flex: '1 1 120px', minHeight: 34, padding: '4px 8px', fontSize: 11.5, borderRadius: 6, border: '1px solid #cbd5e1', boxSizing: 'border-box' }} />\n        <button onClick={handleSpawn} style={{ minHeight: 34, padding: '4px 12px', background: '#ec4899', color: 'white', border: 0, borderRadius: 6, fontWeight: 700, fontSize: 11.5, cursor: 'pointer' }}>new Estudiante()</button>\n      </div>\n      <div style={{ fontSize: 11, color: '#64748b', marginBottom: 4, fontWeight: 700 }}>Instancias activas de clase ({instancias.length}):</div>\n      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>\n        {instancias.map((inst, i) => (\n          <div key={i} style={{ padding: '4px 8px', background: 'white', border: '1px solid #3b82f6', borderRadius: 6, fontSize: 11, wordBreak: 'break-all' }}>\n            <strong style={{ color: '#1d4ed8' }}>{inst.nombre}</strong> <span style={{ color: '#64748b', fontSize: 10 }}>({inst.correo})</span>\n          </div>\n        ))}\n      </div>\n    </div>\n  );\n}",
-      options: ["Se crea un nuevo objeto en memoria, se ejecuta su constructor con 'this' vinculado a la instancia y se devuelve el objeto.", "La clase Estudiante se elimina y se reemplaza por una función básica.", "El código compila la clase a una cadena JSON estática en disco.", "Se invoca la clase sin asignar propiedades internas."],
-      answer: "Se crea un nuevo objeto en memoria, se ejecuta su constructor con 'this' vinculado a la instancia y se devuelve el objeto."
+      questionText: "El plano del pupitre está escrito, pero el aula 103 sigue vacía. ¿Qué sucede al ejecutar esta línea?",
+      code: "const pupitre = new Pupitre(1, 4);",
+      previewCode: "function ClassInstancePreview() {\n  const [pupitres, setPupitres] = React.useState([{ fila: 1, asiento: 1 }]);\n  const construir = () => {\n    const n = pupitres.length;\n    if (n < 6) setPupitres([...pupitres, { fila: Math.floor(n / 3) + 1, asiento: (n % 3) + 1 }]);\n  };\n  return (\n    <div style={{ fontFamily: 'system-ui, sans-serif', padding: '10px 12px', background: '#f8fafc', borderRadius: 8, border: '1px solid #cbd5e1', maxWidth: '100%', boxSizing: 'border-box' }}>\n      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 8, alignItems: 'center', justifyContent: 'space-between' }}>\n        <span style={{ fontSize: 11.5, color: '#334155', fontWeight: 700 }}>class Pupitre → {pupitres.length} {pupitres.length === 1 ? 'pupitre' : 'pupitres'}</span>\n        <button onClick={construir} disabled={pupitres.length >= 6} style={{ minHeight: 34, padding: '4px 12px', background: '#ec4899', color: 'white', border: 0, borderRadius: 6, fontWeight: 700, fontSize: 11.5, cursor: 'pointer' }}>new Pupitre()</button>\n      </div>\n      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 6 }}>\n        {pupitres.map((pupitre, i) => (\n          <div key={i} style={{ padding: '6px 8px', background: 'white', border: '1px solid #3b82f6', borderRadius: 6, fontSize: 11, color: '#1d4ed8', textAlign: 'center' }}>\n            fila {pupitre.fila}, asiento {pupitre.asiento}\n          </div>\n        ))}\n      </div>\n    </div>\n  );\n}",
+      options: ["Se crea un nuevo objeto en memoria, se ejecuta su constructor con `this` vinculado a la instancia y se devuelve el objeto.", "La clase Pupitre se elimina y se reemplaza por una función básica.", "El código compila la clase a una cadena JSON estática en disco.", "Se invoca la clase sin asignar propiedades internas."],
+      answer: "Se crea un nuevo objeto en memoria, se ejecuta su constructor con `this` vinculado a la instancia y se devuelve el objeto."
     }
   }, {
     group: "2",
@@ -3016,37 +3016,37 @@ Stay focused and good luck with the rest!
     description: "Ordena las fases cronol\xF3gicas para definir y usar instancias de clases.",
     isSelectOrder: true,
     question: {
-      questionText: "Para inscribir a un estudiante, la app usa una clase `Estudiante` con un método `obtenerHorario()`. Ordena las fases para definir y usar una instancia de clase en orden cronológico de ejecución:",
-      options: ["Definir el modelo de la clase con constructor y m\xE9todos", "Instanciar el objeto usando new NombreClase(args)", "El constructor inicializa las propiedades en this", "Invocar el método de la instancia (ej. estudiante.obtenerHorario())"],
-      answer: ["Definir el modelo de la clase con constructor y m\xE9todos", "Instanciar el objeto usando new NombreClase(args)", "El constructor inicializa las propiedades en this", "Invocar el método de la instancia (ej. estudiante.obtenerHorario())"]
+      questionText: "El aula 104 se construye con una clase `Aula` que tiene un método `abrirPuerta()`. Ordena las fases para definir y usar una instancia de clase en orden cronológico de ejecución:",
+      options: ["Definir el modelo de la clase con `constructor` y métodos", "Instanciar el objeto usando `new NombreClase(args)`", "El `constructor` inicializa las propiedades en `this`", "Invocar el método de la instancia (ej. `aula.abrirPuerta()`)"],
+      answer: ["Definir el modelo de la clase con `constructor` y métodos", "Instanciar el objeto usando `new NombreClase(args)`", "El `constructor` inicializa las propiedades en `this`", "Invocar el método de la instancia (ej. `aula.abrirPuerta()`)"]
     }
   }, {
     group: "2",
     gameKey: "detach",
     title: "Localizando Pérdida de Contexto en Métodos",
-    skill: "Identificaste por qué un método separado del cuaderno pierde su referencia a this al llamarlo por sí solo.",
+    skill: "Identificaste por qué un método separado del pupitre pierde su referencia a this al llamarlo por sí solo.",
     description: "Identifica la línea donde this se convierte en undefined al desacoplar el método.",
     isRelevantLine: true,
     showPreview: true,
     question: {
-      questionText: "`agregarDesacoplado(50)` debería agregar páginas al cuaderno del pupitre, pero lanza un error. Selecciona la línea donde desacoplar el método de la instancia provoca la pérdida del contexto `this`:",
-      previewCode: "function DetachedContextPreview() {\n  const [paginas, setSaldo] = React.useState(100);\n  const [error, setError] = React.useState(null);\n  const handleMethodCall = () => {\n    setSaldo(s => s + 50);\n    setError(null);\n  };\n  const handleDetachedCall = () => {\n    setError('TypeError: Cannot read properties of undefined (reading paginas)');\n  };\n  return (\n    <div style={{ fontFamily: 'system-ui, sans-serif', padding: '10px 12px', background: '#f8fafc', borderRadius: 8, border: '1px solid #cbd5e1', maxWidth: '100%', boxSizing: 'border-box' }}>\n      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8, flexWrap: 'wrap', gap: 6 }}>\n        <span style={{ fontSize: 11.5, fontWeight: 700, color: '#334155' }}>cuaderno = new Cuaderno(100)</span>\n        <span style={{ background: '#10b981', color: 'white', fontWeight: 800, padding: '2px 8px', borderRadius: 6, fontSize: 12 }}>páginas: {paginas}</span>\n      </div>\n      <div style={{ display: 'flex', gap: 6, marginBottom: 8, flexWrap: 'wrap' }}>\n        <button onClick={handleMethodCall} style={{ flex: '1 1 120px', minHeight: 34, padding: '4px 6px', borderRadius: 5, background: '#3b82f6', color: 'white', border: 0, fontWeight: 700, fontSize: 11, cursor: 'pointer' }}>cuaderno.agregarPaginas(50) (this ✓)</button>\n        <button onClick={handleDetachedCall} style={{ flex: '1 1 120px', minHeight: 34, padding: '4px 6px', borderRadius: 5, background: '#ef4444', color: 'white', border: 0, fontWeight: 700, fontSize: 11, cursor: 'pointer' }}>desacoplado(50) (this ✗)</button>\n      </div>\n      {error && (\n        <div style={{ padding: '6px 8px', background: '#fee2e2', borderRadius: 6, color: '#b91c1c', fontSize: 11, fontFamily: 'monospace', overflowX: 'auto', whiteSpace: 'nowrap' }}>\n          ✗ {error}\n        </div>\n      )}\n    </div>\n  );\n}",
-      code: "class Cuaderno {\n  constructor(paginas) {\n    this.paginas = paginas;\n  }\n  agregarPaginas(cantidad) {\n    this.paginas += cantidad;\n  }\n}\nconst cuaderno = new Cuaderno(100);\nconst agregarDesacoplado = cuaderno.agregarPaginas;\nagregarDesacoplado(50);\nconsole.log(cuaderno.paginas);",
+      questionText: "`subirDesacoplado(10)` debería subir el pupitre 10 cm, pero lanza un error. Selecciona la línea donde desacoplar el método de la instancia provoca la pérdida del contexto `this`:",
+      previewCode: "function DetachedContextPreview() {\n  const [altura, setAltura] = React.useState(60);\n  const [error, setError] = React.useState(null);\n  const handleMethodCall = () => {\n    setAltura(a => a + 10);\n    setError(null);\n  };\n  const handleDetachedCall = () => {\n    setError('TypeError: Cannot read properties of undefined (reading altura)');\n  };\n  return (\n    <div style={{ fontFamily: 'system-ui, sans-serif', padding: '10px 12px', background: '#f8fafc', borderRadius: 8, border: '1px solid #cbd5e1', maxWidth: '100%', boxSizing: 'border-box' }}>\n      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8, flexWrap: 'wrap', gap: 6 }}>\n        <span style={{ fontSize: 11.5, fontWeight: 700, color: '#334155' }}>pupitre = new Pupitre(60)</span>\n        <span style={{ background: '#10b981', color: 'white', fontWeight: 800, padding: '2px 8px', borderRadius: 6, fontSize: 12 }}>altura: {altura} cm</span>\n      </div>\n      <div style={{ display: 'flex', gap: 6, marginBottom: 8, flexWrap: 'wrap' }}>\n        <button onClick={handleMethodCall} style={{ flex: '1 1 120px', minHeight: 34, padding: '4px 6px', borderRadius: 5, background: '#3b82f6', color: 'white', border: 0, fontWeight: 700, fontSize: 11, cursor: 'pointer' }}>pupitre.subir(10) (this ✓)</button>\n        <button onClick={handleDetachedCall} style={{ flex: '1 1 120px', minHeight: 34, padding: '4px 6px', borderRadius: 5, background: '#ef4444', color: 'white', border: 0, fontWeight: 700, fontSize: 11, cursor: 'pointer' }}>subirDesacoplado(10) (this ✗)</button>\n      </div>\n      {error && (\n        <div style={{ padding: '6px 8px', background: '#fee2e2', borderRadius: 6, color: '#b91c1c', fontSize: 11, fontFamily: 'monospace', overflowX: 'auto', whiteSpace: 'nowrap' }}>\n          ✗ {error}\n        </div>\n      )}\n    </div>\n  );\n}",
+      code: "class Pupitre {\n  constructor(altura) {\n    this.altura = altura;\n  }\n  subir(cm) {\n    this.altura += cm;\n  }\n}\nconst pupitre = new Pupitre(60);\nconst subirDesacoplado = pupitre.subir;\nsubirDesacoplado(10);\nconsole.log(pupitre.altura);",
       answer: 10
     }
   }, {
     group: "2",
     gameKey: "active",
     title: "Mejor Implementación: Transformación de Arreglos de Objetos",
-    skill: "Filtraste la lista por asistencia y luego usaste map para extraer los nombres.",
-    description: "Elige la forma más limpia de filtrar estudiantes activos y extraer sus nombres.",
+    skill: "Filtraste las aulas terminadas y luego usaste map para extraer sus números.",
+    description: "Elige la forma más limpia de extraer un arreglo con los números de las aulas.",
     isBestImplementation: true,
     showPreview: true,
     question: {
-      questionText: "¿Qué encadenamiento de métodos filtra más limpiamente a los estudiantes presentes y extrae sus nombres?",
-      previewCode: "function ArrayTransformPreview() {\n  const [estudiantes, setUsuarios] = React.useState([\n    { id: 1, nombre: 'Ana', estaPresente: true },\n    { id: 2, nombre: 'Beto', estaPresente: false },\n    { id: 3, nombre: 'Carlos', estaPresente: true },\n  ]);\n  const nombresPresentes = estudiantes.filter(e => e.estaPresente).map(e => e.nombre);\n  const toggleUser = (id) => {\n    setUsuarios(estudiantes.map(e => e.id === id ? { ...e, estaPresente: !e.estaPresente } : e));\n  };\n  return (\n    <div style={{ fontFamily: 'system-ui, sans-serif', padding: '10px 12px', background: '#f8fafc', borderRadius: 8, border: '1px solid #cbd5e1', maxWidth: '100%', boxSizing: 'border-box' }}>\n      <div style={{ fontSize: 11, fontWeight: 700, color: '#64748b', marginBottom: 6 }}>Alternar asistencia:</div>\n      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 8 }}>\n        {estudiantes.map(e => (\n          <button key={e.id} onClick={() => toggleUser(e.id)} style={{ flex: '1 1 80px', minHeight: 34, padding: '5px 8px', borderRadius: 6, border: '1px solid', borderColor: e.estaPresente ? '#10b981' : '#cbd5e1', background: e.estaPresente ? '#dcfce7' : 'white', color: e.estaPresente ? '#15803d' : '#64748b', fontSize: 11.5, fontWeight: 700, cursor: 'pointer', textAlign: 'center' }}>{e.nombre}: {e.estaPresente ? 'Presente ✓' : 'Ausente'}</button>\n        ))}\n      </div>\n      <div style={{ padding: '6px 8px', background: '#0f172a', borderRadius: 6, color: '#f8fafc', fontSize: 11, fontFamily: 'monospace', overflowX: 'auto', whiteSpace: 'nowrap' }}>\n        <span style={{ color: '#38bdf8' }}>nombresPresentes</span> = [{nombresPresentes.map(n => `\"${n}\"`).join(', ')}]\n      </div>\n    </div>\n  );\n}",
-      options: ["const nombres = estudiantes\n  .filter((e) => e.estaPresente)\n  .map((e) => e.nombre);", "const nombres = [];\nfor (let i = 0; i < estudiantes.length; i++) {\n  if (estudiantes[i].estaPresente) {\n    nombres.push(estudiantes[i].nombre);\n  }\n}", "const nombres = estudiantes\n  .map((e) => (e.estaPresente ? e.nombre : null))\n  .filter(Boolean);", "const nombres = estudiantes.reduce((acc, e) => {\n  return e.estaPresente ? [...acc, e.nombre]\n    :\n    acc;\n}, []);"],
-      answer: "const nombres = estudiantes\n  .filter((e) => e.estaPresente)\n  .map((e) => e.nombre);"
+      questionText: "Los pupitres solo entran en aulas terminadas. ¿Qué encadenamiento de métodos filtra más limpiamente las aulas listas y extrae sus números?",
+      previewCode: "function ArrayTransformPreview() {\n  const [aulas, setAulas] = React.useState([\n    { id: 1, numero: 101, estaLista: true },\n    { id: 2, numero: 102, estaLista: false },\n    { id: 3, numero: 103, estaLista: true },\n  ]);\n  const aulasListas = aulas.filter(e => e.estaLista).map(e => e.numero);\n  const alternarAula = (id) => {\n    setAulas(aulas.map(e => e.id === id ? { ...e, estaLista: !e.estaLista } : e));\n  };\n  return (\n    <div style={{ fontFamily: 'system-ui, sans-serif', padding: '10px 12px', background: '#f8fafc', borderRadius: 8, border: '1px solid #cbd5e1', maxWidth: '100%', boxSizing: 'border-box' }}>\n      <div style={{ fontSize: 11, fontWeight: 700, color: '#64748b', marginBottom: 6 }}>Marca un aula como lista:</div>\n      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 8 }}>\n        {aulas.map(e => (\n          <button key={e.id} onClick={() => alternarAula(e.id)} style={{ flex: '1 1 80px', minHeight: 34, padding: '5px 8px', borderRadius: 6, border: '1px solid', borderColor: e.estaLista ? '#10b981' : '#cbd5e1', background: e.estaLista ? '#dcfce7' : 'white', color: e.estaLista ? '#15803d' : '#64748b', fontSize: 11.5, fontWeight: 700, cursor: 'pointer', textAlign: 'center' }}>{e.numero}: {e.estaLista ? 'Lista ✓' : 'Aún no'}</button>\n        ))}\n      </div>\n      <div style={{ padding: '6px 8px', background: '#0f172a', borderRadius: 6, color: '#f8fafc', fontSize: 11, fontFamily: 'monospace', overflowX: 'auto', whiteSpace: 'nowrap' }}>\n        <span style={{ color: '#38bdf8' }}>aulasListas</span> = [{aulasListas.join(', ')}]\n      </div>\n    </div>\n  );\n}",
+      options: ["const numeros = aulas\n  .filter((a) => a.estaLista)\n  .map((a) => a.numero);", "const numeros = [];\nfor (let i = 0; i < aulas.length; i++) {\n  if (aulas[i].estaLista) {\n    numeros.push(aulas[i].numero);\n  }\n}", "const numeros = aulas\n  .map((a) => (a.estaLista ? a.numero : null))\n  .filter(Boolean);", "const numeros = aulas.reduce(\n  (acc, a) =>\n    a.estaLista ? [...acc, a.numero] : acc,\n  []\n);"],
+      answer: "const numeros = aulas\n  .filter((a) => a.estaLista)\n  .map((a) => a.numero);"
     }
   }, {
     group: "2",
@@ -3066,58 +3066,58 @@ Stay focused and good luck with the rest!
     description: "Selecciona todas las características verdaderas de los objetos en JavaScript.",
     isMultipleAnswerChoice: true,
     question: {
-      questionText: "El equipo cambió `planAula` y `planPupitre` también cambió. Selecciona todas las afirmaciones verdaderas sobre objetos y referencias en JavaScript:",
-      code: "const planPupitre = {\n  sillas: 2,\n  lampara: { encendida: false },\n};\nconst planAula = planPupitre;\nplanAula.sillas = 3;\n\nconsole.log(planPupitre.sillas); // 3",
-      options: ["Las variables de objetos guardan una referencia de memoria hacia el objeto, no los datos en sí", "Modificar una propiedad anidada en un objeto clonado superficialmente afecta a ambos", "const evita que la variable sea reasignada, pero las propiedades del objeto aún pueden modificarse", "Los objetos solo pueden almacenar valores de cadena, nunca funciones ni arreglos", "Las claves de objeto deben ser números enteros comenzando en el índice 0"],
-      answer: ["Las variables de objetos guardan una referencia de memoria hacia el objeto, no los datos en sí", "Modificar una propiedad anidada en un objeto clonado superficialmente afecta a ambos", "const evita que la variable sea reasignada, pero las propiedades del objeto aún pueden modificarse"]
+      questionText: "El equipo añadió una ventana a `plano202` y `plano201` también cambió. Selecciona todas las afirmaciones verdaderas sobre objetos y referencias en JavaScript:",
+      code: "const plano201 = {\n  ventanas: 2,\n  lampara: { encendida: false },\n};\nconst plano202 = plano201;\nplano202.ventanas = 3;\n\nconsole.log(plano201.ventanas); // 3",
+      options: ["Las variables de objetos guardan una referencia de memoria hacia el objeto, no los datos en sí", "Modificar una propiedad anidada en un objeto clonado superficialmente afecta a ambos", "`const` evita que la variable sea reasignada, pero las propiedades del objeto aún pueden modificarse", "Los objetos solo pueden almacenar valores de cadena, nunca funciones ni arreglos", "Las claves de objeto deben ser números enteros comenzando en el índice 0"],
+      answer: ["Las variables de objetos guardan una referencia de memoria hacia el objeto, no los datos en sí", "Modificar una propiedad anidada en un objeto clonado superficialmente afecta a ambos", "`const` evita que la variable sea reasignada, pero las propiedades del objeto aún pueden modificarse"]
     }
   }, {
     group: "2",
     title: "Seguimiento de Código: Mutación por Referencia de Objetos",
-    skill: "Seguiste una referencia compartida. Al guardar 25 con una variable, ambas muestran el mismo puntaje.",
+    skill: "Seguiste una referencia compartida. Al guardar 25 con una variable, ambas muestran el mismo número.",
     description: "Rastrea las referencias que apuntan al mismo objeto en memoria.",
     isCodeTracing: true,
     traceKey: "twins",
     mission: "twins",
     question: {
-      questionText: "Dos pupitres comparten una hoja de puntaje. ¿Qué se imprimirá para `estudianteA.puntaje` tras ejecutar este código?",
-      code: "let estudianteA = { puntaje: 10 };\nlet estudianteB = estudianteA;\nestudianteB.puntaje = 25;\nconsole.log(estudianteA.puntaje);",
+      questionText: "`pupitreA` y `pupitreB` son dos nombres del mismo pupitre. ¿Qué se imprimirá para `pupitreA.numero` tras ejecutar este código?",
+      code: "let pupitreA = { numero: 10 };\nlet pupitreB = pupitreA;\npupitreB.numero = 25;\nconsole.log(pupitreA.numero);",
       options: ["25", "10", "undefined", "NaN"],
       answer: "25"
     }
   }, {
     group: "2",
     title: "Herencia de Clases con extends y super",
-    skill: "Extendiste una clase y llamaste a super para inicializar el nombre antes de añadir la materia.",
+    skill: "Extendiste una clase y llamaste a super para inicializar el número heredado antes de añadir los lavabos.",
     description: "Organiza la extensión de clases y la llamada al constructor padre.",
     isParsonsProblem: true,
     question: {
-      questionText: "Ordena las líneas para crear una clase `Docente` que herede de `Persona`:",
-      lines: ["class Docente extends Persona {", "  constructor(nombre, materia) {", "    super(nombre);", "    this.materia = materia;", "  }", "}"],
-      answer: ["class Docente extends Persona {", "  constructor(nombre, materia) {", "    super(nombre);", "    this.materia = materia;", "  }", "}"]
+      questionText: "El aula 203 es la de arte. Funciona como cualquier otra, pero con lavabos para los pinceles. Ordena las líneas para crear una clase `AulaDeArte` que herede de `Aula`:",
+      lines: ["class AulaDeArte extends Aula {", "  constructor(numero, lavabos) {", "    super(numero);", "    this.lavabos = lavabos;", "  }", "}"],
+      answer: ["class AulaDeArte extends Aula {", "  constructor(numero, lavabos) {", "    super(numero);", "    this.lavabos = lavabos;", "  }", "}"]
     }
   }, {
     group: "2",
     gameKey: "mutation",
     title: "Respuesta Abierta: Inmutabilidad en JavaScript",
-    skill: "Explicaste cómo copiar los datos que cambias protege a las aulas que comparten el plano original.",
+    skill: "Explicaste cómo copiar los datos que cambias protege todo lo demás que comparte el original.",
     description: "Explica por qu\xE9 evitar la mutaci\xF3n directa de objetos es cr\xEDtico.",
     isText: true,
     question: {
-      questionText: "El equipo edita `planPupitre.sillas = 3` directamente y todas las aulas construidas con ese plano cambian también. ¿Por qué es importante la inmutabilidad al modificar objetos o arreglos en aplicaciones de JavaScript? Explica qué problemas genera la mutación directa."
+      questionText: "El equipo edita `pupitre.altura = 80` directamente y cambian todos los pupitres que comparten ese plano. ¿Por qué es importante la inmutabilidad al modificar objetos o arreglos en aplicaciones de JavaScript? Explica qué efectos secundarios inesperados causa la mutación directa."
     }
   }, {
     group: "2",
     gameKey: "chain",
     title: "Encadenamiento Opcional para Acceso Seguro a Propiedades",
-    skill: "Usaste el encadenamiento opcional para obtener undefined sin causar un error si falta el aula.",
+    skill: "Usaste el encadenamiento opcional para obtener undefined sin causar un error si el aula aún no tiene docente.",
     description: "Selecciona el operador que lee propiedades anidadas de forma segura.",
     isCodeCompletion: true,
     showPreview: true,
     question: {
-      questionText: "Es posible que un estudiante nuevo aún no tenga aula asignada. ¿Qué operador accede de forma segura a propiedades anidadas cuando una propiedad intermedia puede ser null o undefined?",
-      previewCode: "function OptionalChainingPreview() {\n  const [tieneDireccion, setTieneDireccion] = React.useState(false);\n  const estudiante = tieneDireccion ? { horario: { aulaBase: { aula: 'Aula 204' } } } : { horario: null };\n  return (\n    <div style={{ fontFamily: 'system-ui, sans-serif', padding: '10px 12px', background: '#f8fafc', borderRadius: 8, border: '1px solid #cbd5e1', maxWidth: '100%', boxSizing: 'border-box' }}>\n      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8, flexWrap: 'wrap', gap: 6 }}>\n        <span style={{ fontSize: 11.5, fontWeight: 700, color: '#334155' }}>Estado de estudiante.horario:</span>\n        <button onClick={() => setTieneDireccion(a => !a)} style={{ padding: '4px 8px', minHeight: 30, borderRadius: 5, border: '1px solid #3b82f6', background: '#eff6ff', color: '#1d4ed8', fontWeight: 700, fontSize: 11, cursor: 'pointer' }}>Alternar {tieneDireccion ? 'Aula base: Aula 204' : 'horario: null'}</button>\n      </div>\n      <div style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 11, fontFamily: 'monospace' }}>\n        <div style={{ padding: '4px 6px', borderRadius: 4, background: tieneDireccion ? '#dcfce7' : '#fee2e2', color: tieneDireccion ? '#15803d' : '#b91c1c', overflowX: 'auto', whiteSpace: 'nowrap' }}>estudiante.horario.aulaBase.aula → {tieneDireccion ? '\"Aula 204\"' : '✗ TypeError: No se puede leer propiedad' }</div>\n        <div style={{ padding: '4px 6px', borderRadius: 4, background: '#dcfce7', color: '#15803d', overflowX: 'auto', whiteSpace: 'nowrap' }}>estudiante?.horario?.aulaBase?.aula → {tieneDireccion ? '\"Aula 204\"' : 'undefined (✓ Seguro)'}</div>\n      </div>\n    </div>\n  );\n}",
-      code: "const aula = estudiante?.horario?.aulaBase?.aula;",
+      questionText: "El aula 204 todavía no tiene docente. ¿Qué operador va en cada espacio para que el código devuelva `undefined` en vez de fallar?",
+      previewCode: "function OptionalChainingPreview() {\n  const [tieneDocente, setTieneDocente] = React.useState(false);\n  const aula = tieneDocente ? { horario: { docente: { nombre: 'Sra. Rivera' } } } : { horario: null };\n  return (\n    <div style={{ fontFamily: 'system-ui, sans-serif', padding: '10px 12px', background: '#f8fafc', borderRadius: 8, border: '1px solid #cbd5e1', maxWidth: '100%', boxSizing: 'border-box' }}>\n      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8, flexWrap: 'wrap', gap: 6 }}>\n        <span style={{ fontSize: 11.5, fontWeight: 700, color: '#334155' }}>Estado de aula.horario:</span>\n        <button onClick={() => setTieneDocente(a => !a)} style={{ padding: '4px 8px', minHeight: 30, borderRadius: 5, border: '1px solid #3b82f6', background: '#eff6ff', color: '#1d4ed8', fontWeight: 700, fontSize: 11, cursor: 'pointer' }}>Alternar {tieneDocente ? 'Docente: Sra. Rivera' : 'horario: null'}</button>\n      </div>\n      <div style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 11, fontFamily: 'monospace' }}>\n        <div style={{ padding: '4px 6px', borderRadius: 4, background: tieneDocente ? '#dcfce7' : '#fee2e2', color: tieneDocente ? '#15803d' : '#b91c1c', overflowX: 'auto', whiteSpace: 'nowrap' }}>aula.horario.docente.nombre → {tieneDocente ? '\"Sra. Rivera\"' : '✗ TypeError: No se puede leer propiedad' }</div>\n        <div style={{ padding: '4px 6px', borderRadius: 4, background: '#dcfce7', color: '#15803d', overflowX: 'auto', whiteSpace: 'nowrap' }}>aula ___ horario ___ docente ___ nombre → {tieneDocente ? '\"Sra. Rivera\"' : 'undefined (✓ Seguro)'}</div>\n      </div>\n    </div>\n  );\n}",
+      code: "const docente = aula ___ horario ___ docente ___ nombre;",
       options: ["?.", "??", "||", "&&"],
       answer: "?."
     }
@@ -3166,24 +3166,24 @@ Stay focused and good luck with the rest!
       questionText: "Dale una estructura clara a la portada de la escuela: relaciona cada elemento HTML5 con su función semántica:",
       previewCode: "function VistaPreviaDisenoSemantico() {\n  const [pestanaActiva, setPestanaActiva] = React.useState('Inicio');\n  return (\n    <div style={{ fontFamily: 'system-ui, sans-serif', fontSize: 12, border: '1px solid #cbd5e1', borderRadius: 8, overflow: 'hidden' }}>\n      <header style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: '#0f172a', color: 'white', padding: '5px 10px' }}>\n        <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>\n          <span style={{ background: '#ec4899', color: 'white', padding: '1px 5px', borderRadius: 4, fontSize: 9.5, fontWeight: 700 }}>&lt;header&gt;</span>\n          <strong style={{ fontSize: 12, color: '#f472b6' }}>Escuela RO.B.E</strong>\n        </div>\n        <nav style={{ display: 'flex', gap: 4 }}>\n          {['Inicio', 'Clases'].map(t => (\n            <button key={t} onClick={() => setPestanaActiva(t)} style={{ border: 0, borderRadius: 4, padding: '2px 7px', background: pestanaActiva === t ? '#ec4899' : '#334155', color: 'white', fontSize: 10.5, cursor: 'pointer', fontWeight: 600 }}>{t}</button>\n          ))}\n        </nav>\n      </header>\n\n      <main style={{ padding: '6px 8px', background: '#f8fafc' }}>\n        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 }}>\n          <span style={{ background: '#3b82f6', color: 'white', padding: '1px 5px', borderRadius: 4, fontSize: 9.5, fontWeight: 700 }}>&lt;main&gt;</span>\n          <span style={{ fontSize: 10, color: '#64748b' }}>Cuerpo Principal del Documento</span>\n        </div>\n        <section style={{ background: 'white', border: '1.5px dashed #10b981', borderRadius: 6, padding: '6px 8px' }}>\n          <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 2 }}>\n            <span style={{ background: '#10b981', color: 'white', padding: '1px 5px', borderRadius: 4, fontSize: 9, fontWeight: 700 }}>&lt;section&gt;</span>\n            <span style={{ fontSize: 11, color: '#0f172a', fontWeight: 700 }}>Contenido Temático de {pestanaActiva}</span>\n          </div>\n          <p style={{ margin: 0, fontSize: 10.5, color: '#64748b' }}>Una sección temática agrupada por tema.</p>\n        </section>\n      </main>\n\n      <footer style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: '#0f172a', color: '#94a3b8', padding: '4px 10px', fontSize: 10 }}>\n        <span style={{ background: '#f59e0b', color: '#0f172a', padding: '1px 5px', borderRadius: 4, fontSize: 9, fontWeight: 700 }}>&lt;footer&gt;</span>\n        <span>© 2026 Escuela RO.B.E</span>\n      </footer>\n    </div>\n  );\n}",
       pairs: [{
-        left: "<header>",
+        left: "`<header>`",
         right: "Contenido introductorio, título del sitio o navegación superior"
       }, {
-        left: "<main>",
+        left: "`<main>`",
         right: "El contenido principal y único del cuerpo del documento"
       }, {
-        left: "<section>",
+        left: "`<section>`",
         right: "Una agrupación temática independiente de contenido relacionado"
       }, {
-        left: "<footer>",
+        left: "`<footer>`",
         right: "Información de cierre, avisos de copyright o enlaces del autor"
       }],
       choices: ["Contenido introductorio, título del sitio o navegación superior", "El contenido principal y único del cuerpo del documento", "Una agrupación temática independiente de contenido relacionado", "Información de cierre, avisos de copyright o enlaces del autor"],
       answer: {
-        "<header>": "Contenido introductorio, título del sitio o navegación superior",
-        "<main>": "El contenido principal y único del cuerpo del documento",
-        "<section>": "Una agrupación temática independiente de contenido relacionado",
-        "<footer>": "Información de cierre, avisos de copyright o enlaces del autor"
+        "`<header>`": "Contenido introductorio, título del sitio o navegación superior",
+        "`<main>`": "El contenido principal y único del cuerpo del documento",
+        "`<section>`": "Una agrupación temática independiente de contenido relacionado",
+        "`<footer>`": "Información de cierre, avisos de copyright o enlaces del autor"
       }
     }
   }, {
@@ -3221,10 +3221,10 @@ Stay focused and good luck with the rest!
     isBestImplementation: true,
     showPreview: true,
     question: {
-      questionText: "¿Qué implementación proporciona soporte nativo de accesibilidad por teclado y lectores de pantalla para el botón Inscribirse de la escuela?",
-      previewCode: "function AccessibleButtonPreview() {\n  const [enviado, setEnviado] = React.useState(0);\n  return (\n    <div style={{ padding: '8px 4px', fontFamily: 'system-ui, sans-serif', textAlign: 'center' }}>\n      <button\n        type=\"button\"\n        onClick={() => setEnviado(c => c + 1)}\n        style={{ background: '#ec4899', color: 'white', border: 0, padding: '7px 20px', borderRadius: 8, cursor: 'pointer', fontWeight: 700, fontSize: 13, boxShadow: '0 2px 8px rgba(236,72,153,.25)' }}\n      >\n        Inscribirse\n      </button>\n      <p aria-live=\"polite\" style={{ margin: '6px 0 0', color: '#475569', fontSize: 11.5 }}>\n        {enviado ? `Enviado ${enviado} ${enviado === 1 ? 'vez' : 'veces'}` : 'Botón interactivo accesible con teclado y ARIA'}\n      </p>\n    </div>\n  );\n}",
-      options: ["<button\n  type=\"button\"\n  onClick={handleClick}\n>\n  Inscribirse\n</button>", "<div onClick={handleClick}>\n  Inscribirse\n</div>", "<span onClick={handleClick}>\n  Inscribirse\n</span>", "<a\n  href=\"#\"\n  onClick={handleClick}\n>\n  Inscribirse\n</a>"],
-      answer: "<button\n  type=\"button\"\n  onClick={handleClick}\n>\n  Inscribirse\n</button>"
+      questionText: "Un botón abre la marquesina de la puerta principal. ¿Qué implementación ofrece soporte nativo para el teclado y los lectores de pantalla?",
+      previewCode: "function AccessibleButtonPreview() {\n  const [abierta, setAbierta] = React.useState(false);\n  return (\n    <div style={{ padding: '8px 4px', fontFamily: 'system-ui, sans-serif', textAlign: 'center' }}>\n      <div style={{ height: 34, marginBottom: 8, display: 'flex', justifyContent: 'center', alignItems: 'flex-start' }}>\n        <div style={{ width: 150, height: abierta ? 28 : 8, transition: 'height .35s ease', borderRadius: '4px 4px 10px 10px', background: 'repeating-linear-gradient(90deg, #ec4899 0 18px, #fce7f3 18px 36px)' }} />\n      </div>\n      <button\n        type=\"button\"\n        onClick={() => setAbierta(a => !a)}\n        style={{ background: '#ec4899', color: 'white', border: 0, padding: '7px 20px', borderRadius: 8, cursor: 'pointer', fontWeight: 700, fontSize: 13, boxShadow: '0 2px 8px rgba(236,72,153,.25)' }}\n      >\n        {abierta ? 'Cerrar marquesina' : 'Abrir marquesina'}\n      </button>\n      <p aria-live=\"polite\" style={{ margin: '6px 0 0', color: '#475569', fontSize: 11.5 }}>\n        {abierta ? 'La marquesina está abierta.' : 'Pruébalo con Tab y Enter.'}\n      </p>\n    </div>\n  );\n}",
+      options: ["<button\n  type=\"button\"\n  onClick={abrirMarquesina}\n>\n  Abrir marquesina\n</button>", "<div onClick={abrirMarquesina}>\n  Abrir marquesina\n</div>", "<span onClick={abrirMarquesina}>\n  Abrir marquesina\n</span>", "<a\n  href=\"#\"\n  onClick={abrirMarquesina}\n>\n  Abrir marquesina\n</a>"],
+      answer: "<button\n  type=\"button\"\n  onClick={abrirMarquesina}\n>\n  Abrir marquesina\n</button>"
     }
   }, {
     group: "3",
@@ -3234,9 +3234,9 @@ Stay focused and good luck with the rest!
     description: "Agrega texto alternativo significativo para que una imagen HTML sea accesible.",
     isFixBug: true,
     question: {
-      questionText: "Corrige la foto del aula para que un lector de pantalla pueda comunicar lo que representa:",
+      questionText: "El aula 101 es la primera foto del sitio web de la escuela. Corrígela para que un lector de pantalla pueda comunicar lo que representa:",
       starterCode: "<img src=\"aula.jpg\">",
-      answer: "<img src=\"aula.jpg\" alt=\"Estudiantes leyendo en el aula 101\">",
+      answer: "<img src=\"aula.jpg\" alt=\"Aula 101 con dos filas de pupitres\">",
       tests: ["Incluye un atributo alt significativo", "Conserva la fuente original de la imagen"]
     }
   }, {
@@ -3287,24 +3287,24 @@ Stay focused and good luck with the rest!
     question: {
       questionText: "El equipo da estilo a cada ventana del aula con estas cuatro declaraciones. Relaciona cada propiedad de diseño en CSS con su efecto en el elemento:",
       pairs: [{
-        left: "box-sizing: border-box",
+        left: "`box-sizing: border-box`",
         right: "Incluye padding y borde dentro del ancho declarado"
       }, {
-        left: "margin: 0 auto",
+        left: "`margin: 0 auto`",
         right: "Centra horizontalmente un elemento de bloque con ancho definido"
       }, {
-        left: "gap: 16px",
+        left: "`gap: 16px`",
         right: "Define el espacio entre elementos hijos dentro de flex o grid"
       }, {
-        left: "overflow: hidden",
+        left: "`overflow: hidden`",
         right: "Recorta el contenido hijo que exceda los límites del contenedor"
       }],
       choices: ["Incluye padding y borde dentro del ancho declarado", "Centra horizontalmente un elemento de bloque con ancho definido", "Define el espacio entre elementos hijos dentro de flex o grid", "Recorta el contenido hijo que exceda los límites del contenedor"],
       answer: {
-        "box-sizing: border-box": "Incluye padding y borde dentro del ancho declarado",
-        "margin: 0 auto": "Centra horizontalmente un elemento de bloque con ancho definido",
-        "gap: 16px": "Define el espacio entre elementos hijos dentro de flex o grid",
-        "overflow: hidden": "Recorta el contenido hijo que exceda los límites del contenedor"
+        "`box-sizing: border-box`": "Incluye padding y borde dentro del ancho declarado",
+        "`margin: 0 auto`": "Centra horizontalmente un elemento de bloque con ancho definido",
+        "`gap: 16px`": "Define el espacio entre elementos hijos dentro de flex o grid",
+        "`overflow: hidden`": "Recorta el contenido hijo que exceda los límites del contenedor"
       }
     }
   }, {
@@ -3327,8 +3327,8 @@ Stay focused and good luck with the rest!
     isMultipleAnswerChoice: true,
     question: {
       questionText: "En los teléfonos, la página de la escuela se desplaza hacia los lados porque una foto del aula de 900px se sale de su marco. ¿Qué técnicas ayudan a prevenir desbordamientos horizontales no deseados en pantallas móviles?",
-      options: ["Usar box-sizing: border-box globalmente en todos los elementos", "Usar max-width: 100% en im\xE1genes y contenedores multimedia", "Evitar anchos fijos grandes en p\xEDxeles (usar porcentajes, flex o rem)", "Colocar min-width: 2000px en todos los contenedores"],
-      answer: ["Usar box-sizing: border-box globalmente en todos los elementos", "Usar max-width: 100% en im\xE1genes y contenedores multimedia", "Evitar anchos fijos grandes en p\xEDxeles (usar porcentajes, flex o rem)"]
+      options: ["Usar `box-sizing: border-box` globalmente en todos los elementos", "Usar `max-width: 100%` en imágenes y contenedores multimedia", "Evitar anchos fijos grandes en píxeles (usar porcentajes, `flex` o `rem`)", "Colocar `min-width: 2000px` en todos los contenedores"],
+      answer: ["Usar `box-sizing: border-box` globalmente en todos los elementos", "Usar `max-width: 100%` en imágenes y contenedores multimedia", "Evitar anchos fijos grandes en píxeles (usar porcentajes, `flex` o `rem`)"]
     }
   }, {
     group: "3",
@@ -3348,16 +3348,16 @@ Stay focused and good luck with the rest!
     group: "3",
     gameKey: "search",
     title: "Escritura de C\xF3digo: Input Controlado en React",
-    skill: "Conectaste el valor del buscador y su evento onChange al estado de React.",
-    description: "Escribe un componente funcional de React que renderice un input controlado.",
+    skill: "Conectaste el valor del control deslizante y su evento onChange al estado de React.",
+    description: "Escribe un componente funcional de React que renderice un control deslizante controlado.",
     isCode: true,
     showPreview: true,
     question: {
-      questionText: "Escribe un componente `SearchInput({ query, setQuery })` que enlace `value` y `onChange` para controlar el buscador de clases:",
-      previewCode: "function ControlledSearchPreview() {\n  const [consulta, setConsulta] = React.useState('');\n  const proyectos = ['Arte', 'Música', 'Ciencias'];\n  const coincidencias = proyectos.filter(p => p.toLowerCase().includes(consulta.toLowerCase()));\n  return (\n    <div style={{ padding: '6px 4px', fontFamily: 'system-ui, sans-serif' }}>\n      <input type=\"search\" value={consulta} onChange={(e) => setConsulta(e.target.value)} placeholder=\"Filtrar clases...\" style={{ width: '100%', boxSizing: 'border-box', padding: '6px 10px', fontSize: 12.5, border: '1.5px solid #cbd5e1', borderRadius: 7, outline: 'none' }} />\n      <div style={{ marginTop: 6, display: 'flex', flexWrap: 'wrap', gap: 5 }}>\n        {coincidencias.map(p => <span key={p} style={{ padding: '3px 7px', borderRadius: 999, background: '#fce7f3', color: '#9d174d', fontSize: 11, fontWeight: 600 }}>{p}</span>)}\n        {!coincidencias.length && <span style={{ color: '#64748b', fontSize: 11 }}>Sin coincidencias</span>}\n      </div>\n    </div>\n  );\n}",
-      starterCode: "function SearchInput({ query, setQuery }) {\n  // Devuelve un input de texto controlado.\n}",
-      answer: "function SearchInput({ query, setQuery }) {\n  return (\n    <input\n      type=\"text\"\n      value={query}\n      onChange={(e) => setQuery(e.target.value)}\n      placeholder=\"Buscar clases...\"\n    />\n  );\n}",
-      tests: ["Renderiza un elemento input", "Enlaza value a query y actualiza mediante onChange"]
+      questionText: "La última ventana puede tener cualquier ancho, así que el equipo lo ajusta con un control deslizante. Escribe un componente `ControlAncho({ ancho, setAncho })` que enlace `value` y `onChange` para controlar el ancho de la ventana:",
+      previewCode: "function ControlledSliderPreview() {\n  const [ancho, setAncho] = React.useState(120);\n  return (\n    <div style={{ padding: '6px 4px', fontFamily: 'system-ui, sans-serif', textAlign: 'center' }}>\n      <div style={{ height: 62, display: 'flex', justifyContent: 'center', alignItems: 'center' }}>\n        <div style={{ width: ancho, height: 54, border: '4px solid #0f766e', borderRadius: 5, background: 'linear-gradient(120deg, #bae6fd 0 42%, #e0f2fe 42% 54%, #bae6fd 54%)', boxSizing: 'border-box' }} />\n      </div>\n      <input type=\"range\" min=\"60\" max=\"180\" value={ancho} onChange={(e) => setAncho(Number(e.target.value))} aria-label=\"Ancho de la ventana\" style={{ width: '100%', maxWidth: 220 }} />\n      <p style={{ margin: 0, color: '#475569', fontSize: 11.5, fontFamily: 'monospace' }}>ancho = {ancho}</p>\n    </div>\n  );\n}",
+      starterCode: "function ControlAncho({ ancho, setAncho }) {\n  // Devuelve un control deslizante controlado.\n}",
+      answer: "function ControlAncho({ ancho, setAncho }) {\n  return (\n    <input\n      type=\"range\"\n      min=\"60\"\n      max=\"180\"\n      value={ancho}\n      onChange={(e) => setAncho(Number(e.target.value))}\n    />\n  );\n}",
+      tests: ["Renderiza un elemento input", "Enlaza value a ancho y lo actualiza mediante onChange"]
     }
   }, {
     group: "3",
@@ -3392,7 +3392,7 @@ Stay focused and good luck with the rest!
     isRefactoringChallenge: true,
     question: {
       questionText: "Refactoriza la lectura imperativa del formulario de inscripción con `document.getElementById` a un input controlado con `useState`:",
-      starterCode: "function FormularioInscripcion() {\n  const handleSubmit = () => {\n    const texto = document.getElementById('nombre').value;\n    alert(texto);\n  };\n  return <input id='nombre' />;\n}",
+      starterCode: "function FormularioInscripcion() {\n  const handleSubmit = () => {\n    const texto = document\n      .getElementById('nombre').value;\n    alert(texto);\n  };\n  return <input id='nombre' />;\n}",
       answer: "function FormularioInscripcion() {\n  const [nombre, setNombre] = useState('');\n  const handleSubmit = () => { alert(nombre); };\n  return <input value={nombre} onChange={e => setNombre(e.target.value)} />;\n}",
       tests: ["Utiliza useState('') para el nombre", "Vincula value y onChange al input"]
     }
@@ -3400,13 +3400,13 @@ Stay focused and good luck with the rest!
     group: "3",
     gameKey: "field",
     title: "Escritura de C\xF3digo: Actualizador Inmutable de Estado",
-    skill: "Copiaste el formulario y usaste una clave calculada para cambiar un campo sin modificar el original.",
-    description: "Escribe una funci\xF3n auxiliar para actualizar campos de formulario de forma inmutable.",
+    skill: "Copiaste la cornisa y usaste una clave calculada para cambiar un campo sin modificar el original.",
+    description: "Escribe una función auxiliar para actualizar un campo de un objeto de forma inmutable.",
     isCode: true,
     question: {
-      questionText: "Actualiza un campo del formulario de inscripción: escribe una función `actualizarCampo(formulario, campo, valor)` que devuelva un nuevo objeto con el campo actualizado de forma inmutable:",
-      starterCode: "function actualizarCampo(formulario, campo, valor) {\n  // Devuelve un objeto nuevo con el campo solicitado actualizado.\n}",
-      answer: "function actualizarCampo(formulario, campo, valor) {\n  return {\n    ...formulario,\n    [campo]: valor\n  };\n}",
+      questionText: "Toda la cornisa comparte un plano, pero este tramo lleva otro color. Escribe una función `actualizarCornisa(cornisa, campo, valor)` que devuelva un nuevo objeto con el campo actualizado de forma inmutable:",
+      starterCode: "function actualizarCornisa(cornisa, campo, valor) {\n  // Devuelve un objeto nuevo con el\n  // campo solicitado actualizado.\n}",
+      answer: "function actualizarCornisa(cornisa, campo, valor) {\n  return {\n    ...cornisa,\n    [campo]: valor\n  };\n}",
       tests: ["Devuelve un nuevo objeto sin mutar el original", "Actualiza la clave din\xE1mica correctamente"]
     }
   }, {
@@ -3432,8 +3432,8 @@ Stay focused and good luck with the rest!
     question: {
       questionText: "Los estudiantes que inician sesión ven su panel de clases. ¿Qué expresión ternaria JSX renderiza `Dashboard` cuando `estaConectado` es verdadero y `LoginView` en caso contrario?",
       previewCode: "function TernaryPreview() {\n  const [estaConectado, setEstaConectado] = React.useState(false);\n  return (\n    <div style={{ padding: '8px 4px', textAlign: 'center', fontFamily: 'system-ui, sans-serif', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10 }}>\n      <div style={{ textAlign: 'left' }}>\n        <strong style={{ color: estaConectado ? '#047857' : '#334155', fontSize: 13 }}>{estaConectado ? '👋 Panel Desbloqueado' : '🔒 Inicia Sesión'}</strong>\n        <p style={{ margin: 0, color: '#64748b', fontSize: 11 }}>{estaConectado ? '¡Bienvenido de nuevo a clase!' : 'El ternario evalúa la condición.'}</p>\n      </div>\n      <button onClick={() => setEstaConectado(!estaConectado)} style={{ border: 0, borderRadius: 7, padding: '6px 12px', background: '#ec4899', color: 'white', cursor: 'pointer', fontWeight: 600, fontSize: 12, flexShrink: 0 }}>{estaConectado ? 'Salir' : 'Entrar'}</button>\n    </div>\n  );\n}",
-      options: ["{estaConectado ? <Dashboard /> : <LoginView />}", "{if (estaConectado) <Dashboard /> else <LoginView />}", "{estaConectado && <Dashboard /> || <LoginView />}", "{estaConectado ? <Dashboard /> , <LoginView />}"],
-      answer: "{estaConectado ? <Dashboard /> : <LoginView />}"
+      options: ["{estaConectado ? (\n  <Dashboard />\n) : (\n  <LoginView />\n)}", "{if (estaConectado) (\n  <Dashboard />\n) else (\n  <LoginView />\n)}", "{estaConectado && (\n  <Dashboard />\n) || (\n  <LoginView />\n)}", "{estaConectado ? (\n  <Dashboard />\n), (\n  <LoginView />\n)}"],
+      answer: "{estaConectado ? (\n  <Dashboard />\n) : (\n  <LoginView />\n)}"
     }
   }, {
     group: "3",
@@ -3444,8 +3444,8 @@ Stay focused and good luck with the rest!
     question: {
       questionText: "El equipo pinta el mural de la fachada con el componente `Mural` de abajo. Selecciona todas las reglas de sintaxis válidas requeridas al escribir JSX:",
       code: "function Mural({ artista }) {\n  return (\n    <>\n      <img src=\"mural.png\" alt=\"Mural de la escuela\" />\n      <p className=\"pie\">{artista}</p>\n    </>\n  );\n}",
-      options: ["Todas las etiquetas deben cerrarse explícitamente (p. ej. <img /> o <br />)", "Los componentes deben devolver un único elemento raíz o Fragment (<>...</>)", "Usar atributos en camelCase como className y htmlFor en lugar de class y for", "Las expresiones JavaScript en JSX deben encerrarse entre llaves {}", "Los nombres de clase en HTML deben escribirse siempre en mayúsculas"],
-      answer: ["Todas las etiquetas deben cerrarse explícitamente (p. ej. <img /> o <br />)", "Los componentes deben devolver un único elemento raíz o Fragment (<>...</>)", "Usar atributos en camelCase como className y htmlFor en lugar de class y for", "Las expresiones JavaScript en JSX deben encerrarse entre llaves {}"]
+      options: ["Todas las etiquetas deben cerrarse explícitamente (p. ej. `<img />` o `<br />`)", "Los componentes deben devolver un único elemento raíz o Fragment (`<>...</>`)", "Usar atributos en camelCase como `className` y `htmlFor` en lugar de `class` y `for`", "Las expresiones JavaScript en JSX deben encerrarse entre llaves `{}`", "Los nombres de clase en HTML deben escribirse siempre en mayúsculas"],
+      answer: ["Todas las etiquetas deben cerrarse explícitamente (p. ej. `<img />` o `<br />`)", "Los componentes deben devolver un único elemento raíz o Fragment (`<>...</>`)", "Usar atributos en camelCase como `className` y `htmlFor` en lugar de `class` y `for`", "Las expresiones JavaScript en JSX deben encerrarse entre llaves `{}`"]
     }
   }, {
     group: "3",
@@ -3467,7 +3467,7 @@ Stay focused and good luck with the rest!
     traceKey: "empty",
     question: {
       questionText: "Predice qué se mostrará cuando `estudiantes = []`:",
-      code: "function ListaClase({ estudiantes }) {\n  if (estudiantes.length === 0) {\n    return <p>Aún no hay estudiantes inscritos.</p>;\n  }\n  return <ul>{estudiantes.map(e => <li key={e}>{e}</li>)}</ul>;\n}",
+      code: "function ListaClase({ estudiantes }) {\n  if (estudiantes.length === 0) {\n    return <p>Aún no hay estudiantes inscritos.</p>;\n  }\n  return (\n    <ul>\n      {estudiantes.map((e) => (\n        <li key={e}>{e}</li>\n      ))}\n    </ul>\n  );\n}",
       options: ["<p>Aún no hay estudiantes inscritos.</p>", "<ul></ul>", "null", "Error: Cannot read empty array"],
       answer: "<p>Aún no hay estudiantes inscritos.</p>"
     }
@@ -3475,15 +3475,15 @@ Stay focused and good luck with the rest!
     group: "3",
     gameKey: "tabs",
     title: "Mejor Implementación: Cambio Declarativo de Pestañas",
-    skill: "Usaste la pestaña activa del estado para decidir qué vista muestra React.",
+    skill: "Usaste la pestaña activa del estado para decidir qué mural muestra React.",
     description: "Selecciona la implementación más declarativa para alternar vistas.",
     isBestImplementation: true,
     showPreview: true,
     question: {
-      questionText: "¿Qué implementación de pestañas renderiza limpiamente las vistas de clases y horario del sitio escolar según el estado activo?",
-      previewCode: "function TabSwitcherPreview() {\n  const [pestana, setPestana] = React.useState('clases');\n  const pestanas = { clases: ['Clases de hoy', 'Arte, Música y Ciencias'], horario: ['Horario semanal', '5 días · 3 aulas'] };\n  return (\n    <div style={{ padding: '6px 4px', fontFamily: 'system-ui, sans-serif' }}>\n      <nav style={{ display: 'flex', gap: 6, marginBottom: 6 }}>\n        {Object.keys(pestanas).map(nombre => (\n          <button key={nombre} onClick={() => setPestana(nombre)} style={{ flex: 1, border: 0, borderRadius: 6, padding: '5px 8px', cursor: 'pointer', textTransform: 'capitalize', background: pestana === nombre ? '#ec4899' : '#e2e8f0', color: pestana === nombre ? 'white' : '#334155', fontWeight: 700, fontSize: 11.5 }}>{nombre}</button>\n        ))}\n      </nav>\n      <div style={{ padding: '6px 10px', background: '#f8fafc', borderRadius: 7, border: '1px solid #e2e8f0' }}>\n        <strong style={{ color: '#0f172a', fontSize: 12 }}>{pestanas[pestana][0]}</strong>\n        <p style={{ margin: 0, color: '#64748b', fontSize: 11 }}>{pestanas[pestana][1]}</p>\n      </div>\n    </div>\n  );\n}",
-      options: ["<div>\n  <nav>\n    <button onClick={() => setTab('clases')}>Clases</button>\n    <button onClick={() => setTab('horario')}>Horario</button>\n  </nav>\n  {tab === 'clases' ? <VistaClases /> : <VistaHorario />}\n</div>", "<div>\n  <button onclick='tab=\"clases\"'>Clases</button>\n  <script>render()</script>\n</div>", "<div>\n  {setTab('clases')}\n  <VistaClases />\n</div>", "<div>\n  <iframe src={tab} />\n</div>"],
-      answer: "<div>\n  <nav>\n    <button onClick={() => setTab('clases')}>Clases</button>\n    <button onClick={() => setTab('horario')}>Horario</button>\n  </nav>\n  {tab === 'clases' ? <VistaClases /> : <VistaHorario />}\n</div>"
+      questionText: "Hay dos diseños para este mural, uno de día y otro de noche. ¿Qué implementación de pestañas los renderiza limpiamente según el estado activo?",
+      previewCode: "function TabSwitcherPreview() {\n  const [pestana, setPestana] = React.useState('dia');\n  const pestanas = { dia: ['Mural de día', 'Sol, colinas y flores abiertas'], noche: ['Mural de noche', 'Luna, estrellas y ventanas encendidas'] };\n  return (\n    <div style={{ padding: '6px 4px', fontFamily: 'system-ui, sans-serif' }}>\n      <nav style={{ display: 'flex', gap: 6, marginBottom: 6 }}>\n        {Object.keys(pestanas).map(nombre => (\n          <button key={nombre} onClick={() => setPestana(nombre)} style={{ flex: 1, border: 0, borderRadius: 6, padding: '5px 8px', cursor: 'pointer', textTransform: 'capitalize', background: pestana === nombre ? '#ec4899' : '#e2e8f0', color: pestana === nombre ? 'white' : '#334155', fontWeight: 700, fontSize: 11.5 }}>{nombre === 'dia' ? 'Día' : 'Noche'}</button>\n        ))}\n      </nav>\n      <div style={{ padding: '6px 10px', background: '#f8fafc', borderRadius: 7, border: '1px solid #e2e8f0' }}>\n        <strong style={{ color: '#0f172a', fontSize: 12 }}>{pestanas[pestana][0]}</strong>\n        <p style={{ margin: 0, color: '#64748b', fontSize: 11 }}>{pestanas[pestana][1]}</p>\n      </div>\n    </div>\n  );\n}",
+      options: ["<div>\n  <nav>\n    <button onClick={() => setTab('dia')}>\n      Día\n    </button>\n    <button onClick={() => setTab('noche')}>\n      Noche\n    </button>\n  </nav>\n  {tab === 'dia' ? (\n    <MuralDia />\n  ) : (\n    <MuralNoche />\n  )}\n</div>", "<div>\n  <button onclick=\"tab='dia'\">\n    Día\n  </button>\n  <script>render()</script>\n</div>", "<div>\n  {setTab('dia')}\n  <MuralDia />\n</div>", "<div>\n  <iframe src={tab} />\n</div>"],
+      answer: "<div>\n  <nav>\n    <button onClick={() => setTab('dia')}>\n      Día\n    </button>\n    <button onClick={() => setTab('noche')}>\n      Noche\n    </button>\n  </nav>\n  {tab === 'dia' ? (\n    <MuralDia />\n  ) : (\n    <MuralNoche />\n  )}\n</div>"
     }
   }, {
     group: "3",
@@ -3516,8 +3516,8 @@ Stay focused and good luck with the rest!
     isCodeTracing: true,
     traceKey: "renders",
     question: {
-      questionText: "En una compilación de producción sin un contenedor `StrictMode`, ¿cuántas veces se imprimirá `'Render App'` si el botón se presiona dos veces?",
-      code: "function App() {\n  const [count, setCount] = React.useState(0);\n  console.log('Render App');\n  return <button onClick={() => setCount(c => c + 1)}>Click {count}</button>;\n}",
+      questionText: "Cada vez que `Mural` se renderiza, la impresora estampa la pared e imprime una línea. En una compilación de producción sin un contenedor `StrictMode`, ¿cuántas veces se imprimirá `'Render mural'` si el botón se presiona dos veces?",
+      code: "function Mural() {\n  const [count, setCount] = React.useState(0);\n  console.log('Render mural');\n  return (\n    <button onClick={() => setCount((c) => c + 1)}>\n      Sellos: {count}\n    </button>\n  );\n}",
       options: ["3 veces (1 renderizado inicial de montaje + 2 re-renderizados por clic)", "2 veces (solo los clics re-renderizan)", "1 vez (los componentes se ejecutan una sola vez)", "0 veces (las funciones no ejecutan registros de consola)"],
       answer: "3 veces (1 renderizado inicial de montaje + 2 re-renderizados por clic)"
     }
@@ -3530,22 +3530,22 @@ Stay focused and good luck with the rest!
     isFixBug: true,
     question: {
       questionText: "Corrige el controlador para llamar a `setInclinacion` en lugar de reasignar `inclinacion` directamente:",
-      starterCode: "function Parasol() {\n  let [inclinacion, setInclinacion] = useState(0);\n  const handleIncrement = () => {\n    inclinacion = inclinacion + 1;\n  };\n  return <button onClick={handleIncrement}>{inclinacion}</button>;\n}",
+      starterCode: "function Parasol() {\n  let [inclinacion, setInclinacion] = useState(0);\n  const handleIncrement = () => {\n    inclinacion = inclinacion + 1;\n  };\n  return (\n    <button onClick={handleIncrement}>\n      {inclinacion}\n    </button>\n  );\n}",
       answer: "function Parasol() {\n  const [inclinacion, setInclinacion] = useState(0);\n  const handleIncrement = () => {\n    setInclinacion(i => i + 1);\n  };\n  return <button onClick={handleIncrement}>{inclinacion}</button>;\n}",
       tests: ["Utiliza setInclinacion(i => i + 1) o setInclinacion(inclinacion + 1)", "Provoca el re-renderizado del componente al hacer clic"]
     }
   }, {
     group: "3",
     gameKey: "event",
-    title: "Eventos Sintéticos en React",
-    skill: "Identificaste cómo los eventos de React ofrecen la misma interfaz en distintos navegadores.",
-    description: "Comprende cómo React envuelve eventos nativos en SyntheticEvents compatibles.",
+    title: "Manejadores de Eventos: Pasar o Llamar una Función",
+    skill: "Pasaste una función a onClick en lugar de llamarla mientras se renderiza el componente.",
+    description: "Distingue entre entregar una función a React y ejecutarla durante el renderizado.",
     isMultipleChoice: true,
     question: {
-      questionText: "Los estudiantes presionan el interruptor del parasol desde Chrome, Safari y Firefox. ¿Por qué React envuelve los eventos del DOM nativo en SyntheticEvents antes de pasarlos a `manejarClic`?",
-      code: "function InterruptorParasol() {\n  const manejarClic = (event) => {\n    event.preventDefault();\n    inclinarParasol();\n  };\n  return <button onClick={manejarClic}>Inclinar</button>;\n}",
-      options: ["Para proporcionar un comportamiento y propiedades coherentes en todos los navegadores web.", "Para evitar que se disparen eventos de teclado en el navegador.", "Para enviar automáticamente cada clic a una base de datos remota.", "Para convertir todos los clics izquierdos en clics derechos."],
-      answer: "Para proporcionar un comportamiento y propiedades coherentes en todos los navegadores web."
+      questionText: "Este parasol se inclina solo en cuanto carga la página, y al hacer clic en el interruptor no pasa nada. ¿Qué falló con el evento de clic?",
+      code: "function InterruptorParasol() {\n  return (\n    <button onClick={inclinarParasol()}>\n      Inclinar\n    </button>\n  );\n}",
+      options: ["`inclinarParasol()` se ejecuta mientras el componente se renderiza y `onClick` solo recibe su valor de retorno. Pasa la función: `onClick={inclinarParasol}`.", "Los manejadores de eventos de React deben ser funciones flecha, así que una función con nombre nunca se ejecuta.", "`onClick` debe escribirse en minúsculas o React ignora el clic.", "Un botón necesita `type=\"submit\"` para poder ejecutar una función."],
+      answer: "`inclinarParasol()` se ejecuta mientras el componente se renderiza y `onClick` solo recibe su valor de retorno. Pasa la función: `onClick={inclinarParasol}`."
     }
   }, {
     group: "3",
@@ -3573,26 +3573,26 @@ Stay focused and good luck with the rest!
     group: "3",
     gameKey: "key",
     title: "Identificando Claves Faltantes en Listas",
-    skill: "Ubicaste el elemento al que le falta una clave estable para que React siga al mismo estudiante.",
+    skill: "Ubicaste el elemento al que le falta una clave estable para que React distinga dos puntos idénticos.",
     description: "Localiza el elemento mapeado que carece de la propiedad única key.",
     isRelevantLine: true,
     question: {
-      questionText: "Cada estudiante de la lista necesita una identidad estable. Selecciona la línea donde el elemento mapeado carece de la propiedad única `key`:",
-      code: "function ListaEstudiantes({ estudiantes }) {\n  return (\n    <ul>\n      {estudiantes.map(e => (\n        <li>{e.nombre} - {e.correo}</li>\n      ))}\n    </ul>\n  );\n}",
+      questionText: "El letrero dice RO.B.E, así que dos de sus piezas son el mismo punto. React necesita una forma de distinguirlas. Selecciona la línea donde el elemento mapeado carece de la propiedad única `key`:",
+      code: "function Letrero({ letras }) {\n  return (\n    <div>\n      {letras.map((letra) => (\n        <Foco color={letra.color}>{letra.texto}</Foco>\n      ))}\n    </div>\n  );\n}",
       answer: 5
     }
   }, {
     group: "3",
     title: "Seguimiento de Código: Props Hacia Abajo, Eventos Hacia Arriba",
-    skill: "Seguiste el clic del hijo hasta la actualización del padre y el regreso del valor 15 como prop.",
+    skill: "Seguiste el clic del hijo hasta la actualización del padre y el regreso de la altura 15 como prop.",
     description: "Rastrea el flujo de datos desde el estado del padre hacia un componente hijo.",
     isCodeTracing: true,
     traceKey: "props",
     question: {
-      questionText: "Predice qué texto se mostrará en el botón hijo tras hacer clic una vez:",
-      code: "function Padre() {\n  const [val, setVal] = React.useState(10);\n  return <Hijo actual={val} onSumar={() => setVal(v => v + 5)} />;\n}\nfunction Hijo({ actual, onSumar }) {\n  return <button onClick={onSumar}>Total: {actual}</button>;\n}",
-      options: ["Total: 15", "Total: 10", "Total: 5", "Total: undefined"],
-      answer: "Total: 15"
+      questionText: "`Cabrestante` guarda la altura de la letra y su botón solo avisa de los clics. Predice qué texto mostrará el botón tras un clic:",
+      code: "function Cabrestante() {\n  const [altura, setAltura] = React.useState(10);\n  return (\n    <BotonSubir\n      actual={altura}\n      onSubir={() => setAltura((a) => a + 5)}\n    />\n  );\n}\n\nfunction BotonSubir({ actual, onSubir }) {\n  return (\n    <button onClick={onSubir}>\n      Altura: {actual}\n    </button>\n  );\n}",
+      options: ["Altura: 15", "Altura: 10", "Altura: 5", "Altura: undefined"],
+      answer: "Altura: 15"
     }
   }, {
     group: "3",
@@ -3615,36 +3615,36 @@ Stay focused and good luck with the rest!
       questionText: "El equipo puede pintar la letra B de la marquesina de cuatro maneras. Relaciona cada técnica de estilo con su sintaxis de implementación:",
       pairs: [{
         left: "Objeto de Estilo en Línea",
-        right: 'style={{ backgroundColor: "#3b82f6", padding: 12 }}'
+        right: "`style={{ backgroundColor: \"#3b82f6\", padding: 12 }}`"
       }, {
         left: "Módulos CSS",
-        right: 'import styles from "./Letra.module.css"; className={styles.letra}'
+        right: "`import styles from \"./Letra.module.css\"` `className={styles.letra}`"
       }, {
         left: "Tailwind / CSS Utilitario",
-        right: 'className="bg-blue-500 p-3 rounded-lg text-white"'
+        right: "`className=\"bg-blue-500 p-3 rounded-lg text-white\"`"
       }, {
         left: "CSS Global Vainilla",
-        right: 'className="letra-marquesina" con hoja de estilos global'
+        right: "`className=\"letra-marquesina\"` con hoja de estilos global"
       }],
-      choices: ['style={{ backgroundColor: "#3b82f6", padding: 12 }}', 'import styles from "./Letra.module.css"; className={styles.letra}', 'className="bg-blue-500 p-3 rounded-lg text-white"', 'className="letra-marquesina" con hoja de estilos global'],
+      choices: ["`style={{ backgroundColor: \"#3b82f6\", padding: 12 }}`", "`import styles from \"./Letra.module.css\"` `className={styles.letra}`", "`className=\"bg-blue-500 p-3 rounded-lg text-white\"`", "`className=\"letra-marquesina\"` con hoja de estilos global"],
       answer: {
-        "Objeto de Estilo en Línea": 'style={{ backgroundColor: "#3b82f6", padding: 12 }}',
-        "Módulos CSS": 'import styles from "./Letra.module.css"; className={styles.letra}',
-        "Tailwind / CSS Utilitario": 'className="bg-blue-500 p-3 rounded-lg text-white"',
-        "CSS Global Vainilla": 'className="letra-marquesina" con hoja de estilos global'
+        "Objeto de Estilo en Línea": "`style={{ backgroundColor: \"#3b82f6\", padding: 12 }}`",
+        "Módulos CSS": "`import styles from \"./Letra.module.css\"` `className={styles.letra}`",
+        "Tailwind / CSS Utilitario": "`className=\"bg-blue-500 p-3 rounded-lg text-white\"`",
+        "CSS Global Vainilla": "`className=\"letra-marquesina\"` con hoja de estilos global"
       }
     }
   }, {
     group: "3",
     title: "Construyendo Diseños con Flexbox",
     skill: "Centraste un elemento en ambos ejes de Flexbox con justify-content y align-items.",
-    description: "Centra la caja en ambos ejes de la columna con Flexbox.",
+    description: "Centra el punto en ambos ejes de su placa con Flexbox.",
     mission: "dock",
     isFillCodeBlanks: true,
     question: {
-      filename: "dock.css",
-      questionText: "Centra la caja en ambos ejes de la columna con Flexbox.",
-      template: ".dock {\n  display: flex;\n  flex-direction: column;\n  align-items: {{align}};\n  justify-content: {{justify}};\n}",
+      filename: "sign.css",
+      questionText: "El segundo punto va justo en medio de su placa en el letrero. Usa Flexbox para centrarlo en ambos ejes:",
+      template: ".tile {\n  display: flex;\n  flex-direction: column;\n  align-items: {{align}};\n  justify-content: {{justify}};\n}",
       blanks: [{ key: "align", hint: "align-items" }, { key: "justify", hint: "justify-content" }],
       answer: { align: "center", justify: "center" }
     }
@@ -3656,7 +3656,7 @@ Stay focused and good luck with the rest!
     description: "Eleva el estado del hijo al padre para que múltiples componentes compartan datos.",
     isRefactoringChallenge: true,
     question: {
-      questionText: "Los resultados del buscador de clases deben actualizarse mientras el estudiante escribe. Refactoriza el estado dentro de `InputBusqueda` hacia el componente padre `PaginaBusqueda`:",
+      questionText: "Los resultados del buscador de clases deben actualizarse mientras alguien escribe. Refactoriza el estado dentro de `InputBusqueda` hacia el componente padre `PaginaBusqueda`:",
       starterCode: "function PaginaBusqueda() {\n  return (\n    <div>\n      <InputBusqueda />\n      <ResultadosBusqueda />\n    </div>\n  );\n}\n\nfunction InputBusqueda() {\n  const [consulta, setConsulta] = useState('');\n  return (\n    <input\n      value={consulta}\n      onChange={(e) => setConsulta(e.target.value)}\n    />\n  );\n}",
       answer: "function PaginaBusqueda() {\n  const [consulta, setConsulta] = useState('');\n  return (\n    <div>\n      <InputBusqueda\n        consulta={consulta}\n        setConsulta={setConsulta}\n      />\n      <ResultadosBusqueda consulta={consulta} />\n    </div>\n  );\n}\n\nfunction InputBusqueda({ consulta, setConsulta }) {\n  return (\n    <input\n      value={consulta}\n      onChange={(e) => setConsulta(e.target.value)}\n    />\n  );\n}",
       tests: ["Define const [consulta, setConsulta] en PaginaBusqueda", "Pasa la consulta a ResultadosBusqueda"]
@@ -3680,8 +3680,8 @@ Stay focused and good luck with the rest!
     question: {
       questionText: "El componente `LamparaAula` empieza a parpadear al aparecer y se detiene al quitarse. Ordena cronológicamente las fases de su ciclo de vida en React:",
       code: "function LamparaAula({ aula }) {\n  useEffect(() => {\n    const id = setInterval(parpadear, 1000);\n    return () => clearInterval(id);\n  }, [aula]);\n  return <Lampara aula={aula} />;\n}",
-      options: ["Renderizado inicial del componente (Montaje)", "Ejecución de funciones de configuración en useEffect", "Actualización de estado o prop provoca re-renderizado", "El componente se desmonta y ejecuta la limpieza de useEffect"],
-      answer: ["Renderizado inicial del componente (Montaje)", "Ejecución de funciones de configuración en useEffect", "Actualización de estado o prop provoca re-renderizado", "El componente se desmonta y ejecuta la limpieza de useEffect"]
+      options: ["Renderizado inicial del componente (Montaje)", "Ejecución de funciones de configuración en `useEffect`", "Actualización de estado o prop provoca re-renderizado", "El componente se desmonta y ejecuta la limpieza de `useEffect`"],
+      answer: ["Renderizado inicial del componente (Montaje)", "Ejecución de funciones de configuración en `useEffect`", "Actualización de estado o prop provoca re-renderizado", "El componente se desmonta y ejecuta la limpieza de `useEffect`"]
     }
   }, {
     group: "3",
@@ -3690,9 +3690,9 @@ Stay focused and good luck with the rest!
     description: "Ordena las etapas para obtener datos de forma asíncrona y gestionar estados de carga.",
     isSelectOrder: true,
     question: {
-      questionText: "El componente `Horario` carga las clases de hoy dentro de `useEffect`. Ordena los pasos para obtener esos datos de forma segura:",
-      options: ["Establecer el estado de carga en verdadero", "Ejecutar await fetch(endpoint)", "Parsear el JSON de respuesta y actualizar el estado de datos", "Capturar posibles errores y establecer la carga en falso"],
-      answer: ["Establecer el estado de carga en verdadero", "Ejecutar await fetch(endpoint)", "Parsear el JSON de respuesta y actualizar el estado de datos", "Capturar posibles errores y establecer la carga en falso"]
+      questionText: "El componente `Horario` carga las clases de la primera semana dentro de `useEffect`. Ordena los pasos para obtener esos datos de forma segura:",
+      options: ["Establecer el estado de carga en verdadero", "Ejecutar `await fetch(endpoint)`", "Parsear el JSON de respuesta y actualizar el estado de datos", "Capturar posibles errores y establecer la carga en falso"],
+      answer: ["Establecer el estado de carga en verdadero", "Ejecutar `await fetch(endpoint)`", "Parsear el JSON de respuesta y actualizar el estado de datos", "Capturar posibles errores y establecer la carga en falso"]
     }
   }, {
     group: "3",
@@ -3716,7 +3716,7 @@ Stay focused and good luck with the rest!
     question: {
       questionText: "Un clic enciende dos lámparas y deja dos actualizaciones del conteo en cola. ¿Por qué `setCount((actual) => actual + 1)` es más seguro que `setCount(count + 1)` cuando pueden acumularse varias actualizaciones?",
       code: "function encenderDosLamparas() {\n  setCount(count + 1);\n  setCount(count + 1);\n}\n// count pasa de 0 a 1, no a 2",
-      options: ["React entrega a cada actualizador el estado más reciente de la cola y evita calcular desde un valor obsoleto.", "El actualizador modifica count directamente sin renderizar.", "Los setters de React solo aceptan funciones y nunca valores.", "El actualizador impide que el componente vuelva a renderizarse."],
+      options: ["React entrega a cada actualizador el estado más reciente de la cola y evita calcular desde un valor obsoleto.", "El actualizador modifica `count` directamente sin renderizar.", "Los setters de React solo aceptan funciones y nunca valores.", "El actualizador impide que el componente vuelva a renderizarse."],
       answer: "React entrega a cada actualizador el estado más reciente de la cola y evita calcular desde un valor obsoleto."
     }
   }, {
@@ -3740,8 +3740,8 @@ Stay focused and good luck with the rest!
     description: "Completa el arreglo de dependencias para evitar ciclos infinitos de re-renderizado.",
     isFillCodeBlanks: true,
     question: {
-      questionText: "El tablero de horarios debe cargar el horario del día una sola vez, cuando aparece. Completa el arreglo de dependencias vacío para asegurar que el efecto se ejecute solo una vez al montar el componente:",
-      template: "useEffect(() => {\n  obtenerHorario();\n}, {{[]}});",
+      questionText: "Estas lámparas necesitan una sola prueba al encenderse por primera vez, no una cada vez que cambia el aula. Completa el arreglo de dependencias vacío para que el efecto se ejecute solo una vez, al montar el componente:",
+      template: "useEffect(() => {\n  probarLamparas();\n}, {{[]}});",
       blanks: [{
         key: "[]",
         hint: "Un arreglo de dependencias vacío"
@@ -3757,10 +3757,10 @@ Stay focused and good luck with the rest!
     description: "Selecciona todos los criterios válidos para el uso de la propiedad key en React.",
     isMultipleAnswerChoice: true,
     question: {
-      questionText: "La lista de clases se reordena cuando los estudiantes agregan o dejan clases. Selecciona todas las afirmaciones verdaderas sobre la propiedad `key` que React usa para rastrear cada `TarjetaClase`:",
+      questionText: "La lista de clases cambia de orden según lo que elija cada familia. Selecciona todas las afirmaciones verdaderas sobre la propiedad `key` que React usa para rastrear cada `TarjetaClase`:",
       code: "{clases.map((c) => (\n  <TarjetaClase key={c.id} nombre={c.nombre} />\n))}",
-      options: ["Las keys permiten a React identificar qué elementos han cambiado, agregado o eliminado", "Las keys deben ser identificadores únicos y estables (p. ej. item.id) en lugar de índices", "Usar Math.random() como key fuerza el re-montaje innecesario de elementos en cada render", "Las keys se pasan automáticamente a componentes hijos como props regulares accesibles por props.key", "Las keys solo se requieren si la lista supera los 1000 elementos"],
-      answer: ["Las keys permiten a React identificar qué elementos han cambiado, agregado o eliminado", "Las keys deben ser identificadores únicos y estables (p. ej. item.id) en lugar de índices", "Usar Math.random() como key fuerza el re-montaje innecesario de elementos en cada render"]
+      options: ["Las keys permiten a React identificar qué elementos han cambiado, agregado o eliminado", "Las keys deben ser identificadores únicos y estables (p. ej. `item.id`) en lugar de índices", "Usar `Math.random()` como `key` fuerza el re-montaje innecesario de elementos en cada render", "Las keys se pasan automáticamente a componentes hijos como props regulares accesibles por `props.key`", "Las keys solo se requieren si la lista supera los 1000 elementos"],
+      answer: ["Las keys permiten a React identificar qué elementos han cambiado, agregado o eliminado", "Las keys deben ser identificadores únicos y estables (p. ej. `item.id`) en lugar de índices", "Usar `Math.random()` como `key` fuerza el re-montaje innecesario de elementos en cada render"]
     }
   }, {
     group: "3",
@@ -3805,7 +3805,7 @@ Stay focused and good luck with the rest!
     traceKey: "filter",
     question: {
       questionText: "Algunas flores de la jardinera ya abrieron. Predice qué se imprimirá para `totalAbiertas` durante el renderizado:",
-      code: "const flores = [\n  { id: 1, abierta: true },\n  { id: 2, abierta: false },\n  { id: 3, abierta: true }\n];\nconst totalAbiertas = flores.filter(f => f.abierta).length;\nconsole.log(totalAbiertas);",
+      code: "const flores = [\n  { id: 1, abierta: true },\n  { id: 2, abierta: false },\n  { id: 3, abierta: true }\n];\n\nconst totalAbiertas = flores\n  .filter((f) => f.abierta)\n  .length;\n\nconsole.log(totalAbiertas);",
       options: ["2", "3", "1", "undefined"],
       answer: "2"
     }
@@ -3840,14 +3840,14 @@ Stay focused and good luck with the rest!
     group: "3",
     gameKey: "names",
     title: "Escritura de C\xF3digo: Filtrado y Transformaci\xF3n de Datos",
-    skill: "Filtraste a los estudiantes presentes y usaste map para obtener sus nombres.",
-    description: "Escribe una función que filtre estudiantes activos y obtenga sus nombres.",
+    skill: "Filtraste las tareas pendientes y usaste map para obtener sus nombres.",
+    description: "Escribe una función que filtre las tareas pendientes y obtenga sus nombres.",
     isCode: true,
     question: {
-      questionText: "Escribe una función `obtenerNombresPresentes(estudiantes)` que filtre a los estudiantes donde `isPresent` sea `true` y devuelva un arreglo con sus nombres:",
-      starterCode: "function obtenerNombresPresentes(estudiantes) {\n  // Filtra estudiantes presentes y después devuelve sus nombres.\n}",
-      answer: "function obtenerNombresPresentes(estudiantes) {\n  return estudiantes\n    .filter((e) => e.isPresent)\n    .map((e) => e.nombre || e.name);\n}",
-      tests: ["Filtra a los estudiantes ausentes", "Devuelve un arreglo con los nombres"]
+      questionText: "La fachada está casi lista. Escribe una función `obtenerPendientes(tareas)` que filtre las tareas donde `estaLista` sea `false` y devuelva un arreglo con sus nombres:",
+      starterCode: "function obtenerPendientes(tareas) {\n  // Filtra las tareas pendientes\n  // y después devuelve sus nombres.\n}",
+      answer: "function obtenerPendientes(tareas) {\n  return tareas\n    .filter((tarea) => !tarea.estaLista)\n    .map((tarea) => tarea.nombre);\n}",
+      tests: ["Excluye las tareas terminadas", "Devuelve un arreglo con los nombres"]
     }
   }, {
     group: "3",
@@ -3878,31 +3878,31 @@ Stay focused and good luck with the rest!
     group: "4",
     lab: "http",
     title: "Métodos HTTP y Acciones REST",
-    skill: "Relacionaste los métodos HTTP con consultar, crear, actualizar y borrar clases.",
+    skill: "Relacionaste los métodos HTTP con consultar, hacer, cambiar y cancelar pedidos de materiales.",
     description: "Relaciona los verbos HTTP principales con las operaciones CRUD de base de datos.",
     isMatchPairs: true,
     question: {
-      previewCode: "function ClienteMetodosApiRest() {\n  const [metodo, setMetodo] = React.useState('GET');\n  const respuestas = {\n    GET: { estado: '200 OK', cuerpo: '[{ id: 1, nombre: \"Clase de Arte\" }]' },\n    POST: { estado: '201 Created', cuerpo: '{ exito: true, id: 2 }' },\n    DELETE: { estado: '204 No Content', cuerpo: '(Recurso eliminado)' }\n  };\n  return (\n    <div style={{ padding: '6px 4px', fontFamily: 'system-ui, sans-serif' }}>\n      <div style={{ display: 'flex', gap: 5, marginBottom: 6 }}>\n        {['GET', 'POST', 'DELETE'].map(m => (\n          <button key={m} onClick={() => setMetodo(m)} style={{ flex: 1, border: 0, borderRadius: 5, padding: '4px', fontSize: 11, fontWeight: 700, cursor: 'pointer', background: metodo === m ? '#0f172a' : '#e2e8f0', color: metodo === m ? '#38bdf8' : '#334155' }}>{m} /api/clases</button>\n        ))}\n      </div>\n      <div style={{ background: '#0f172a', color: '#f8fafc', padding: '6px 10px', borderRadius: 7, fontFamily: 'monospace', fontSize: 11, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>\n        <span>{respuestas[metodo].cuerpo}</span>\n        <span style={{ color: '#10b981', fontWeight: 700 }}>{respuestas[metodo].estado}</span>\n      </div>\n    </div>\n  );\n}",
-      questionText: "La API de la oficina de la escuela lista clases, agrega una clase, edita una y elimina una. Relaciona cada método de solicitud HTTP con su función principal en la API:",
+      previewCode: "function ClienteMetodosApiRest() {\n  const [metodo, setMetodo] = React.useState('GET');\n  const respuestas = {\n    GET: { estado: '200 OK', cuerpo: '[{ id: 1, nombre: \"Concreto\" }]' },\n    POST: { estado: '201 Created', cuerpo: '{ exito: true, id: 2 }' },\n    DELETE: { estado: '204 No Content', cuerpo: '(Recurso eliminado)' }\n  };\n  return (\n    <div style={{ padding: '6px 4px', fontFamily: 'system-ui, sans-serif' }}>\n      <div style={{ display: 'flex', gap: 5, marginBottom: 6 }}>\n        {['GET', 'POST', 'DELETE'].map(m => (\n          <button key={m} onClick={() => setMetodo(m)} style={{ flex: 1, border: 0, borderRadius: 5, padding: '4px', fontSize: 11, fontWeight: 700, cursor: 'pointer', background: metodo === m ? '#0f172a' : '#e2e8f0', color: metodo === m ? '#38bdf8' : '#334155' }}>{m} /api/pedidos</button>\n        ))}\n      </div>\n      <div style={{ background: '#0f172a', color: '#f8fafc', padding: '6px 10px', borderRadius: 7, fontFamily: 'monospace', fontSize: 11, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>\n        <span>{respuestas[metodo].cuerpo}</span>\n        <span style={{ color: '#10b981', fontWeight: 700 }}>{respuestas[metodo].estado}</span>\n      </div>\n    </div>\n  );\n}",
+      questionText: "El equipo pide los materiales de la oficina con la API del proveedor. Puede consultar pedidos, hacer uno, cambiarlo o cancelarlo. Relaciona cada método de solicitud HTTP con su función principal en la API:",
       pairs: [{
-        left: "GET",
+        left: "`GET`",
         right: "Recuperar datos o leer recursos desde el servidor"
       }, {
-        left: "POST",
+        left: "`POST`",
         right: "Crear un nuevo recurso con un cuerpo de solicitud"
       }, {
-        left: "PUT / PATCH",
+        left: "`PUT` / `PATCH`",
         right: "Actualizar o modificar un recurso existente"
       }, {
-        left: "DELETE",
+        left: "`DELETE`",
         right: "Eliminar un recurso especificado de la base de datos"
       }],
       choices: ["Recuperar datos o leer recursos desde el servidor", "Crear un nuevo recurso con un cuerpo de solicitud", "Actualizar o modificar un recurso existente", "Eliminar un recurso especificado de la base de datos"],
       answer: {
-        GET: "Recuperar datos o leer recursos desde el servidor",
-        POST: "Crear un nuevo recurso con un cuerpo de solicitud",
-        "PUT / PATCH": "Actualizar o modificar un recurso existente",
-        DELETE: "Eliminar un recurso especificado de la base de datos"
+        "`GET`": "Recuperar datos o leer recursos desde el servidor",
+        "`POST`": "Crear un nuevo recurso con un cuerpo de solicitud",
+        "`PUT` / `PATCH`": "Actualizar o modificar un recurso existente",
+        "`DELETE`": "Eliminar un recurso especificado de la base de datos"
       }
     }
   }, {
@@ -3920,24 +3920,24 @@ Stay focused and good luck with the rest!
     group: "4",
     gameKey: "asyncIO",
     title: "JavaScript Asíncrono y el Event Loop",
-    skill: "Explicaste cómo Node.js atiende otra solicitud mientras espera a la base de datos.",
+    skill: "Explicaste cómo Node.js sigue trabajando mientras espera a la red o a una base de datos.",
     description: "Comprende la E/S sin bloqueo y cómo se resuelven las promesas en JavaScript.",
     isMultipleChoice: true,
     question: {
-      questionText: "Mientras la lista de clases de un estudiante se carga desde la base de datos, el servidor de la escuela sigue atendiendo a otros estudiantes. ¿Por qué Node.js utiliza E/S asíncrona y sin bloqueo para operaciones de red y base de datos?",
+      questionText: "Mientras Helo vuela por la siguiente pared, Mason sigue colocando la que ya está aquí. Node.js espera de una forma parecida. ¿Por qué utiliza E/S asíncrona y sin bloqueo para operaciones de red y base de datos?",
       options: ["Permite que JavaScript continúe trabajando mientras el entorno espera la E/S y después encola el callback o la continuación de la promesa.", "Hace que todas las operaciones de base de datos terminen al mismo tiempo y en cualquier orden.", "Garantiza que las solicitudes de red nunca fallen ni agoten su tiempo.", "Mueve cada función de JavaScript a su propio proceso del sistema operativo."],
       answer: "Permite que JavaScript continúe trabajando mientras el entorno espera la E/S y después encola el callback o la continuación de la promesa."
     }
   }, {
     group: "4",
     title: "Consumo de Promesas con Async / Await",
-    skill: "Comprobaste el estado de la respuesta antes de leer y devolver los datos del estudiante.",
+    skill: "Comprobaste el estado de la respuesta antes de leer y devolver los datos de la pieza.",
     description: "Ordena las líneas para obtener y parsear datos JSON de un endpoint de forma asíncrona.",
     isParsonsProblem: true,
     question: {
-      questionText: "Ordena las líneas en una función asíncrona completa que obtiene el registro de un estudiante:",
-      lines: ["async function getEstudiante(id) {", "  const res = await fetch(`/estudiantes/${id}`);", "  if (!res.ok) throw new Error('Error');", "  const data = await res.json();", "  return data;", "}"],
-      answer: ["async function getEstudiante(id) {", "  const res = await fetch(`/estudiantes/${id}`);", "  if (!res.ok) throw new Error('Error');", "  const data = await res.json();", "  return data;", "}"]
+      questionText: "El techo de la oficina llega del proveedor, pieza por pieza. Ordena las líneas en una función asíncrona completa que obtiene una pieza:",
+      lines: ["async function getPieza(id) {", "  const res = await fetch(`/piezas/${id}`);", "  if (!res.ok) throw new Error('Error');", "  const data = await res.json();", "  return data;", "}"],
+      answer: ["async function getPieza(id) {", "  const res = await fetch(`/piezas/${id}`);", "  if (!res.ok) throw new Error('Error');", "  const data = await res.json();", "  return data;", "}"]
     }
   }, {
     group: "4",
@@ -3948,7 +3948,7 @@ Stay focused and good luck with the rest!
     isCode: true,
     question: {
       questionText: "El monitor de disponibilidad de la escuela consulta `/api/health` cada minuto para saber si el servidor está activo. Escribe una función `registrarRutaSalud(app)` que registre una ruta GET en `/api/health` respondiendo con status 200 y JSON `{ status: 'healthy' }`:",
-      starterCode: "function registrarRutaSalud(app) {\n  // Registra GET /api/health y devuelve la respuesta solicitada.\n}",
+      starterCode: "function registrarRutaSalud(app) {\n  // Registra GET /api/health y\n  // devuelve la respuesta solicitada.\n}",
       answer: "function registrarRutaSalud(app) {\n  app.get('/api/health', (req, res) => {\n    res.status(200).json({\n      status: 'healthy'\n    });\n  });\n}",
       tests: ["Registra GET /api/health", "Responde con status 200 y JSON correcto"]
     }
@@ -3993,14 +3993,14 @@ Stay focused and good luck with the rest!
     group: "4",
     gameKey: "async",
     title: "Refactorizando Callbacks Anidados a Async/Await",
-    skill: "Sustituiste las funciones anidadas por await y devolviste al estudiante desde una función asíncrona.",
+    skill: "Sustituiste las funciones anidadas por await y devolviste la ventana desde una función asíncrona.",
     description: "Refactoriza callbacks a una función asíncrona moderna con async/await.",
     isRefactoringChallenge: true,
     question: {
-      questionText: "Refactoriza la búsqueda de estudiantes basada en callbacks a una función moderna con `async`/`await`:",
-      starterCode: "function obtenerEstudiante(id, callback) {\n  db.find(id, (err, estudiante) => {\n    if (err) return callback(err);\n    callback(null, estudiante);\n  });\n}",
-      answer: "async function obtenerEstudiante(id) {\n  const estudiante = await db.find(id);\n  return estudiante;\n}",
-      tests: ["Utiliza la sintaxis async/await", "Devuelve directamente el objeto estudiante resuelto"]
+      questionText: "El equipo necesita la ventana de la oficina del catálogo de piezas. Refactoriza la búsqueda basada en callbacks a una función moderna con `async`/`await`:",
+      starterCode: "function obtenerVentana(id, callback) {\n  piezas.find(id, (err, pieza) => {\n    if (err) return callback(err);\n    callback(null, pieza);\n  });\n}",
+      answer: "async function obtenerVentana(id) {\n  const pieza = await piezas.find(id);\n  return pieza;\n}",
+      tests: ["Utiliza la sintaxis async/await", "Devuelve directamente la pieza resuelta"]
     }
   }, {
     group: "4",
@@ -4023,8 +4023,8 @@ Stay focused and good luck with the rest!
     question: {
       previewCode: "function SimuladorConsultasEnVivo() {\n  const [club, setRol] = React.useState('arte');\n  const estudiantes = [\n    { id: 1, nombre: 'Maya', club: 'arte' },\n    { id: 2, nombre: 'Sam', club: 'musica' },\n    { id: 3, nombre: 'Lena', club: 'arte' }\n  ];\n  const resultados = estudiantes.filter(u => u.club === club);\n\n  return (\n    <div style={{ padding: '6px 8px', fontFamily: 'system-ui, sans-serif' }}>\n      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>\n        <span style={{ fontSize: 11.5, fontWeight: 700, color: '#334155' }}>Consulta Parametrizada por Club:</span>\n        <div style={{ display: 'flex', gap: 4 }}>\n          {['arte', 'musica'].map(r => (\n            <button key={r} onClick={() => setRol(r)} style={{ border: 0, borderRadius: 5, padding: '3px 8px', background: club === r ? '#ec4899' : '#e2e8f0', color: club === r ? 'white' : '#334155', fontSize: 11, cursor: 'pointer', fontWeight: 600 }}>{r}</button>\n          ))}\n        </div>\n      </div>\n      <div style={{ padding: '5px 8px', background: '#0f172a', color: '#38bdf8', borderRadius: 6, fontFamily: 'monospace', fontSize: 11, display: 'flex', justifyContent: 'space-between' }}>\n        <span>WHERE club = $1 [{club}]</span>\n        <span style={{ color: '#10b981' }}>{resultados.length} encontrados</span>\n      </div>\n    </div>\n  );\n}",
       questionText: "La oficina busca a un estudiante por el correo escrito en un formulario. ¿Qué implementación utiliza parámetros seguros para prevenir ataques de inyección SQL?",
-      options: ["const resultado = await db.query('SELECT * FROM estudiantes WHERE correo = $1', [correo]);", "const resultado = await db.query(`SELECT * FROM estudiantes WHERE correo = '${correo}'`);", "const resultado = await db.query('SELECT * FROM estudiantes WHERE correo = ' + correo);", "const resultado = await db.query(eval(`SELECT * FROM estudiantes WHERE correo = ${correo}`));"],
-      answer: "const resultado = await db.query('SELECT * FROM estudiantes WHERE correo = $1', [correo]);"
+      options: ["const resultado = await db.query(\n  'SELECT * FROM estudiantes WHERE correo = $1',\n  [correo]\n);", "const resultado = await db.query(\n  `SELECT * FROM estudiantes WHERE correo = '${correo}'`\n);", "const resultado = await db.query(\n  'SELECT * FROM estudiantes WHERE correo = ' + correo\n);", "const resultado = await db.query(\n  eval(`SELECT * FROM estudiantes WHERE correo = ${correo}`)\n);"],
+      answer: "const resultado = await db.query(\n  'SELECT * FROM estudiantes WHERE correo = $1',\n  [correo]\n);"
     }
   }, {
     group: "4",
@@ -4034,9 +4034,9 @@ Stay focused and good luck with the rest!
     description: "Ordena los pasos del ciclo de vida de autenticación basada en tokens.",
     isSelectOrder: true,
     question: {
-      questionText: "Un estudiante inicia sesión en la app de la escuela y luego consulta sus calificaciones. Ordena los pasos cronológicos de este flujo de autenticación basado en tokens:",
-      options: ["El cliente envía las credenciales a /auth/login", "El servidor valida las credenciales y firma un JWT", "El cliente almacena el token en memoria o almacenamiento seguro", "El cliente envía el token en el encabezado Authorization Bearer en las solicitudes API"],
-      answer: ["El cliente envía las credenciales a /auth/login", "El servidor valida las credenciales y firma un JWT", "El cliente almacena el token en memoria o almacenamiento seguro", "El cliente envía el token en el encabezado Authorization Bearer en las solicitudes API"]
+      questionText: "Un estudiante inicia sesión en la app de la escuela y luego consulta su horario. Ordena los pasos cronológicos de este flujo de autenticación basado en tokens:",
+      options: ["El cliente envía las credenciales a `/auth/login`", "El servidor valida las credenciales y firma un JWT", "El cliente almacena el token en memoria o almacenamiento seguro", "El cliente envía el token en el encabezado Authorization Bearer en las solicitudes API"],
+      answer: ["El cliente envía las credenciales a `/auth/login`", "El servidor valida las credenciales y firma un JWT", "El cliente almacena el token en memoria o almacenamiento seguro", "El cliente envía el token en el encabezado Authorization Bearer en las solicitudes API"]
     }
   }, {
     showPreview: true,
@@ -4114,7 +4114,7 @@ Stay focused and good luck with the rest!
     isMultipleAnswerChoice: true,
     question: {
       questionText: "La API de la oficina de la escuela guarda contraseñas y calificaciones de estudiantes. Selecciona todas las mejores prácticas de seguridad para servidores API:",
-      options: ["Sanitizar y validar toda la entrada entrante del usuario", "Implementar limitación de tasa para prevenir ataques de fuerza bruta", "Almacenar contraseñas usando hashes criptográficos con sal (p. ej. bcrypt)", "Usar HTTPS / TLS para cifrar todo el tráfico en tránsito", "Exponer credenciales de base de datos directamente en paquetes del cliente", "Deshabilitar comprobaciones CORS para todos los dominios con comodín *"],
+      options: ["Sanitizar y validar toda la entrada entrante del usuario", "Implementar limitación de tasa para prevenir ataques de fuerza bruta", "Almacenar contraseñas usando hashes criptográficos con sal (p. ej. bcrypt)", "Usar HTTPS / TLS para cifrar todo el tráfico en tránsito", "Exponer credenciales de base de datos directamente en paquetes del cliente", "Deshabilitar comprobaciones CORS para todos los dominios con comodín `*`"],
       answer: ["Sanitizar y validar toda la entrada entrante del usuario", "Implementar limitación de tasa para prevenir ataques de fuerza bruta", "Almacenar contraseñas usando hashes criptográficos con sal (p. ej. bcrypt)", "Usar HTTPS / TLS para cifrar todo el tráfico en tránsito"]
     }
   }, {
@@ -4126,19 +4126,19 @@ Stay focused and good luck with the rest!
     isRelevantLine: true,
     question: {
       questionText: "Si la base de datos falla, `/api/estudiantes` debe responder con un error en lugar de tumbar el servidor de la escuela. Selecciona la línea donde el bloque catch intercepta errores para evitar caídas del servidor:",
-      code: "app.get('/api/estudiantes', async (req, res) => {\n  try {\n    const estudiantes = await db.query('SELECT * FROM estudiantes');\n    res.json(estudiantes);\n  } catch (error) {\n    res.status(500).json({ error: 'Error en la base de datos' });\n  }\n});",
-      answer: 5
+      code: "app.get('/api/estudiantes', async (req, res) => {\n  try {\n    const estudiantes = await db.query(\n      'SELECT * FROM estudiantes'\n    );\n    res.json(estudiantes);\n  } catch (error) {\n    res.status(500).json({\n      error: 'Error en la base de datos'\n    });\n  }\n});",
+      answer: 7
     }
   }, {
     group: "4",
     title: "Seguimiento de Código: Orden de Ejecución Asíncrona",
-    skill: "Seguiste los mensajes síncronos, la microtarea de la promesa y el temporizador en el orden 1, 4, 3, 2.",
-    description: "Rastrea microtareas asíncronas vs salidas síncronas en Node.js.",
+    skill: "Seguiste las llamadas síncronas, la microtarea de la promesa y el temporizador. Los paneles se cierran en el orden 1, 4, 3, 2.",
+    description: "Rastrea microtareas asíncronas y llamadas síncronas en Node.js.",
     isCodeTracing: true,
     traceKey: "queue",
     question: {
-      questionText: "El control de la puerta registra el número de cada panel al cerrarse. Predice el orden de los mensajes de la consola.",
-      code: "console.log('1');\nsetTimeout(() => console.log('2'), 0);\nPromise.resolve().then(() => console.log('3'));\nconsole.log('4');",
+      questionText: "La puerta tiene cuatro paneles y `cerrarPanel` cierra uno a la vez. Predice en qué orden se cierran:",
+      code: "cerrarPanel(1);\n\nsetTimeout(() => {\n  cerrarPanel(2);\n}, 0);\n\nPromise.resolve().then(() => {\n  cerrarPanel(3);\n});\n\ncerrarPanel(4);",
       options: ["1, 4, 3, 2", "1, 2, 3, 4", "1, 3, 4, 2", "4, 3, 2, 1"],
       answer: "1, 4, 3, 2"
     }
@@ -4196,7 +4196,7 @@ Stay focused and good luck with the rest!
     isCode: true,
     question: {
       questionText: "Conecta la base de datos de registros de la escuela. Escribe una función `obtenerConfigBD()` que extraiga `DB_HOST` y `DB_PORT` de `process.env` con valores por defecto (`'localhost'` y `5432`):",
-      starterCode: "function obtenerConfigBD() {\n  // Lee DB_HOST y DB_PORT e incluye ambos valores por defecto.\n}",
+      starterCode: "function obtenerConfigBD() {\n  // Lee DB_HOST y DB_PORT e incluye\n  // ambos valores por defecto.\n}",
       answer: "function obtenerConfigBD() {\n  return {\n    host: process.env.DB_HOST || 'localhost',\n    port: Number(process.env.DB_PORT) || 5432\n  };\n}",
       tests: ["Devuelve claves host y port", "Aplica valores por defecto si no existen las variables"]
     }
@@ -4218,9 +4218,9 @@ Stay focused and good luck with the rest!
     description: "Ordena las líneas para crear un commit y sincronizarlo con GitHub.",
     isParsonsProblem: true,
     question: {
-      questionText: "Ordena los comandos cronológicos de Git para preparar, confirmar y subir cambios:",
-      lines: ["git status", "git add .", "git commit -m \"feat: agregar tablero de avisos\"", "git push origin main"],
-      answer: ["git status", "git add .", "git commit -m \"feat: agregar tablero de avisos\"", "git push origin main"]
+      questionText: "El panel solar cuatro se activa cuando su código llega a GitHub. Ordena los comandos cronológicos de Git para preparar, confirmar y subir cambios:",
+      lines: ["git status", "git add .", "git commit -m \"feat: conectar panel solar 4\"", "git push origin main"],
+      answer: ["git status", "git add .", "git commit -m \"feat: conectar panel solar 4\"", "git push origin main"]
     }
   }, {
     group: "5",
@@ -4250,14 +4250,14 @@ Stay focused and good luck with the rest!
     group: "5",
     gameKey: "modular",
     title: "Refactorizando a SDK Modular de Firebase v9",
-    skill: "Pasaste auth y el proveedor a signInWithPopup con la API modular de Firebase.",
+    skill: "Actualizaste el documento de la campana con doc y updateDoc de la API modular de Firebase.",
     description: "Refactoriza llamadas heredadas de Firebase v8 a funciones modulares de v9.",
     isRefactoringChallenge: true,
     question: {
-      questionText: "Permite que los estudiantes inicien sesión en la app de la escuela. Refactoriza la llamada heredada a la sintaxis modular v9 de `signInWithPopup`:",
-      starterCode: "function login(provider) {\n  return firebase.auth().signInWithPopup(provider);\n}",
-      answer: "function login(provider) {\n  return signInWithPopup(auth, provider);\n}",
-      tests: ["Utiliza signInWithPopup(auth, provider)", "Elimina la sintaxis de espacio de nombres heredada"]
+      questionText: "La campana suena cuando cambia su documento de Firestore, pero todavía usa la sintaxis antigua de Firebase. Refactoriza la llamada heredada a `firebase.firestore()` a la sintaxis modular v9:",
+      starterCode: "function tocarCampana() {\n  return firebase\n    .firestore()\n    .doc('escuela/campana')\n    .update({ sonando: true });\n}",
+      answer: "function tocarCampana() {\n  return updateDoc(doc(db, 'escuela/campana'), {\n    sonando: true\n  });\n}",
+      tests: ["Utiliza updateDoc(doc(db, 'escuela/campana'), ...)", "Elimina la sintaxis de espacio de nombres heredada"]
     }
   }, {
     group: "5",
@@ -4304,8 +4304,8 @@ Stay focused and good luck with the rest!
     isCodeCompletion: true,
     question: {
       questionText: "¿Qué regla de seguridad garantiza que los estudiantes con sesión iniciada solo lean y escriban su propio registro?",
-      options: ["match /estudiantes/{estudianteId} {\n  allow read, write: if request.auth != null && request.auth.uid == estudianteId;\n}", "match /estudiantes/{estudianteId} {\n  allow read, write: if true;\n}", "match /estudiantes/{estudianteId} {\n  allow read, write: if request.time > 0;\n}", "match /estudiantes/{estudianteId} {\n  allow read: if false; allow write: if false;\n}"],
-      answer: "match /estudiantes/{estudianteId} {\n  allow read, write: if request.auth != null && request.auth.uid == estudianteId;\n}"
+      options: ["match /estudiantes/{estudianteId} {\n  allow read, write:\n    if request.auth != null &&\n       request.auth.uid == estudianteId;\n}", "match /estudiantes/{estudianteId} {\n  allow read, write: if true;\n}", "match /estudiantes/{estudianteId} {\n  allow read, write:\n    if request.time > 0;\n}", "match /estudiantes/{estudianteId} {\n  allow read: if false;\n  allow write: if false;\n}"],
+      answer: "match /estudiantes/{estudianteId} {\n  allow read, write:\n    if request.auth != null &&\n       request.auth.uid == estudianteId;\n}"
     }
   }, {
     group: "5",
@@ -4350,23 +4350,23 @@ Stay focused and good luck with the rest!
     question: {
       questionText: "Construye el tablero de avisos en su propia rama: relaciona cada comando de flujo de ramas en Git con su operación exacta:",
       pairs: [{
-        left: "git checkout -b tablero-avisos",
+        left: "`git checkout -b tablero-avisos`",
         right: "Crea y cambia a una nueva rama de funcionalidad"
       }, {
-        left: "git merge tablero-avisos",
+        left: "`git merge tablero-avisos`",
         right: "Combina los commits de la rama en la rama actual"
       }, {
-        left: "git branch -d tablero-avisos",
+        left: "`git branch -d tablero-avisos`",
         right: "Elimina una rama local que ya fue fusionada"
       }, {
-        left: "git pull origin main",
+        left: "`git pull origin main`",
         right: "Descarga y combina los \xFAltimos cambios remotos"
       }],
       answer: {
-        "git checkout -b tablero-avisos": "Crea y cambia a una nueva rama de funcionalidad",
-        "git merge tablero-avisos": "Combina los commits de la rama en la rama actual",
-        "git branch -d tablero-avisos": "Elimina una rama local que ya fue fusionada",
-        "git pull origin main": "Descarga y combina los \xFAltimos cambios remotos"
+        "`git checkout -b tablero-avisos`": "Crea y cambia a una nueva rama de funcionalidad",
+        "`git merge tablero-avisos`": "Combina los commits de la rama en la rama actual",
+        "`git branch -d tablero-avisos`": "Elimina una rama local que ya fue fusionada",
+        "`git pull origin main`": "Descarga y combina los \xFAltimos cambios remotos"
       }
     }
   }, {
@@ -4378,7 +4378,7 @@ Stay focused and good luck with the rest!
     isFixBug: true,
     question: {
       questionText: "Corrige el hook `useEffect` para limpiar el escuchador de auth al desmontar:",
-      starterCode: "useEffect(() => {\n  const unsubscribe = onAuthStateChanged(auth, setEstudiante);\n}, []);",
+      starterCode: "useEffect(() => {\n  const unsubscribe = onAuthStateChanged(\n    auth,\n    setEstudiante\n  );\n}, []);",
       answer: "useEffect(() => {\n  const unsubscribe = onAuthStateChanged(auth, setEstudiante);\n  return () => unsubscribe();\n}, []);",
       tests: ["Devuelve función de limpieza () => unsubscribe()", "Evita fugas de memoria al desmontar"]
     }
@@ -4414,8 +4414,8 @@ Stay focused and good luck with the rest!
     isRefactoringChallenge: true,
     question: {
       questionText: "Reúne todas las escrituras en el tablero de avisos de la clase. Refactoriza la escritura en Firestore en una función de servicio `crearAviso` aislada:",
-      starterCode: "function handleGuardar(texto) {\n  addDoc(collection(db, 'avisos'), { texto, fecha: Date.now() });\n}",
-      answer: "export const crearAviso = (texto) => {\n  return addDoc(collection(db, 'avisos'), { texto, fecha: Date.now() });\n};",
+      starterCode: "function handleGuardar(texto) {\n  addDoc(\n    collection(db, 'avisos'),\n    { texto, fecha: Date.now() }\n  );\n}",
+      answer: "export const crearAviso = (texto) => {\n  return addDoc(\n    collection(db, 'avisos'),\n    { texto, fecha: Date.now() }\n  );\n};",
       tests: ["Exporta la función independiente crearAviso", "Devuelve la promesa de addDoc"]
     }
   }, {
@@ -4425,7 +4425,7 @@ Stay focused and good luck with the rest!
     description: "Selecciona las métricas clave para supervisar aplicaciones web en vivo.",
     isMultipleAnswerChoice: true,
     question: {
-      questionText: "La app de la escuela está en producción y quieres una alerta antes de que los estudiantes sufran errores o páginas lentas. Selecciona todas las métricas y herramientas vitales para monitorear aplicaciones web en producción:",
+      questionText: "La app de la escuela se publica el día de apertura y quieres una alerta antes de que alguien encuentre errores o páginas lentas. Selecciona todas las métricas y herramientas vitales para monitorear aplicaciones web en producción:",
       options: ["Rastreo de errores en tiempo real en el cliente JS (p. ej. Sentry)", "Latencia de API y percentiles de tiempo de respuesta (p95 / p99)", "Core Web Vitals y Largest Contentful Paint (LCP)", "Cuotas de lectura/escritura en base de datos y tiempos de consulta", "Temperatura física de la pantalla del usuario"],
       answer: ["Rastreo de errores en tiempo real en el cliente JS (p. ej. Sentry)", "Latencia de API y percentiles de tiempo de respuesta (p95 / p99)", "Core Web Vitals y Largest Contentful Paint (LCP)", "Cuotas de lectura/escritura en base de datos y tiempos de consulta"]
     }
@@ -4438,7 +4438,7 @@ Stay focused and good luck with the rest!
     traceKey: "owner",
     question: {
       questionText: "¿Puede este docente editar las calificaciones? Predice el resultado de autorización después de comprobar autenticación, verificación y propiedad de las calificaciones:",
-      code: "const docente = { uid: 't1', verificado: true };\nconst propietarioCalificaciones = 't1';\nconst puedeEditar = Boolean(\n  docente &&\n  docente.verificado &&\n  docente.uid === propietarioCalificaciones\n);\nconsole.log(puedeEditar ? 'Edición permitida' : 'Edición bloqueada');",
+      code: "const docente = { uid: 't1', verificado: true };\nconst propietarioCalificaciones = 't1';\nconst puedeEditar = Boolean(\n  docente &&\n  docente.verificado &&\n  docente.uid === propietarioCalificaciones\n);\nconsole.log(\n  puedeEditar ? 'Edición permitida' : 'Edición bloqueada'\n);",
       options: ["Edición permitida", "Edición bloqueada", "Invitado - false", "undefined"],
       answer: "Edición permitida"
     }

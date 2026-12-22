@@ -1,6 +1,7 @@
 import React, { useMemo } from "react";
 import LiveReactEditorModal from "../LiveCodeEditor/LiveCodeEditor.jsx";
 import { themeExample } from "./exampleTheme.js";
+import "../Code/code.css";
 import "./playExample.css";
 
 // A live widget for the lesson's idea, shown under the question (and in the

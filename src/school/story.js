@@ -15,54 +15,38 @@ export const fill = (text, vars = {}) =>
     return key === lower ? value : cap(value);
   });
 
-export const CREW = {
-  sprout: { name: "Sprout", role: { en: "Your robot", es: "Tu robot" } },
-  hoist: { name: "Hoist", role: { en: "Frame crew · logic", es: "Estructura · lógica" } },
-  stencil: { name: "Stencil", role: { en: "Room printer · objects", es: "Impresora de aulas · objetos" } },
-  pixel: { name: "Pixel", role: { en: "Painter · HTML, CSS, React", es: "Pintor · HTML, CSS, React" } },
-  relay: { name: "Relay", role: { en: "Messenger · servers and security", es: "Mensajero · servidores y seguridad" } },
-  volt: { name: "Volt", role: { en: "Power · cloud and shipping", es: "Energía · nube y lanzamiento" } },
-};
-
 export const WINGS = {
   introduction: {
-    crew: "sprout",
     numeral: "",
     name: { en: "The Empty Lot", es: "El terreno vacío" },
     subject: { en: "Where it all starts", es: "Donde todo empieza" },
   },
   tutorial: {
-    crew: "sprout",
     numeral: "0",
-    name: { en: "The Workshop", es: "El Taller" },
+    name: { en: "The Tutorial Workshop", es: "El Taller Tutorial" },
     subject: { en: "Learn your tools", es: "Aprende tus herramientas" },
   },
   1: {
-    crew: "hoist",
     numeral: "1",
     name: { en: "The Frame", es: "La Estructura" },
     subject: { en: "Values, functions, logic and loops", es: "Valores, funciones, lógica y bucles" },
   },
   2: {
-    crew: "stencil",
     numeral: "2",
     name: { en: "The Classrooms", es: "Las Aulas" },
     subject: { en: "Objects and classes", es: "Objetos y clases" },
   },
   3: {
-    crew: "pixel",
     numeral: "3",
     name: { en: "The Face", es: "La Fachada" },
     subject: { en: "HTML, CSS and React", es: "HTML, CSS y React" },
   },
   4: {
-    crew: "relay",
     numeral: "4",
     name: { en: "The Office and the Gate", es: "La Oficina y la Puerta" },
     subject: { en: "Servers, data and security", es: "Servidores, datos y seguridad" },
   },
   5: {
-    crew: "volt",
     numeral: "5",
     name: { en: "Opening Day", es: "Día de Apertura" },
     subject: { en: "Firebase, Git and shipping", es: "Firebase, Git y lanzamiento" },
@@ -98,227 +82,190 @@ export const PROLOGUE = [
   },
 ];
 
-// Three sketched panels open every wing.
+// Sprout opens every chapter with where the school stands and what is next.
+export const OPENERS = {
+  tutorial: {
+    en: "Every crew needs a workshop, so we’ll build ours first. You’ll try out each tool while the walls go up.",
+    es: "Todo equipo necesita un taller, así que primero construiremos el nuestro. Probarás cada herramienta mientras suben las paredes.",
+  },
+  1: {
+    en: "The workshop is up, so now we start on the school. The frame comes first. It will only stand if every measurement and every decision in your code is right.",
+    es: "El taller está listo, así que empezamos con la escuela. Primero va la estructura. Solo aguantará si cada medida y cada decisión de tu código es correcta.",
+  },
+  2: {
+    en: "The frame is up. Next we need eight classrooms, and instead of planning each one from scratch, we’ll write one class and build every room from it.",
+    es: "La estructura está lista. Ahora necesitamos ocho aulas, y en vez de planear cada una desde cero, escribiremos una sola clase para construirlas todas.",
+  },
+  3: {
+    en: "The rooms are in, so now we can build the front of the school along with the website families will use to browse classes and sign up.",
+    es: "Las aulas están listas, así que ahora construiremos la fachada de la escuela y el sitio web donde las familias verán las clases y podrán inscribirse.",
+  },
+  4: {
+    en: "Families can see the school now, so they’ll want to sign up. We need an office that answers requests, keeps records safe and only opens the gate for the right badge.",
+    es: "Las familias ya pueden ver la escuela y querrán inscribirse. Necesitamos una oficina que responda peticiones, cuide los registros y solo abra la puerta con la credencial correcta.",
+  },
+  5: {
+    en: "The first class is signed up and opening day is close. We’ll put the app online, hang the bell and finish the yard. Then we open the doors.",
+    es: "La primera clase ya está inscrita y se acerca el día de apertura. Pondremos la app en línea, colgaremos la campana y terminaremos el patio. Después, abrimos las puertas.",
+  },
+};
+
+// Three key material highlights open every chapter overview.
 export const STORYBOARDS = {
   tutorial: [
-    { en: "Every builder starts in a workshop.", es: "Todo constructor empieza en un taller." },
     {
-      en: "Paver lays the floor. Helo lifts the walls. You’ll give them their instructions.",
-      es: "Paver pone el piso. Helo levanta las paredes. Tú les darás las instrucciones.",
+      title: { en: "Reading & tracing code", es: "Leer y seguir código" },
+      en: "Try multiple-choice, matching pairs, ordering steps, and predicting what a snippet outputs before it runs.",
+      es: "Prueba preguntas de opción múltiple, emparejar pares, ordenar pasos y predecir qué imprime un fragmento de código.",
     },
-    { en: "First up: our own workshop.", es: "Primero: nuestro propio taller." },
+    {
+      title: { en: "Writing & fixing code", es: "Escribir y corregir código" },
+      en: "Practice filling in blanks, arranging code lines in order, fixing bugs, refactoring, and running terminal commands.",
+      es: "Practica completar espacios, ordenar líneas de código, corregir errores, refactorizar y ejecutar comandos en la terminal.",
+    },
+    {
+      title: { en: "Open responses & projects", es: "Respuestas abiertas y proyectos" },
+      en: "Get used to explaining concepts in your own words and completing the end-of-chapter app-building prompts.",
+      es: "Acostúmbrate a explicar conceptos con tus palabras y a completar los ejercicios de creación de apps al cierre de cada capítulo.",
+    },
   ],
   1: [
-    { en: "Meet Hoist. Hoist lifts beams and thinks in if/else.", es: "Te presento a Hoist. Levanta vigas y piensa en if/else." },
     {
-      en: "Values, functions, conditions and loops are the frame every program stands on.",
-      es: "Valores, funciones, condiciones y bucles son la estructura sobre la que se sostiene todo programa.",
+      title: { en: "Data types & functions", es: "Tipos de datos y funciones" },
+      en: "Work with core data types, write regular and arrow functions, and separate return values from console output.",
+      es: "Trabaja con tipos de datos básicos, escribe funciones regulares y de flecha, y distingue valores de retorno de la salida en consola.",
     },
-    { en: "No frame, no school. Let's raise it.", es: "Sin estructura no hay escuela. Levantémosla." },
+    {
+      title: { en: "Conditions & control flow", es: "Condiciones y control de flujo" },
+      en: "Combine comparison and logical operators, truthy/falsy rules, if-else trees, and guard clauses without off-by-one bugs.",
+      es: "Combina operadores lógicos y de comparación, valores truthy/falsy, árboles if-else y cláusulas de guarda evitando errores por uno.",
+    },
+    {
+      title: { en: "Loops, arrays & strings", es: "Bucles, arreglos y texto" },
+      en: "Trace for and for...of loops, stop infinite loops and accidental array mutations, and refactor strings with template literals.",
+      es: "Sigue bucles for y for...of, evita ciclos infinitos y mutaciones en arreglos, y refactoriza texto usando template literals.",
+    },
   ],
   2: [
-    { en: "Meet Stencil. It prints whole rooms from one blueprint.", es: "Te presento a Stencil. Imprime aulas enteras con un solo plano." },
     {
-      en: "A class is the blueprint. Each object is a room made from it.",
-      es: "Una clase es el plano. Cada objeto es un aula hecha con él.",
+      title: { en: "Objects & property access", es: "Objetos y acceso a propiedades" },
+      en: "Build objects with literals and factory functions, extract fields via destructuring, and read nested keys with optional chaining.",
+      es: "Crea objetos con literales y funciones fábrica, extrae campos con desestructuración y lee claves anidadas con optional chaining.",
     },
-    { en: "Eight rooms to fill. Let's print them.", es: "Ocho aulas por llenar. Vamos a imprimirlas." },
+    {
+      title: { en: "Classes, new & inheritance", es: "Clases, new y herencia" },
+      en: "Write constructors and methods, instantiate with new, extend parent classes with super, and keep method context intact.",
+      es: "Escribe constructores y métodos, crea instancias con new, hereda con extends y super, y cuida el contexto de this en métodos.",
+    },
+    {
+      title: { en: "Immutability & object arrays", es: "Inmutabilidad y arreglos de objetos" },
+      en: "Copy objects with spread instead of mutating shared references, and transform or filter lists of objects safely.",
+      es: "Copia objetos con spread en lugar de mutar referencias compartidas, y transforma o filtra listas de objetos de forma segura.",
+    },
   ],
   3: [
-    { en: "Meet Pixel. Pixel paints, hangs windows and re-renders anything that changes.", es: "Te presento a Pixel. Pinta, pone ventanas y vuelve a renderizar todo lo que cambia." },
     {
-      en: "Students need a page to find their classes. Build it with HTML, style it with CSS and make it interactive with React.",
-      es: "Los estudiantes necesitan una página para buscar clases. Créala con HTML, dale estilo con CSS y hazla interactiva con React.",
+      title: { en: "Semantic HTML & CSS layout", es: "HTML semántico y diseño CSS" },
+      en: "Use semantic markup, accessible buttons, and image alt text, then handle spacing, fluid sizing, and Flexbox layouts.",
+      es: "Usa marcado semántico, botones accesibles y texto alternativo, y maneja espaciado, tamaños fluidos y diseños con Flexbox.",
     },
-    { en: "Let’s try it in the classroom.", es: "Vamos a probarla en el aula." },
+    {
+      title: { en: "Components, props & state", es: "Componentes, props y estado" },
+      en: "Build JSX components with useState, controlled inputs, conditional rendering, keyed lists, and state lifted to shared parents.",
+      es: "Crea componentes JSX con useState, entradas controladas, renderizado condicional, listas con keys y estado elevado al padre común.",
+    },
+    {
+      title: { en: "Effects, cleanup & custom hooks", es: "Efectos, limpieza y custom hooks" },
+      en: "Fetch async data in useEffect with accurate dependencies, avoid stale state or render loops, clean up timers, and reuse logic in hooks.",
+      es: "Carga datos en useEffect con dependencias precisas, evita estado obsoleto o ciclos de renderizado, limpia temporizadores y extrae custom hooks.",
+    },
   ],
   4: [
-    { en: "Meet Relay. Relay carries every message and checks every badge.", es: "Te presento a Relay. Lleva cada mensaje y revisa cada credencial." },
     {
-      en: "Requests come in, answers go out, data is kept safe, and only the right badges get through the gate.",
-      es: "Entran peticiones, salen respuestas, los datos se guardan seguros y solo las credenciales correctas cruzan la puerta.",
+      title: { en: "HTTP routes & async/await", es: "Rutas HTTP y async/await" },
+      en: "Handle REST methods, JSON request bodies, and error status codes while writing clean async/await handlers and testing with curl.",
+      es: "Maneja métodos REST, cuerpos JSON y códigos de error escribiendo manejadores async/await limpios y probando rutas con curl.",
     },
-    { en: "Let’s check who can see the school records.", es: "Veamos quién puede consultar los expedientes." },
+    {
+      title: { en: "Databases & safe queries", es: "Bases de datos y consultas seguras" },
+      en: "Weigh SQL against NoSQL, model relationships between tables or documents, and write queries that guard against injection.",
+      es: "Compara SQL y NoSQL, modela relaciones entre tablas o documentos, y escribe consultas protegidas contra inyección.",
+    },
+    {
+      title: { en: "Middleware, JWT & API security", es: "Middleware, JWT y seguridad" },
+      en: "Trace Express middleware order, verify JWTs with environment secrets, set allowed CORS origins, and apply rate limiting.",
+      es: "Sigue el orden del middleware en Express, verifica JWT con secretos de entorno, configura orígenes CORS y aplica rate limiting.",
+    },
   ],
   5: [
-    { en: "Meet Volt. Volt plugs the school into the cloud.", es: "Te presento a Volt. Conecta la escuela a la nube." },
     {
-      en: "Protect student records, publish the school app and keep watch for slow pages and crashes.",
-      es: "Protege los expedientes, publica la app escolar y vigila si hay páginas lentas o fallos.",
+      title: { en: "Firebase SDK & live listeners", es: "Firebase SDK y escuchas en vivo" },
+      en: "Move modular Firebase v9 calls into a service layer, subscribe to auth and Firestore updates, and unsubscribe on unmount.",
+      es: "Organiza llamadas modulares de Firebase v9 en una capa de servicios, suscríbete a auth y Firestore, y cancela escuchas al desmontar.",
     },
-    { en: "Opening day is close. Let's finish.", es: "El día de apertura está cerca. Terminemos." },
+    {
+      title: { en: "Security rules & secrets", es: "Reglas de seguridad y secretos" },
+      en: "Keep server secrets separate from public client env vars, enforce user ownership in Firestore rules, and catch auth popup errors.",
+      es: "Separa los secretos del servidor de las variables públicas del cliente, valida permisos en reglas de Firestore y captura errores de acceso.",
+    },
+    {
+      title: { en: "Git, CI/CD & monitoring", es: "Git, CI/CD y monitoreo" },
+      en: "Clone, branch, and merge cleanly in Git, run local dev servers, follow automated CI/CD deploy stages, and track latency and crashes.",
+      es: "Clona, crea ramas y fusiona en Git, corre servidores locales, sigue etapas de despliegue CI/CD y monitorea latencia y fallos.",
+    },
   ],
 };
 
-// What each crew member says when you arrive at a job.
-const BRIEFS = {
+// What each robot says in the 2D sketch when its part is finished. The
+// briefings are written job by job in jobs.js.
+const DONE = {
   sprout: {
-    en: [
-      "Our workshop needs {part}. This tool comes first.",
-      "Next for the workshop: {part}. Let's learn this tool.",
-      "Every tool you learn here gets used on the big school. {Part} is next.",
-      "Up next: {part}. I'll hold the plans.",
-      "You're getting good at this. {Part} is waiting.",
-    ],
-    es: [
-      "Nuestro taller necesita {part}. Primero, esta herramienta.",
-      "Lo siguiente del taller: {part}. Aprendamos esta herramienta.",
-      "Cada herramienta que aprendas aquí servirá en la escuela grande. Sigue {part}.",
-      "Ahora sigue: {part}. Yo sostengo los planos.",
-      "Cada vez lo haces mejor. Nos espera {part}.",
-    ],
+    en: ["Look what we made! Thank you for building it with us.", "You did that. The school is a little bigger now."],
+    es: ["¡Mira lo que hicimos! Gracias por construirlo con nosotros.", "Eso lo hiciste tú. La escuela ya es un poco más grande."],
   },
-  hoist: {
-    en: [
-      "Steady. {Part} rests on logic like this.",
-      "I'll lift {part} as soon as your code holds.",
-      "A frame is only as strong as its weakest beam. Let's check this one: {part}.",
-      "{Part} next. Measure twice, code once.",
-      "Get this right and {part} swings into place.",
-    ],
-    es: [
-      "Firme. {Part} se apoya en lógica como esta.",
-      "Levantaré {part} en cuanto tu código aguante.",
-      "Una estructura es tan fuerte como su viga más débil. Revisemos esta: {part}.",
-      "Sigue {part}. Mide dos veces, programa una.",
-      "Si esto sale bien, {part} queda en su lugar.",
-    ],
+  P: {
+    en: ["Flat, level and dry. You can walk on it.", "Rolled smooth. Next stretch!"],
+    es: ["Plano, nivelado y seco. Ya puedes pisarlo.", "Bien aplanado. ¡Al siguiente tramo!"],
   },
-  stencil: {
-    en: [
-      "One blueprint, many rooms. {Part} comes from this one.",
-      "I print exactly what the class describes. Describe {part} well.",
-      "{Part}: an object with a purpose. Let's shape it.",
-      "Stamp it right and {part} appears.",
-      "Same template, new instance: {part}.",
-    ],
-    es: [
-      "Un plano, muchas aulas. {Part} sale de este.",
-      "Imprimo exactamente lo que describe la clase. Describe bien {part}.",
-      "{Part}: un objeto con una tarea. Démosle forma.",
-      "Si lo estampamos bien, aparece {part}.",
-      "Misma plantilla, nueva instancia: {part}.",
-    ],
+  H: {
+    en: ["Down it goes, soft as a leaf.", "Load's off the hook. That one was heavy.", "There it is: {part}."],
+    es: ["Ahí va, suave como una hoja.", "Carga fuera del gancho. Esa pesaba.", "Ahí está: {part}."],
   },
-  pixel: {
-    en: [
-      "Structure first, style second. Today: {part}.",
-      "{Part} needs the right markup before I paint it.",
-      "When state changes, I re-render. {Part} is next.",
-      "Let's make {part} look good and work for everyone.",
-      "Pixel-perfect {part}, coming up.",
-    ],
-    es: [
-      "Primero la estructura, luego el estilo. Hoy: {part}.",
-      "{Part} necesita el marcado correcto antes de que la pinte.",
-      "Cuando cambia el estado, vuelvo a renderizar. Sigue {part}.",
-      "Hagamos que {part} se vea bien y funcione para todos.",
-      "{Part}, perfecto al píxel, en camino.",
-    ],
+  W: {
+    en: ["Bolted tight. Give it a shake, it won't move.", "That weld will outlast all of us.", "Done. Now to climb back down."],
+    es: ["Bien atornillado. Sacúdelo, no se mueve.", "Esa soldadura durará más que todos nosotros.", "Listo. Ahora toca bajar."],
   },
-  relay: {
-    en: [
-      "Message for you: {part} needs wiring.",
-      "Requests in, responses out. {Part} handles them.",
-      "Nobody gets through the gate without the right badge. {Part} first.",
-      "I deliver once your code says where. {Part} is next.",
-      "Keep it safe and keep it moving: {part}.",
-    ],
-    es: [
-      "Mensaje para ti: hay que conectar {part}.",
-      "Entran peticiones, salen respuestas. De eso se encarga {part}.",
-      "Nadie cruza la puerta sin la credencial correcta. Primero, {part}.",
-      "Entrego en cuanto tu código dice adónde. Sigue {part}.",
-      "Seguro y en movimiento: {part}.",
-    ],
+  M: {
+    en: ["Seated square, without a gap anywhere.", "I checked it twice. It's level.", "Solid. That's how I like it."],
+    es: ["Encaja a escuadra, sin un solo hueco.", "Lo revisé dos veces. Está a nivel.", "Firme. Así me gusta."],
   },
-  volt: {
-    en: [
-      "Almost opening day. {Part} needs power.",
-      "Commit it, push it, ship it: {part}.",
-      "Plug {part} into the cloud and we're live.",
-      "Every step saved, every step shipped. {Part} is next.",
-      "The bell's almost ready. Help me with {part}.",
-    ],
-    es: [
-      "Ya casi es el día de apertura. {Part} necesita energía.",
-      "Commit, push y a producción: {part}.",
-      "Conecta {part} a la nube y estamos en vivo.",
-      "Cada paso guardado, cada paso publicado. Sigue {part}.",
-      "La campana está casi lista. Ayúdame con {part}.",
-    ],
+  B: {
+    en: ["Unloaded! What's next on the list?", "My bed's empty and the job's done."],
+    es: ["¡Descargado! ¿Qué sigue en la lista?", "Mi caja está vacía y el trabajo, hecho."],
+  },
+  G: {
+    en: ["It reads exactly what we expected.", "Every value checks out.", "Measured, checked, done."],
+    es: ["Marca justo lo que esperábamos.", "Todos los valores cuadran.", "Medido, revisado, hecho."],
+  },
+  S: {
+    en: ["A green line all the way across. It fits.", "I scanned it twice. No drift."],
+    es: ["Línea verde de lado a lado. Encaja.", "Lo escaneé dos veces. Ni un desvío."],
+  },
+  I: {
+    en: ["No drips! Stand back and look at it.", "Those colors were the right call.", "Still wet. Look, don't touch!"],
+    es: ["¡Sin gotas! Aléjate un poco y míralo.", "Esos colores fueron buena elección.", "Aún está fresco. ¡Mira, pero no toques!"],
+  },
+  C: {
+    en: ["Done! Did you see how fast that was?", "All clear. Off to the next one."],
+    es: ["¡Hecho! ¿Viste qué rápido?", "Todo en orden. Vamos por lo siguiente."],
+  },
+  V: {
+    en: ["Steady signal and no sparks.", "Power's good. It can stay on."],
+    es: ["Señal estable y sin chispas.", "Hay buena corriente. Se puede quedar encendido."],
   },
 };
 
-const SUCCESS = {
-  sprout: {
-    en: ["It fits! {Part} is in.", "Look at that: {part}, built by you.", "Yes! The workshop grows."],
-    es: ["¡Encaja! {Part} ya está.", "Mira eso: {part}, construido por ti.", "¡Sí! El taller crece."],
-  },
-  hoist: {
-    en: ["Locked in. {Part} holds.", "Solid. On to the next beam.", "That frame isn't going anywhere."],
-    es: ["Asegurado. {Part} aguanta.", "Firme. A la siguiente viga.", "Esa estructura no se mueve."],
-  },
-  stencil: {
-    en: ["Printed! {Part} is ready.", "Another perfect instance.", "Class dismissed. Kidding, it's built."],
-    es: ["¡Impreso! {Part} está listo.", "Otra instancia perfecta.", "Se acabó la clase. Es broma: ya está construido."],
-  },
-  pixel: {
-    en: ["Re-rendered! {Part} looks great.", "Clean markup, clean paint.", "Now that's a face."],
-    es: ["¡Renderizado! {Part} se ve genial.", "Marcado limpio, pintura limpia.", "Eso sí es una fachada."],
-  },
-  relay: {
-    en: ["Delivered. {Part} is online.", "Status 200. All good.", "Badge accepted."],
-    es: ["Entregado. {Part} está en línea.", "Estado 200. Todo bien.", "Credencial aceptada."],
-  },
-  volt: {
-    en: ["Power's on for {part}.", "Shipped!", "Green checks all the way down."],
-    es: ["Hay energía para {part}.", "¡Publicado!", "Todo en verde."],
-  },
-};
-
-const MISS = {
-  sprout: {
-    en: ["Hmm, it doesn't fit yet. Let's look again.", "Close! Check the part that's marked.", "My flower drooped a little. Try again?"],
-    es: ["Mmm, todavía no encaja. Miremos otra vez.", "¡Casi! Revisa la parte marcada.", "Mi flor se marchitó un poco. ¿Lo intentas otra vez?"],
-  },
-  hoist: {
-    en: ["That one wobbles. Let's measure again.", "Not load-bearing yet. Look again."],
-    es: ["Esa se tambalea. Midamos otra vez.", "Todavía no aguanta peso. Míralo otra vez."],
-  },
-  stencil: {
-    en: ["The print came out smudged. One more try.", "That instance doesn't match the class."],
-    es: ["La impresión salió borrosa. Un intento más.", "Esa instancia no coincide con la clase."],
-  },
-  pixel: {
-    en: ["That renders funny. Let's fix it.", "Something's off in the markup."],
-    es: ["Eso se renderiza raro. Arreglémoslo.", "Algo falla en el marcado."],
-  },
-  relay: {
-    en: ["Returned to sender. Try again.", "Status 400. Let's check the request."],
-    es: ["Devuelto al remitente. Inténtalo otra vez.", "Estado 400. Revisemos la petición."],
-  },
-  volt: {
-    en: ["Build failed. Read the log and retry.", "Not quite. The pipeline caught it."],
-    es: ["Falló la compilación. Lee el registro y reintenta.", "Casi. El pipeline lo detectó."],
-  },
-};
-
-const TESTING = {
-  en: ["Testing the fit…", "Running it…", "Checking…"],
-  es: ["Probando cómo encaja…", "Ejecutando…", "Comprobando…"],
-};
-
-// `position` is the job's place in its wing: the first brief opens the
-// wing, and the encouraging last line only comes once a few jobs are done.
-export function crewLine(kind, crew, language, seed, vars, position = 3) {
-  const l = lang(language);
-  if (kind === "testing") return pick(TESTING[l], seed);
-  const table = { brief: BRIEFS, success: SUCCESS, miss: MISS }[kind] || BRIEFS;
-  let lines = (table[crew] || table.sprout)[l];
-  if (kind === "brief") lines = position === 0 ? lines.slice(0, 1) : position < 3 ? lines.slice(1, -1) : lines.slice(1);
-  return fill(pick(lines, seed), vars);
-}
+export const doneLine = (role, language, seed, vars) => fill(pick((DONE[role] || DONE.sprout)[lang(language)], seed), vars);
 
 // Each question type is a tool on the construction site.
 export const TOOLS = {
@@ -390,14 +337,12 @@ export const UI = {
     of: "of",
     tapToStart: "Tap to start",
     startJob: "Start",
-    map: "Site map",
+    look: "See the school",
+    lookBack: "Back",
+    places: { workshop: "Workshop", hall: "Main building", classrooms: "Inside the classrooms", office: "Office" },
     classic: "Classic view",
     back: "✦ Back to the school",
-    close: "Close",
-    practice: "Practice with the cloud",
-    inspect: "Needs another look",
     repaired: "Repaired!",
-    none: "Nothing to inspect. Every part went in on the first try.",
     cloud: "Idea cloud",
     cloudNotes: "From the idea cloud",
     cloudThinking: "The cloud is thinking…",
@@ -409,15 +354,8 @@ export const UI = {
     skip: "Skip",
     next: "Next",
     begin: "Break ground",
-    built: "Built",
-    upcoming: "Coming up",
-    current: "Current question",
-    locked: "Finish the tutorial first",
-    go: "Go to this question",
     installing: "Installing",
     screen: "Sprout's screen",
-    youAreHere: "You are here",
-    parts: "parts built",
     schoolOpen: "The school is open!",
   },
   es: {
@@ -425,14 +363,12 @@ export const UI = {
     of: "de",
     tapToStart: "Toca para empezar",
     startJob: "Empezar",
-    map: "Mapa de la obra",
+    look: "Ver la escuela",
+    lookBack: "Volver",
+    places: { workshop: "Taller", hall: "Edificio principal", classrooms: "Dentro de las aulas", office: "Oficina" },
     classic: "Vista clásica",
     back: "✦ Volver a la escuela",
-    close: "Cerrar",
-    practice: "Practicar con la nube",
-    inspect: "Merece otra mirada",
     repaired: "¡Reparado!",
-    none: "Nada que revisar. Cada pieza entró al primer intento.",
     cloud: "Nube de ideas",
     cloudNotes: "Desde la nube de ideas",
     cloudThinking: "La nube está pensando…",
@@ -444,15 +380,8 @@ export const UI = {
     skip: "Saltar",
     next: "Siguiente",
     begin: "Empezar la obra",
-    built: "Construido",
-    upcoming: "Próximamente",
-    current: "Pregunta actual",
-    locked: "Primero termina el tutorial",
-    go: "Ir a esta pregunta",
     installing: "Instalando",
     screen: "Pantalla de Sprout",
-    youAreHere: "Estás aquí",
-    parts: "piezas construidas",
     schoolOpen: "¡La escuela está abierta!",
   },
 };

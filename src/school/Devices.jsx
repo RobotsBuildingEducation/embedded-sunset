@@ -1,8 +1,14 @@
+import { blankVoiceInstructions, blanksFromVoiceReply } from "../components/QuestionModes/blankVoice.js";
+import { outputVoice } from "../components/QuestionModes/lineVoice.js";
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Reorder, useDragControls } from "framer-motion";
-import CodeSlab, { useHighlightedLines, CodeLine, highlightLine } from "./Code.jsx";
+import CodeSlab from "./Code.jsx";
 import { diagnose } from "./devices.js";
+import { CodeBlock, CodeRows, blankKeys, languageOf, useShapedCode } from "../components/Code/Code.jsx";
+import QuestionText from "../components/QuestionText/QuestionText.jsx";
+import { isCodeOption, markCode, onlyCode, stripInlineCode } from "../utility/inlineCode.js";
 import { shuffleChoices } from "../utility/questionTypes.js";
+import { codeWidth } from "../utility/shapeCode.js";
 import { soundManager } from "../utility/soundManager.js";
 
 const tick = (name = "select") => {
@@ -13,9 +19,34 @@ const tick = (name = "select") => {
   }
 };
 
-const looksLikeCode = (text) => {
-  const value = String(text || "");
-  return /\n|=>|[{};]|^\s*(const|let|var|function|class|return|<)|\w\(.*\)|\.\w+\(/.test(value);
+// Code options say how many columns they need, and the grid puts them side by
+// side only if each one fits (`.has-code` in school.css).
+const codeGrid = (codey, options) =>
+  codey && options.some((option) => String(option).length > 10)
+    ? { className: " has-code" + (options.length % 2 ? " is-stack" : ""), style: { "--cols": codeWidth(options) } }
+    : { className: "", style: undefined };
+
+// The code on a card that holds nothing else, like `room.teacher`.
+const cardCode = (text) => onlyCode(markCode(text));
+
+const CardCode = ({ code }) => <CodeBlock code={code} className="sk-cell-code" />;
+
+// Words on a card, or its code in the shape and colours of code.
+function CardText({ text, className }) {
+  const code = cardCode(text);
+  if (code) return <CardCode code={code} />;
+  return (
+    <span className={className}>
+      <QuestionText text={text} />
+    </span>
+  );
+}
+
+// How wide the answers want to be beside a snippet (`--tray` on the board).
+export const trayWidth = (options = []) => {
+  const longest = codeWidth(options);
+  if (longest <= 14) return "170px";
+  return options.some(isCodeOption) ? `calc(${longest} * 0.605 * var(--code) + 90px)` : "260px";
 };
 
 // Shuffle once per question, not on every render.
@@ -60,10 +91,19 @@ function CellIcon({ variant }) {
 
 export function PowerCells({ options = [], value, onChange, locked, result, variant = "cells", seedKey, ui }) {
   const shuffled = useShuffled(options, seedKey);
-  const codey = variant === "blueprints" || variant === "cartridges" || shuffled.some(looksLikeCode);
-  const wide = codey || shuffled.some((option) => String(option).length > 38);
+  const codey = variant === "blueprints" || variant === "cartridges" || shuffled.some(isCodeOption);
+  const wide =
+    variant === "blueprints" ||
+    variant === "cartridges" ||
+    shuffled.some((option) => /\n/.test(String(option)) || String(option).length > 32);
+  const grid = codeGrid(codey, shuffled);
   return (
-    <div className={`sk-cells sk-cells-${variant}` + (wide ? " is-wide" : "")} role="radiogroup" aria-label={ui.pickOne}>
+    <div
+      className={`sk-cells sk-cells-${variant}` + (wide ? " is-wide" : "") + grid.className}
+      style={grid.style}
+      role="radiogroup"
+      aria-label={ui.pickOne}
+    >
       {shuffled.map((option, index) => {
         const selected = value === option;
         const state = selected && result === true ? " is-good" : selected && result === false ? " is-bad" : "";
@@ -97,23 +137,12 @@ export function PowerCells({ options = [], value, onChange, locked, result, vari
             <span className="sk-cell-key" aria-hidden="true">
               {String.fromCharCode(65 + index)}
             </span>
-            {codey ? <CodeBlock code={option} /> : <span className="sk-cell-text">{option}</span>}
+            {codey ? <CardCode code={option} /> : <CardText text={option} className="sk-cell-text" />}
             <span className="sk-cell-shine" aria-hidden="true" />
           </button>
         );
       })}
     </div>
-  );
-}
-
-function CodeBlock({ code }) {
-  const lines = useHighlightedLines(code);
-  return (
-    <pre className="sk-cell-code">
-      {lines.map((line, i) => (
-        <CodeLine key={i} html={line.html} className="block" />
-      ))}
-    </pre>
   );
 }
 
@@ -135,7 +164,9 @@ function LanternIcon({ on }) {
 
 export function LanternRack({ options = [], value = [], onChange, locked, result, seedKey, ui }) {
   const shuffled = useShuffled(options, seedKey);
-  const codey = shuffled.some(looksLikeCode);
+  const codey = shuffled.some(isCodeOption);
+  const wide = shuffled.some((option) => /\n/.test(String(option)) || String(option).length > 32);
+  const grid = codeGrid(codey, shuffled);
   const chosen = Array.isArray(value) ? value : [];
   const toggle = (option) => {
     if (locked) return;
@@ -143,7 +174,7 @@ export function LanternRack({ options = [], value = [], onChange, locked, result
     onChange(chosen.includes(option) ? chosen.filter((item) => item !== option) : [...chosen, option]);
   };
   return (
-    <div className="sk-lanterns" role="group" aria-label={ui.lightAll}>
+    <div className={"sk-lanterns" + (wide ? " is-wide" : "") + grid.className} style={grid.style} role="group" aria-label={ui.lightAll}>
       {shuffled.map((option, index) => {
         const on = chosen.includes(option);
         return (
@@ -157,7 +188,7 @@ export function LanternRack({ options = [], value = [], onChange, locked, result
             disabled={locked}
           >
             <LanternIcon on={on} />
-            {codey ? <CodeBlock code={option} /> : <span className="sk-lantern-text">{option}</span>}
+            {codey ? <CardCode code={option} /> : <CardText text={option} className="sk-lantern-text" />}
           </button>
         );
       })}
@@ -265,7 +296,14 @@ export function PatchBay({ question, value = {}, onChange, locked, result, seedK
   const colorOf = (left) => CABLE_COLORS[pairs.findIndex((pair) => pair.left === left) % CABLE_COLORS.length];
 
   return (
-    <div className={"sk-patchbay" + (result === true ? " is-good" : "")} ref={bay}>
+    <div
+      className={
+        "sk-patchbay" +
+        (codeWidth(choices.map(cardCode)) > 24 ? " has-code" : codeWidth(pairs.map((pair) => cardCode(pair.left))) > 11 ? " has-code-wires" : "") +
+        (result === true ? " is-good" : "")
+      }
+      ref={bay}
+    >
       <svg className="sk-cables" width={geometry.width} height={geometry.height} aria-hidden="true">
         {Object.entries(connections).map(([left, right]) => {
           const from = geometry.plugs[left];
@@ -305,7 +343,7 @@ export function PatchBay({ question, value = {}, onChange, locked, result, seedK
               style={{ "--cable": colorOf(pair.left) }}
               disabled={locked}
               aria-pressed={armed === pair.left}
-              aria-label={linked ? `${pair.left} → ${connections[pair.left]}. ${ui.disconnect}` : pair.left}
+              aria-label={stripInlineCode(linked ? `${pair.left} → ${connections[pair.left]}. ${ui.disconnect}` : pair.left)}
               onPointerDown={(event) => onPlugDown(event, pair.left)}
               onClick={() => {
                 if (locked) return;
@@ -317,7 +355,7 @@ export function PatchBay({ question, value = {}, onChange, locked, result, seedK
                 setArmed(armed === pair.left ? null : pair.left);
               }}
             >
-              <span className="sk-plug-text">{pair.left}</span>
+              <CardText text={pair.left} className="sk-plug-text" />
               <span className="sk-jack" aria-hidden="true" />
             </button>
           );
@@ -343,7 +381,7 @@ export function PatchBay({ question, value = {}, onChange, locked, result, seedK
               }}
             >
               <span className="sk-jack" aria-hidden="true" />
-              <span className="sk-socket-text">{choice}</span>
+              <CardText text={choice} className="sk-socket-text" />
             </button>
           );
         })}
@@ -357,7 +395,7 @@ export function PatchBay({ question, value = {}, onChange, locked, result, seedK
 
 export function RailYard({ options = [], value = [], onChange, locked, result, seedKey, question, ui }) {
   const pool = useShuffled(options, seedKey);
-  const codey = pool.some(looksLikeCode);
+  const codey = pool.some(isCodeOption);
   const train = Array.isArray(value) ? value : [];
   const waiting = pool.filter((option) => !train.includes(option));
   const first = result === false ? diagnose({ isSelectOrder: true, question }, train).first : -1;
@@ -394,10 +432,10 @@ export function RailYard({ options = [], value = [], onChange, locked, result, s
                 className={"sk-car is-coupled" + (index === first ? " is-bad" : index > first && first >= 0 ? " is-after" : "")}
                 onClick={() => uncouple(option)}
                 disabled={locked}
-                aria-label={`${index + 1}. ${option}. ${ui.remove}`}
+                aria-label={`${index + 1}. ${codey ? option : stripInlineCode(option)}. ${ui.remove}`}
               >
                 <span className="sk-car-n">{index + 1}</span>
-                {codey ? <CodeBlock code={option} /> : <span className="sk-car-text">{option}</span>}
+                {codey ? <CardCode code={option} /> : <CardText text={option} className="sk-car-text" />}
               </button>
             </li>
           ))}
@@ -421,7 +459,7 @@ export function RailYard({ options = [], value = [], onChange, locked, result, s
                 onClick={() => couple(option)}
                 disabled={locked}
               >
-                {codey ? <CodeBlock code={option} /> : <span className="sk-car-text">{option}</span>}
+                {codey ? <CardCode code={option} /> : <CardText text={option} className="sk-car-text" />}
               </button>
             ))}
           </div>
@@ -436,8 +474,6 @@ export function RailYard({ options = [], value = [], onChange, locked, result, s
 
 function Part({ id, line, index, total, move, locked, state, ui }) {
   const controls = useDragControls();
-  const html = useMemo(() => highlightLine(line.trimStart()), [line]);
-  const indent = line.length - line.trimStart().length;
   return (
     <Reorder.Item
       value={id}
@@ -463,7 +499,7 @@ function Part({ id, line, index, total, move, locked, state, ui }) {
       <span className="sk-part-slot" aria-hidden="true">
         {index + 1}
       </span>
-      <code className="sk-code-text" style={{ paddingLeft: `${indent * 0.55}em` }} dangerouslySetInnerHTML={{ __html: html }} />
+      <CardCode code={line} />
       <span className="sk-part-moves">
         <button type="button" onClick={() => move(index, -1)} disabled={locked || index === 0} aria-label={`${ui.moveUp}: ${line.trim()}`}>
           ▲
@@ -555,66 +591,62 @@ export function Scanner({ question, value = [], onChange, locked, result }) {
 export function SocketBoard({ question, value = {}, onChange, locked, result, ui }) {
   const template = String(question?.template || "");
   const filled = value || {};
-  const keys = useMemo(() => [...template.matchAll(/\{\{([^}]+)\}\}/g)].map((m) => m[1]), [template]);
+  const keys = useMemo(() => blankKeys(template), [template]);
   const wrong = result === false ? diagnose({ isFillCodeBlanks: true, question }, filled).wrong || [] : [];
   const inputs = useRef({});
-  const lines = template.split("\n");
+  const [lines, ruler] = useShapedCode(template, { blanks: true });
+  const socket = (position) => {
+    const key = keys[position];
+    const blank = (question?.blanks || []).find((entry) => entry.key === key);
+    const current = filled[key] || "";
+    return (
+      <input
+        ref={(el) => (inputs.current[position] = el)}
+        className={"sk-socket-input" + (current ? " is-filled" : "") + (wrong.includes(key) ? " is-bad" : "")}
+        value={current}
+        style={{ width: `${Math.max(4, current.length + 1)}ch` }}
+        placeholder="···"
+        aria-label={`${blank?.label || ui.typeHere} ${position + 1}`}
+        autoCapitalize="off"
+        autoCorrect="off"
+        autoComplete="off"
+        spellCheck={false}
+        disabled={locked}
+        onChange={(event) => onChange({ ...filled, [key]: event.target.value })}
+        onKeyDown={(event) => {
+          if (event.key === "Enter" && inputs.current[position + 1]) {
+            event.preventDefault();
+            inputs.current[position + 1].focus();
+          }
+        }}
+      />
+    );
+  };
+  let before = 0;
   return (
-    <div className={"sk-slab sk-sockets" + (result === true ? " is-running" : "")}>
+    <div className={"sk-slab sk-sockets code-face code-dark" + (result === true ? " is-running" : "")} style={{ "--digits": String(lines.length).length }}>
       <div className="sk-slab-head">
         <span className="sk-dots" aria-hidden="true">
           <i />
           <i />
           <i />
         </span>
-        <span>job.js</span>
+        <span>{languageOf(template) === "css" ? "style.css" : "job.js"}</span>
       </div>
       <div className="sk-slab-body">
+        <div className="sk-line is-ruler" aria-hidden="true">
+          <span className="sk-ln">{lines.length}</span>
+          {ruler}
+        </div>
         {lines.map((line, index) => {
-          const parts = line.split(/(\{\{[^}]+\}\})/g).filter((part) => part !== "");
+          const first = before;
+          before += blankKeys(line.text).length;
           return (
             <div key={index} className="sk-line" style={{ "--n": index }}>
               <span className="sk-ln" aria-hidden="true">
                 {index + 1}
               </span>
-              <span className="sk-code-text">
-                {parts.length === 0 && <>&nbsp;</>}
-                {parts.map((part, partIndex) => {
-                  const match = part.match(/^\{\{([^}]+)\}\}$/);
-                  if (!match) {
-                    return <span key={partIndex} dangerouslySetInnerHTML={{ __html: highlightLine(part) }} />;
-                  }
-                  const key = match[1];
-                  const blank = (question?.blanks || []).find((entry) => entry.key === key);
-                  const current = filled[key] || "";
-                  const position = keys.indexOf(key);
-                  return (
-                    <input
-                      key={partIndex}
-                      ref={(el) => (inputs.current[key] = el)}
-                      className={"sk-socket-input" + (current ? " is-filled" : "") + (wrong.includes(key) ? " is-bad" : "")}
-                      value={current}
-                      size={Math.max(3, current.length + 1)}
-                      placeholder="·"
-                      aria-label={`${blank?.label || ui.typeHere} ${position + 1}`}
-                      autoCapitalize="off"
-                      autoCorrect="off"
-                      spellCheck={false}
-                      disabled={locked}
-                      onChange={(event) => onChange({ ...filled, [key]: event.target.value })}
-                      onKeyDown={(event) => {
-                        if (event.key === "Enter") {
-                          const nextKey = keys[position + 1];
-                          if (nextKey && inputs.current[nextKey]) {
-                            event.preventDefault();
-                            inputs.current[nextKey].focus();
-                          }
-                        }
-                      }}
-                    />
-                  );
-                })}
-              </span>
+              <CodeRows rows={line.rows} renderBlank={(n) => socket(first + n)} />
             </div>
           );
         })}
@@ -625,34 +657,39 @@ export function SocketBoard({ question, value = {}, onChange, locked, result, ui
 
 /* ---------------- Oracle lens (code tracing) --------------- */
 
-export function OracleLens({ question, value, onChange, locked, result, seedKey, ui }) {
+// The output of a piece of code, typed rather than picked.
+export function PredictLine({ value, onChange, locked, ui }) {
   return (
-    <div className="sk-oracle">
-      <CodeSlab code={question?.code} title="oracle.js" running={result === true} />
-      {question?.options?.length ? (
-        <PowerCells
-          options={question.options}
-          value={value}
-          onChange={onChange}
-          locked={locked}
-          result={result}
-          variant="oracle"
-          seedKey={seedKey}
-          ui={ui}
-        />
-      ) : (
-        <label className="sk-predict">
-          <span>{ui.output}</span>
-          <input
-            value={value || ""}
-            onChange={(event) => onChange(event.target.value)}
-            disabled={locked}
-            placeholder={ui.typeHere}
-            autoCapitalize="off"
-            spellCheck={false}
-          />
-        </label>
-      )}
-    </div>
+    <label className="sk-predict">
+      <span>{ui.output}</span>
+      <input
+        value={value || ""}
+        onChange={(event) => onChange(event.target.value)}
+        disabled={locked}
+        placeholder={ui.typeHere}
+        autoCapitalize="off"
+        spellCheck={false}
+      />
+    </label>
   );
+}
+
+// A tool the learner types into, with the app's voice request around it. The
+// host draws the request (`renderTypedInput`); without one, only the tool.
+export function TypedTool({ tool: Tool, renderTypedInput, ...props }) {
+  const { question, value, onChange, locked } = props;
+  const voice = useMemo(
+    () =>
+      Tool === SocketBoard
+        ? {
+            instructions: blankVoiceInstructions(question),
+            parse: (reply, current) => blanksFromVoiceReply(reply, question, current),
+          }
+        : outputVoice(question?.code),
+    [Tool, question],
+  );
+  // A reply can arrive after the answer was sent; it may not change it then.
+  const fill = (next) => !locked && onChange(next);
+  const input = <Tool {...props} />;
+  return renderTypedInput ? renderTypedInput({ kind: "blanks", value, onChange: fill, input, voice }) : input;
 }

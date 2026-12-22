@@ -6,13 +6,16 @@ import { Sprout, Student } from "./robots.js";
 import { Site, Task, modelFor } from "./tasks.js";
 import { IndoorTask } from "./workspace.js";
 import { directionFor } from "../jobs.js";
+import { Builder } from "./builders.js";
+import { planTrips, traveller, viewOf } from "./arrivals.js";
+import { boxSolid } from "./clearance.js";
+import { lineupFor, sproutAt } from "./lineup.js";
 import { boardDrawing } from "./exhibits.js";
-import { exhibitFor } from "../plan.js";
 import { sample } from "./motion.js";
 import { V } from "./kit.js";
 import { PaintedSite } from "./painted/paint.js";
 import { Survey } from "./survey.js";
-import { HALL_Z, SHED_X } from "./site.js";
+import { ENTRY_Z, HALL_Z, SHED_X } from "./site.js";
 import { recess, recessSpots } from "./schoolyard.js";
 
 const BOARD_BOTTOM = 0.95;
@@ -20,13 +23,12 @@ const TILT = 0.26;
 const FOV = 38;
 const rbox = (w, h, d, r = 0.08) => new RoundedBoxGeometry(w, h, d, 2, r);
 
-// There is one fixed campus. The introduction, board and map are camera
-// positions on it. The station index still groups the learner's answers.
+// There is one fixed campus. The introduction, the board and the look around
+// the school are camera positions on it.
 export class SchoolWorld {
-  constructor(host, { plan, steps, language = "en", dark = false, narrow = false, painted = true, exteriorOnly = false }) {
+  constructor(host, { plan, language = "en", dark = false, narrow = false, painted = true, exteriorOnly = false }) {
     this.exteriorOnly = exteriorOnly;
     this.plan = plan;
-    this.steps = steps;
     this.language = language;
     this.narrow = narrow;
     const e = (this.engine = new Engine(host, { dark, mobile: narrow }));
@@ -39,7 +41,9 @@ export class SchoolWorld {
     this.site.show(true);
     this.paint = painted ? new PaintedSite(this) : null;
     this.students = [];
-    this.exhibits = new Map();
+    this.cast = new Map();
+    this.party = [];
+    this.guests = [];
     this.buildBoard();
     this.board.visible = false;
     // A camera-mounted easel must stay in front of even a close-up
@@ -57,6 +61,7 @@ export class SchoolWorld {
       if (this.recessAt !== undefined && !e.reducedMotion)
         recess(this.students, this.site.landscape.basketball, Math.max(0, t - this.recessAt));
     });
+    e.addTicker((t) => this.cheerOn(e.reducedMotion ? 0 : t));
     this.survey = new Survey(this);
     whenFontsReady().then(() => (e.dirty = true));
   }
@@ -159,21 +164,127 @@ export class SchoolWorld {
   // today's interior work, even for the first frame of a revisit.
   progress(stepIndex, solved) {
     const cutoff = stepIndex - (solved ? 0 : 1);
+    this.looking = null;
     this.site.progress(this.plan.jobs, cutoff);
     if (stepIndex > 0) this.survey.paint(3, { instant: true });
     this.shownUpTo = cutoff;
   }
 
-  prepareTask(job) {
-    if (this.task?.job.index !== job.index) {
-      this.clearStudents();
+  // Look around the school, at everything built so far. On a visit to an
+  // earlier question that is more than the site is showing, so the job at
+  // hand makes way for the finished campus until `endLook`.
+  async look(place, upTo, inset) {
+    const { site, engine: e } = this;
+    if (!this.looking) {
+      this.looking = { sun: e.sun.position.clone(), target: e.sun.target.position.clone(), upTo: site.upTo };
+      if (upTo > site.upTo) {
+        this.looking.outdoors = this.task?.meanwhile && this.task.job;
+        this.clearStudents();
+        this.clearParty();
+        this.task?.dispose();
+        this.task = null;
+        this.paint?.prepare(null);
+        site.progress(this.plan.jobs, upTo);
+        this.looking.replaced = true;
+      }
+    }
+    this.untie(true);
+    site.setCutaway(place === "classrooms");
+    const shot = this.survey.lookShot(place, inset);
+    const box = place === "campus" ? null : this.survey.standing(place === "classrooms" ? "hall" : place);
+    if (box) {
+      // Shadows are drawn around one spot: the building being looked at.
+      box.getCenter(e.sun.target.position).y = 0;
+      e.sun.position.copy(e.sun.target.position).add(V(-12, 20, 14));
+    }
+    await this.fly(shot, 1000, 3);
+  }
+
+  endLook() {
+    if (!this.looking) return;
+    const { sun, target, upTo, replaced, outdoors } = this.looking;
+    this.looking = null;
+    this.engine.sun.position.copy(sun);
+    this.engine.sun.target.position.copy(target);
+    if (replaced) {
+      this.site.progress(this.plan.jobs, upTo);
+      if (outdoors) this.outdoors(outdoors);
+    } else this.site.setCutaway(false);
+    this.untie(false);
+  }
+
+  untie(on) {
+    for (const bot of this.task?.crew ?? []) bot.untied = on;
+  }
+
+  // `finished` keeps the outdoor half of an indoor job on screen; any other
+  // visit to the job goes back to its workstation.
+  prepareTask(job, finished = false) {
+    if (this.task?.job.index !== job.index || (this.task.meanwhile && !finished)) {
+      if (this.task?.meanwhile && this.task.job.index === job.index) this.site.built.delete(this.task.id);
+      const party = this.clearStudents();
       this.task?.dispose();
       const indoor = !this.exteriorOnly && directionFor(job)?.lesson;
       this.task = indoor ? new IndoorTask(this, job) : modelFor(job) ? new Task(this.site, job) : null;
       this.paint?.prepare(this.task);
-      this.task?.enter();
+      const { camera, look } = this.engine;
+      const outside = this.visited && this.site.root.visible;
+      // The line-up clears the lane before the next crew comes along it.
+      this.task?.enter(outside ? { position: camera.position, target: look } : null, party ? 800 : 0);
+      if (party) {
+        const sprout = this.sprout.visible ? this.sprout.position.clone().setY(0) : null;
+        const views = this.task?.framing ? [this.arrival()] : [];
+        this.gather({ guests: this.guests, sprout, leaving: true, ms: 1600, views, crew: false });
+      }
+      // A line can start a moment before its robot is on site.
+      if (this.lines?.length) this.talk(...this.lines);
     }
     return this.task;
+  }
+
+  // While the crew was indoors, the same job was being built on the site.
+  // Once the lesson is over, go and see its last few seconds.
+  meanwhile(job) {
+    if (!this.task?.lesson || this.exteriorOnly || !modelFor(job)) return null;
+    this.task.dispose();
+    return this.outdoors(job);
+  }
+
+  outdoors(job) {
+    this.site.built.delete(modelFor(job));
+    this.task = new Task(this.site, job);
+    this.task.meanwhile = true;
+    this.site.updateGrounds();
+    this.paint?.prepare(this.task);
+    return this.task;
+  }
+
+  // The robots with the floor nod along with their lines.
+  talk(...lines) {
+    this.lines = lines;
+    for (const bot of this.talkers ?? []) bot.line = null;
+    this.talkers = [];
+    for (const line of lines) {
+      if (!line) continue;
+      const bot =
+        line.role === "sprout"
+          ? this.sprout
+          : (this.party.length ? this.party.map((guest) => guest.bot) : (this.task?.crew ?? [])).find(
+              (one) => one.role === line.role,
+            );
+      if (!bot) continue;
+      bot.line = line;
+      this.talkers.push(bot);
+    }
+  }
+
+  // Everyone who worked on the part, once each, in the order they stand.
+  roles() {
+    return [...new Set((this.task?.bots ?? this.task?.crew ?? []).map((bot) => bot.role))];
+  }
+
+  smile(on = true) {
+    for (const bot of this.task?.crew ?? []) bot.mood = on ? "happy" : null;
   }
 
   preview(value) {
@@ -215,7 +326,6 @@ export class SchoolWorld {
     if (!task) return;
     await task.perform(onCue, answer);
     if (this.task !== task) return;
-    this.exhibits.set(job.index, exhibitFor(this.steps[job.index], answer));
     this.shownUpTo = job.index;
   }
 
@@ -292,8 +402,141 @@ export class SchoolWorld {
     });
   }
 
+  // The end of a chapter: the crew that built this wing lines up in front of
+  // it with Sprout. The children only come on opening day.
+  async celebrate(job) {
+    const lineup = lineupFor(job.chapter);
+    if (!lineup) return;
+    const e = this.engine;
+    e.cancel("party");
+    e.cancel("sprout");
+    const { size, spots, front } = lineup;
+    this.party = [...spots].map(([role, spot], i) => {
+      if (!this.cast.has(role)) {
+        const bot = new Builder(this.site.root, this.site.kit, role, 20 + i);
+        this.cast.set(role, bot);
+        this.paint?.dress(bot, bot.root);
+      }
+      const bot = this.cast.get(role);
+      bot.work = null;
+      bot.stock = 0;
+      bot.workTurn = 0;
+      bot.mood = "happy";
+      return { bot, size, spot };
+    });
+    this.guests = this.party;
+    if (this.paint) this.paint.party = this.party.map((guest) => guest.bot);
+    this.survey.leaving = false;
+    this.sprout.setMood("happy");
+    await this.gather({ guests: this.guests, sprout: front, ms: 1900 });
+  }
+
+  // Everyone in the line-up, and Sprout, on their way in or out. They come
+  // from outside the picture and keep clear of the buildings and each other,
+  // just as they do at work.
+  gather({ guests = [], sprout = null, leaving = false, ms, side, views = [], crew: working = true }) {
+    const e = this.engine;
+    const crew = guests.map(({ bot, spot, size }) => traveller(bot, spot, size));
+    if (sprout) crew.push(sproutAt(sprout));
+    const now = viewOf({ position: e.camera.position, target: e.look }, e.camera.fov, e.width / e.height || e.camera.aspect);
+    const blocks = this.site.standing();
+    // Whoever is at work on the next job is in the way as well.
+    if (working && this.task?.trips && !this.task.leaving)
+      for (const { who } of this.task.trips.values()) blocks.push({ box: who.box, solids: [boxSolid(who.box)] });
+    const { trips } = planTrips(crew, { views: [now, ...views], blocks, leaving, side });
+    for (const guest of guests) Object.assign(guest, { trip: trips.get(guest.bot), at: 0 });
+    const ride = (this.ride = sprout ? trips.get(null) : null);
+    if (ride) this.sprout.visible = true;
+    return e.tween(
+      ms,
+      (t) => {
+        for (const guest of guests) guest.at = t;
+        if (ride && this.ride === ride) this.drive(ride, t);
+        if (t < 1 || !leaving) return;
+        for (const { bot } of guests) bot.root.visible = false;
+        if (this.guests === guests) this.guests = [];
+        if (ride && this.ride === ride) this.sprout.visible = false;
+        if (this.paint && !this.guests.length) this.paint.party = [];
+      },
+      { tag: "party", easing: ease.linear },
+    );
+  }
+
+  // Sprout on its two wheels: they turn with the ground it covers, and
+  // against each other when it turns on the spot.
+  drive(trip, t) {
+    const { sprout } = this;
+    const before = sprout.position.clone();
+    const yaw = sprout.rotation.y;
+    sprout.position.copy(trip.who.spot).add(trip.at(t).offset);
+    sprout.rotation.y = trip.facing(t);
+    const step = sprout.position.clone().sub(before);
+    if (step.length() > 3) return;
+    const forward = step.x * Math.sin(sprout.rotation.y) + step.z * Math.cos(sprout.rotation.y);
+    for (const wheel of sprout.wheels) wheel.rotation.x += (forward - wheel.position.x * (sprout.rotation.y - yaw)) / 0.22;
+  }
+
+  cheerOn(time) {
+    for (const { bot, spot, size, trip, at: when = 0 } of this.guests) {
+      const at = spot.clone();
+      if (trip && when < (trip.leaving ? 2 : 1)) trip.carry(at, bot, when);
+      else bot.look = bot.walk = bot.heading = 0;
+      // Each one jumps when it is its turn to cheer.
+      at.y += 0.42 * size * (bot.talk || 0) * (bot.line ? 1 : 0);
+      bot.aim(at, at.clone().add(V(0, 0, -1)), size, bot.look, 0, time);
+    }
+  }
+
+  // The line-up breaks up when the next job starts, and leaves by the side
+  // the camera is not turning to.
+  endParty() {
+    if (!this.party.length) return false;
+    for (const { bot } of this.party) bot.line = null;
+    this.party = [];
+    this.survey.leaving = true;
+    this.engine.cancel("party");
+    return true;
+  }
+
+  // What the learner sees when they arrive at the current job.
+  arrival() {
+    const { camera, width, height } = this.engine;
+    return viewOf(this.task.framing("arrive"), camera.fov, width / height || camera.aspect);
+  }
+
+  // Sprout started the school with the learner, so it is there to open it.
+  host(job) {
+    if (this.exteriorOnly || job.index !== 149) return false;
+    // The right of the gate: Wick works on the left.
+    const mark = V(3.95, 0, ENTRY_Z + 0.85);
+    if (this.sprout.visible && this.hosting) return true;
+    this.hosting = true;
+    this.survey.leaving = false;
+    this.survey.paint(3, { instant: true });
+    this.engine.cancel("sprout");
+    this.sprout.setMood("talk");
+    this.gather({ sprout: mark, ms: 1900, side: 1, views: [this.arrival()] });
+    return true;
+  }
+
+  // Sprout leaves the crew to it.
+  sendOff() {
+    this.gather({ sprout: this.sprout.position.clone().setY(0), leaving: true, ms: 1880, side: -1 });
+  }
+
+  // Everyone in the line-up is gone at once, for when nobody sees them go.
+  clearParty() {
+    this.engine.cancel("party");
+    for (const { bot } of this.guests) bot.root.visible = false;
+    this.guests = [];
+    this.sprout.visible = false;
+    if (this.paint) this.paint.party = [];
+  }
+
   clearStudents() {
     this.endRecess();
+    const party = this.endParty();
+    this.hosting = false;
     this.engine.cancel("parade");
     const leaving = this.students.filter((s) => s.visible).map((s) => [s, s.position.z]);
     if (leaving.length)
@@ -309,6 +552,7 @@ export class SchoolWorld {
         },
         { tag: "parade" },
       );
+    return party;
   }
 
   async parade(roomIndex) {

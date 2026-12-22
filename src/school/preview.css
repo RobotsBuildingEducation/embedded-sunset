@@ -1,31 +1,9 @@
-/* The development preview of the school. The bar and modals are the app's
-   own; only the editor stand-in is drawn here. */
+/* The development preview of the school. The bar, modals and answer controls
+   are the app's own. */
 
 .lp-page {
   min-height: 100dvh;
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
-}
-
-.lp-standin {
-  width: 100%;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  font-size: 14px;
-}
-
-.lp-standin p {
-  margin: 0;
-}
-
-.lp-standin textarea {
-  width: 100%;
-  padding: 12px;
-  border-radius: 12px;
-  background: #151a26;
-  border: 2px solid #2a2433;
-  color: #fff;
-  font: 14px/1.5 Menlo, monospace;
 }
 
 /* The preview's own test controls. Plain developer styling on purpose,

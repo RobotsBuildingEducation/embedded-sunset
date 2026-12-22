@@ -47,7 +47,7 @@ export const ROOMS = [
   { chapter: "introduction", name: L("The Empty Lot", "El terreno vacío"), stations: [] },
   {
     chapter: "tutorial",
-    name: L("The Workshop", "El Taller"),
+    name: L("The Tutorial Workshop", "El Taller Tutorial"),
     stations: ["values", "variables", "functions", "sequence", "console", "yourapp"],
   },
   {
@@ -179,6 +179,7 @@ export function exhibitFor(step, answer) {
   const given = answer ?? q.answer;
   switch (type) {
     case "multipleChoice":
+      return { form: "block", lines: codeLines(stripInlineCode(given), 4).length ? codeLines(stripInlineCode(given), 4) : [clip(step?.title)] };
     case "codeCompletion":
     case "bestImplementation":
     case "codeTracing":
@@ -186,16 +187,19 @@ export function exhibitFor(step, answer) {
       return { form: "block", lines: codeLines(given, 4).length ? codeLines(given, 4) : [clip(step?.title)] };
     case "multipleAnswer": {
       const list = Array.isArray(given) ? given : Array.isArray(q.answer) ? q.answer : [];
-      return { form: "crates", items: list.slice(0, 5).map((item) => clip(item, 28)) };
+      return { form: "crates", items: list.slice(0, 5).map((item) => clip(stripInlineCode(item), 28)) };
     }
     case "matchPairs": {
       const map = given && typeof given === "object" && !Array.isArray(given) ? given : q.answer || {};
-      const pairs = (q.pairs || []).map((pair) => ({ left: clip(pair.left, 22), right: clip(map[pair.left] ?? pair.right, 30) }));
+      const pairs = (q.pairs || []).map((pair) => ({
+        left: clip(stripInlineCode(pair.left), 22),
+        right: clip(stripInlineCode(map[pair.left] ?? pair.right), 30),
+      }));
       return { form: "wires", pairs: pairs.slice(0, 5) };
     }
     case "selectOrder": {
       const list = Array.isArray(given) ? given : q.answer || [];
-      return { form: "chain", items: list.slice(0, 6).map((item) => clip(item, 30)) };
+      return { form: "chain", items: list.slice(0, 6).map((item) => clip(stripInlineCode(item), 30)) };
     }
     case "parsons": {
       const list = Array.isArray(given) ? given : q.answer || q.lines || [];

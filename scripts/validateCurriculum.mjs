@@ -1,5 +1,6 @@
 import { activityKind, checkActivity, ready, matchChoices } from "../src/components/CourseActivity/activity.js";
 import { walkthrough } from "../src/components/QuestionModes/traces.js";
+import { codeWidth, shapeCode } from "../src/utility/shapeCode.js";
 import fs from "node:fs";
 import parser from "@babel/parser";
 import {
@@ -104,6 +105,9 @@ const validateQuestion = (step, index, locale) => {
   if (["multipleChoice", "codeCompletion", "bestImplementation"].includes(type)) {
     assert(isStringArray(question.options, 3), `${label}: needs at least 3 options`);
     assert(question.options.includes(question.answer), `${label}: answer must exactly match an option`);
+    // The code on the board may show several options, but never the answer alone.
+    const shown = question.options.filter((option) => String(question.code ?? "").includes(option));
+    assert(!(shown.length === 1 && shown[0] === question.answer), `${label}: the code already shows the answer`);
   } else if (type === "multipleAnswer") {
     assert(isStringArray(question.options, 3), `${label}: needs at least 3 options`);
     assert(isStringArray(question.answer), `${label}: needs answer options`);
@@ -264,7 +268,7 @@ const expectedPreviewTitlesByChapter = {
       "Assembling a Semantic HTML Card",
       "The CSS Box Model Layers",
       "Flexbox Navbar Alignment",
-      "Code Writing: Controlled Search Input",
+      "Code Writing: Controlled Range Input",
       "Ternary Conditional Rendering",
       "Best Implementation: Conditional Tab Switching",
       "Building Flexbox Card Layout",
@@ -307,6 +311,21 @@ Object.entries(curricula).forEach(([locale, course]) => {
         new Set(Object.values(value)).size === q.pairs.length, `${locale}: unreachable match for ${step.title}`);
     }
   }
+  // Code is written in the shape it should be read in: one statement per line,
+  // in lines the lesson board can hold, that still fit once shaped for a phone.
+  course.forEach((step, index) => {
+    const q = step.question || {};
+    const snippets = [q.code, q.starterCode, q.template, ...(q.lines || []), ...(step.isCodeCompletion || step.isBestImplementation ? q.options : [])];
+    snippets.filter(Boolean).forEach(code => {
+      const blanks = code === q.template;
+      const shown = blanks ? code.replace(/\{\{[^}]+\}\}/g, "_______") : code;
+      const label = `${locale}: step ${index} (${step.title})`;
+      assert(codeWidth(shown) <= (code === q.starterCode ? 54 : 64), `${label} has a line of code over ${codeWidth(shown)} characters; break it`);
+      assert(!/\{ [^{}\n]*;[^{}\n]*\}/.test(shown) && !/;[ \t]+[a-z]/.test(shown.replace(/for \([^)]*\)/g, "")), `${label} has two statements on one line`);
+      const rows = shapeCode(code, 34, { blanks }).flat();
+      assert(rows.every(row => row.replace(blanks ? /\{\{[^}]+\}\}/g : /$^/, "_______").length <= 34), `${label} has code that cannot fit a phone`);
+    });
+  });
   const traces = course.filter(step => step.isCodeTracing);
   assert(new Set(traces.map(step => step.traceKey)).size === traces.length, `${locale}: duplicate trace key`);
   for (const step of traces) {

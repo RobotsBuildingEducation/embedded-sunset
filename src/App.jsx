@@ -92,6 +92,7 @@ import BottomActionBar from "./components/BottomActionBar/BottomActionBar";
 import WaveBar from "./components/WaveBar";
 import ChapterReview from "./components/ChapterReview";
 import SchoolStage, { preloadStage3D } from "./school/SchoolStage.jsx";
+import SceneVeil from "./school/SceneVeil.jsx";
 import QuestionText from "./components/QuestionText/QuestionText.jsx";
 import { stripInlineCode } from "./utility/inlineCode.js";
 import { readSchoolPreference, writeSchoolPreference } from "./school/progress.js";
@@ -107,6 +108,7 @@ import {
 } from "./school/devices.js";
 import { activityGrade, ready } from "./components/CourseActivity/activity";
 import { Landing } from "./components/Landing/Landing.jsx";
+import { ClassicLanding } from "./components/Landing/classic/ClassicLanding.jsx";
 import DailyGoalCelebrationModal from "./components/DailyGoalCelebrationModal/DailyGoalCelebrationModal";
 import { MiniKitContextProvider } from "./providers/MiniKitProvider.jsx";
 import AnimatedBackground from "./components/AnimatedBackground/AnimatedBackground";
@@ -145,9 +147,16 @@ import {
   getObjectsByGroup,
   getRandomCelebrationMessage,
   buildSuperLoot,
-  steps,
+  steps as gameSteps,
   tutorial_interface,
 } from "./utility/content";
+import {
+  classicSteps,
+  buildClassicSuperLoot,
+} from "./utility/classicContent";
+
+const getActiveSteps = (schoolOn = readSchoolPreference()) =>
+  schoolOn ? gameSteps : classicSteps;
 import { PrivateRoute } from "./PrivateRoute";
 import {
   addDoc,
@@ -192,9 +201,10 @@ const resolveStoredProgressRoute = async (
   }
 
   try {
+    const activeSteps = getActiveSteps();
     const profile = await getContinuingLearningState(userId, userLanguage);
     return getContinuingQuestionRoute(
-      steps[userLanguage]?.length || steps.en?.length || 0,
+      activeSteps[userLanguage]?.length || activeSteps.en?.length || 0,
       profile.questionCount,
     );
   } catch (error) {
@@ -218,6 +228,7 @@ import {
   PiClockCountdownFill,
   PiPatreonLogoFill,
   PiUsersThreeFill,
+  PiMicrophoneFill,
 } from "react-icons/pi";
 
 import { IoIosMore } from "react-icons/io";
@@ -266,6 +277,7 @@ import {
   CloseButton,
 } from "@chakra-ui/react";
 import { useAlertStore } from "./useAlertStore";
+import { useSceneVeilStore } from "./useSceneVeilStore";
 import CountdownTimer from "./elements/CountdownTimer";
 
 import { PasscodeModal } from "./components/PasscodeModal/PasscodeModal";
@@ -306,7 +318,6 @@ import { logEvent } from "firebase/analytics";
 const BitcoinOnboarding = lazy(
   () => import("./components/BitcoinOnboarding/BitcoinOnboarding"),
 );
-import SyntaxHighlighter from "react-syntax-highlighter";
 import {
   FaBitcoin,
   FaMagic,
@@ -444,7 +455,8 @@ const shouldStartActionBarTour = () => false;
 const SCHOOL_CHECK_INS = { 2: "idea", 3: "shift", 5: "radio", 6: "fund" };
 
 // Where a new account starts: the school takes setup from its first page.
-const firstSetupPath = () => (readSchoolPreference() ? "/q/0" : "/onboarding/1");
+const firstSetupPath = (schoolOn = readSchoolPreference()) =>
+  schoolOn ? "/q/0" : "/onboarding/1";
 
 const isLocalhostDev = () =>
   Boolean(
@@ -455,10 +467,10 @@ const isLocalhostDev = () =>
 
 // A classic setup page opened while the school is on goes to the question
 // it stands before; the school shows that page's check-in there.
-const OnboardingGate = ({ children }) => {
+const OnboardingGate = ({ schoolOn, children }) => {
   const { step } = useParams();
   const page = Number(step);
-  if (readSchoolPreference() && page >= 1 && page <= 6) {
+  if (schoolOn && page >= 1 && page <= 6) {
     return <Navigate to={`/q/${Math.max(0, page - 1)}`} replace />;
   }
   return children;
@@ -675,7 +687,7 @@ const AwardScreen = (userLanguage) => {
         data = { ...data, promotionVerificationCode: code };
       }
 
-      const totalQuestions = steps[userLanguage.userLanguage]?.length || 0;
+      const totalQuestions = getActiveSteps()[userLanguage.userLanguage]?.length || 0;
       const answeredCount =
         data.answeredStepsCount ??
         (Array.isArray(data.answeredStepIds) ? data.answeredStepIds.length : 0);
@@ -805,7 +817,7 @@ const AwardScreen = (userLanguage) => {
                 );
               }
               localStorage.setItem("aiLearningMode", "true");
-              const totalSteps = steps[userLanguage.userLanguage]?.length || 1;
+              const totalSteps = getActiveSteps()[userLanguage.userLanguage]?.length || 1;
               navigate(
                 getContinuingQuestionRoute(
                   totalSteps,
@@ -1138,7 +1150,7 @@ export const VoiceInput = ({
       } else if (step.isConversationReview) {
         const relevantSteps = getObjectsByGroup(
           step?.group,
-          steps[userLanguage],
+          getActiveSteps()[userLanguage],
         );
 
         submitPrompt(
@@ -1291,9 +1303,9 @@ export const VoiceInput = ({
   };
 
   return (
-    <VStack spacing={4} alignItems="center" width="100%" maxWidth={"600px"}>
+    <VStack className="voice-input" spacing={4} alignItems="center" width="100%" maxWidth={"600px"}>
       {browserSupportsSpeechRecognition && (useVoice || isTerminal) ? (
-        <HStack spacing={4} justifyContent={"center"} maxWidth={"400px"}>
+        <HStack className="voice-ask" spacing={4} justifyContent={"center"} maxWidth={"400px"}>
           {/* <Button
             onMouseDown={handleVoiceStart}
             colorScheme="pink"
@@ -1304,6 +1316,7 @@ export const VoiceInput = ({
           </Button> */}
           <Button
             onMouseDown={handleAiStart}
+            leftIcon={<PiMicrophoneFill aria-hidden="true" />}
             variant={"outline"}
             bg="appSurface"
             color="appText"
@@ -1438,7 +1451,7 @@ export const VoiceInput = ({
           {" "}
           <Box
             width="100%"
-            height={`${editorHeight}px`}
+            minHeight={`${editorHeight}px`}
             // bg="white"
             style={{
               borderRadius: "8px",
@@ -1523,8 +1536,15 @@ export const VoiceInput = ({
           boxShadow={inputShadow}
           type="textarea"
           maxWidth={"100%"}
-          minHeight={isTerminal ? "100px" : "100px"}
+          minHeight="100px"
           backgroundColor="appSurface"
+          // A command is code: its own typeface, and no help with spelling.
+          {...(isTerminal && {
+            className: "code-input",
+            autoCapitalize: "off",
+            autoCorrect: "off",
+            spellCheck: false,
+          })}
           value={
             generateResponse
               ? translation[userLanguage]["thinking"]
@@ -1589,7 +1609,7 @@ const envVariables = {
   PATH: "/usr/bin:/bin:/usr/sbin:/sbin",
 };
 
-function TerminalComponent({
+export function TerminalComponent({
   inputValue,
   setInputValue,
   isSending,
@@ -1602,8 +1622,12 @@ function TerminalComponent({
   userLanguage,
   handleModalCheck,
   simulatedTerminalOutput,
+  schoolOn = true,
 }) {
-  const [structure, setStructure] = useState(fileSystem);
+  const [structure, setStructure] = useState(() => ({
+    ...fileSystem,
+    "/": { ...fileSystem["/"] },
+  }));
   const [history, setHistory] = useState([
     {
       value: translation[userLanguage]["mockTerminal.welcomeMessage"],
@@ -1776,7 +1800,7 @@ function TerminalComponent({
   };
 
   useEffect(() => {
-    const commands = ["mkdir workshop"];
+    const commands = [schoolOn ? "mkdir workshop" : "mkdir new_folder"];
 
     commands.forEach((command) => {
       const parts = command.split(" ");
@@ -1857,12 +1881,9 @@ function TerminalComponent({
 
   const terminalStyles = {
     ReactBash: {
-      borderRadius: "24px",
+      borderRadius: "16px",
       display: "flex",
       flexDirection: "column",
-      fontFamily: '"Fira Code", "SFMono-Regular", monospace',
-      fontSize: "13px",
-      fontWeight: "400",
       height: "100%",
       overflow: "hidden",
       textAlign: "left",
@@ -1870,58 +1891,55 @@ function TerminalComponent({
       boxShadow: terminalShadow,
     },
     header: {
-      padding: "10px 14px 0",
+      display: "flex",
+      gap: "6px",
+      padding: "12px 14px",
       backgroundColor: "var(--chakra-colors-appSurfaceMuted)",
       borderBottom: "1px solid var(--chakra-colors-appBorder)",
     },
     redCircle: {
       borderRadius: "50%",
-      display: "inline-block",
-      height: "15px",
-      marginRight: "5px",
-      width: "15px",
+      height: "10px",
+      width: "10px",
       backgroundColor: "#f87171",
     },
     yellowCircle: {
       borderRadius: "50%",
-      display: "inline-block",
-      height: "15px",
-      marginRight: "5px",
-      width: "15px",
+      height: "10px",
+      width: "10px",
       backgroundColor: "#fbbf24",
     },
     greenCircle: {
       borderRadius: "50%",
-      display: "inline-block",
-      height: "15px",
-      marginRight: "5px",
-      width: "15px",
+      height: "10px",
+      width: "10px",
       backgroundColor: "#34d399",
     },
     body: {
       flexGrow: 1,
-      overflowY: "scroll",
-      padding: "14px",
+      overflowY: "auto",
+      padding: "14px 16px",
       backgroundColor: "var(--chakra-colors-appCodeBg)",
       color: "var(--chakra-colors-appCodeColor)",
     },
     form: {
       display: "flex",
+      alignItems: "baseline",
     },
     input: {
       background: "none",
       border: "none",
       color: "var(--chakra-colors-appCodeColor)",
-      flexGrow: "1",
-      fontFamily: "inherit",
-      fontSize: "inherit",
+      flex: "1 1 0",
+      minWidth: 0,
       outline: "none !important",
       padding: 0,
       caretColor: "var(--chakra-colors-appCodeColor)",
     },
     prefix: {
-      marginRight: "5px",
-      color: "var(--chakra-colors-pink-300)",
+      marginRight: "1ch",
+      color: "var(--tk-keyword)",
+      whiteSpace: "nowrap",
     },
   };
 
@@ -1963,6 +1981,7 @@ function TerminalComponent({
         userLanguage={userLanguage}
       />
       <Box
+        className="code-face mock-terminal"
         style={{ width: "100%", maxWidth: "600px", marginTop: 12, height: 300 }}
         ref={bashRef}
       >
@@ -2072,8 +2091,12 @@ const Step = ({
   setLectureNextPath,
   lectureNextStep,
   setLectureNextStep,
+  schoolOn,
+  toggleSchool,
+  activeSteps,
 }) => {
-  let loot = buildSuperLoot();
+  const steps = activeSteps || getActiveSteps(schoolOn);
+  let loot = schoolOn ? buildSuperLoot() : buildClassicSuperLoot();
 
   // console.log(loot);
   const { stepIndex } = useParams();
@@ -2125,22 +2148,16 @@ const Step = ({
   const courseStep = !isAILearningMode && step && step === steps[userLanguage]?.[currentStep];
   // The school is the lesson experience: robots build a school and every
   // question installs one part of it. "Classic view" is the plain question.
-  const [schoolOn, setSchoolOn] = useState(readSchoolPreference);
   // The route changes one render before `step` catches up, so the school
   // follows the step it is showing and never flashes the classic page.
-  const schoolIndex = !isAILearningMode && step ? (steps[userLanguage] || []).indexOf(step) : -1;
+  const schoolIndex = !isAILearningMode && step ? (gameSteps[userLanguage] || []).indexOf(step) : -1;
   const quest = Boolean(schoolOn && schoolIndex >= 0);
   const [schoolShot, setSchoolShot] = useState(null);
+  const [schoolLook, setSchoolLook] = useState(null);
   const questDevice = quest ? questDeviceFor(step) : null;
   const [questDraft, setQuestDraft] = useState(null);
   const questValue = questDraft?.step === step ? questDraft.value : null;
   const setQuestValue = useCallback((value) => setQuestDraft({ step, value }), [step]);
-  const toggleSchool = useCallback(() => {
-    setSchoolOn((current) => {
-      writeSchoolPreference(!current);
-      return !current;
-    });
-  }, []);
   // During a story the school puts its next step on the bar's button.
   const [schoolStory, setSchoolStory] = useState(null);
   // In the school, account setup happens on site: the classic onboarding
@@ -2526,7 +2543,7 @@ const Step = ({
       return steps[firstKey];
     }
     return [];
-  }, [userLanguage]);
+  }, [userLanguage, steps]);
 
   const tutorialEndIndex = useMemo(
     () => getTutorialEndIndex(localeSteps),
@@ -2802,6 +2819,28 @@ const Step = ({
       setUserOnboardingStep(npub, page + 1).catch((error) => console.error("School setup:", error));
     }
   }, []);
+  // Every answer that is typed gets the voice request, wherever it is drawn:
+  // the question modes, the school's own tools and the app idea.
+  const renderTypedInput = ({ kind, value, onChange, height, placeholder, input, voice }) => (
+    <VoiceInput
+      value={value}
+      onChange={onChange}
+      isCodeEditor={kind === "code"}
+      isSingleLineText={kind === "line"}
+      editorHeight={height}
+      placeholder={placeholder}
+      customInput={input}
+      voiceAdapter={voice}
+      resetVoiceState={resetVoiceState}
+      useVoice={true}
+      stopListening={stopListening}
+      setFeedback={setFeedback}
+      resetFeedbackMessages={resetGradingMessages}
+      step={step}
+      userLanguage={userLanguage}
+      currentStep={currentStep}
+    />
+  );
   const schoolSetupPath = (path) => {
     const page = quest ? Number(/^\/onboarding\/(\d)$/.exec(path)?.[1]) : NaN;
     if (!page || page < 2) return path;
@@ -3004,8 +3043,9 @@ ${GENERATED_REACT_RUNTIME_REQUIREMENTS}
       setFeedback("");
       setGrade("");
       setSimulatedTerminalOutput("");
+      if (!schoolOn) setSchoolCheckIn(null);
     }
-  }, [currentStep, userLanguage, isAILearningMode]);
+  }, [currentStep, userLanguage, isAILearningMode, steps, schoolOn]);
 
   // Fetch user data and manage streaks and timers
   useEffect(() => {
@@ -3340,14 +3380,6 @@ ${GENERATED_REACT_RUNTIME_REQUIREMENTS}
           `${translation[userLanguage]["nostrContent.answeredQuestion.1"]} ${currentStep} ${translation[userLanguage]["nostrContent.answeredQuestion.2"]} ${grade}% ${translation[userLanguage]["nostrContent.answeredQuestion.3"]} https://robotsbuildingeducation.com \n\n${stripInlineCode(step.question?.questionText)} #LearnWithNostr`,
         );
       }
-    }
-  }, [isCorrect]);
-
-  useEffect(() => {
-    if (isCorrect === true) {
-      soundManager.play("correct");
-    } else if (isCorrect === false) {
-      soundManager.play("incorrect");
     }
   }, [isCorrect]);
 
@@ -3872,6 +3904,10 @@ In addition to the grading fields already requested, return updatedLearningSumma
 
   // Missions and tutor-graded answers share progress, goals and feedback.
   const applyGrade = (jsonResponse) => {
+    // Before the render: the school starts its build in the same update, and
+    // the sound must not wait for it.
+    if (jsonResponse.isCorrect === true) soundManager.play("correct");
+    else if (jsonResponse.isCorrect === false) soundManager.play("incorrect");
     setIsCorrect(jsonResponse.isCorrect);
     setCelebrationMessage(getRandomCelebrationMessage(userLanguage));
 
@@ -5085,13 +5121,14 @@ In addition to the grading fields already requested, return updatedLearningSumma
           <SchoolStage
             enabled={quest}
             step={step}
-            steps={steps[userLanguage]}
-            stepsEn={steps.en}
+            steps={gameSteps[userLanguage]}
+            stepsEn={gameSteps.en}
             answer={draft}
             stepIndex={schoolIndex >= 0 ? schoolIndex : currentStep}
             language={userLanguage}
             value={questValue}
             onChange={setQuestValue}
+            renderTypedInput={renderTypedInput}
             isCorrect={isCorrect}
             isSending={isSending}
             onToggleClassic={toggleSchool}
@@ -5146,7 +5183,7 @@ In addition to the grading fields already requested, return updatedLearningSumma
               navigate(`/q/${index}`);
             }}
             canJump={(index) => index > 0 && !(index > tutorialEndIndex && !subscriptionAuthorized)}
-            onPractice={() => handleModalCheck(handleGenerateNewQuestion)}
+            onLookAction={setSchoolLook}
             example={
               (step.showPreview || step.question?.showPreview) &&
               (questDevice || !isNewQuestionType(step)) &&
@@ -5160,8 +5197,8 @@ In addition to the grading fields already requested, return updatedLearningSumma
             }
           >
             {step.isStudyGuide && (
-              <VStack width="100%" align="center" my={2}>
-                <Text><QuestionText text={step.question.questionText} /></Text>
+              <VStack width="100%" align="center" spacing={4} my={2}>
+                <Text textAlign="center"><QuestionText text={step.question.questionText} /></Text>
                 {!quest && (
                   <Text fontSize="sm" color="appTextMuted" textAlign="center" maxW="480px">
                     {es ? "Elige tu respuesta, pulsa Comprobar y luego Siguiente pregunta. Tú decides cuándo avanzar." :
@@ -5183,7 +5220,6 @@ In addition to the grading fields already requested, return updatedLearningSumma
                         "studyGuide",
                       ),
                   )}
-                  mb={4}
                   onKeyDown={(e) => {
                     if (e.key === "Enter" || e.key === " ") {
                       openSurfaceModal(
@@ -5268,6 +5304,8 @@ In addition to the grading fields already requested, return updatedLearningSumma
                 }}
               >
                 <TerminalComponent
+                  key={schoolOn ? "school" : "classic"}
+                  schoolOn={schoolOn}
                   inputValue={inputValue}
                   setInputValue={setInputValue}
                   isSending={isSending}
@@ -5317,26 +5355,7 @@ In addition to the grading fields already requested, return updatedLearningSumma
                 value={modeAnswer}
                 onChange={isCorrect && localChoice ? () => {} : setModeAnswer}
                 userLanguage={userLanguage}
-                renderTypedInput={({ kind, value, onChange, height, placeholder, input, voice }) => (
-                  <VoiceInput
-                    value={value}
-                    onChange={onChange}
-                    isCodeEditor={kind === "code"}
-                    isSingleLineText={kind === "line"}
-                    editorHeight={height}
-                    placeholder={placeholder}
-                    customInput={input}
-                    voiceAdapter={voice}
-                    resetVoiceState={resetVoiceState}
-                    useVoice={true}
-                    stopListening={stopListening}
-                    setFeedback={setFeedback}
-                    resetFeedbackMessages={resetGradingMessages}
-                    step={step}
-                    userLanguage={userLanguage}
-                    currentStep={currentStep}
-                  />
-                )}
+                renderTypedInput={renderTypedInput}
               />
             )}
             {courseStep && !quest && (
@@ -5355,6 +5374,7 @@ In addition to the grading fields already requested, return updatedLearningSumma
                   steps={steps}
                   step={step}
                   onSubmit={handleAnswerClick}
+                  renderTypedInput={renderTypedInput}
                   setFinalConversation={setFinalConversation}
                   finalConversation={finalConversation}
                   handleModalCheck={handleModalCheck}
@@ -5419,6 +5439,7 @@ In addition to the grading fields already requested, return updatedLearningSumma
               <LectureModal
                 userLanguage={userLanguage}
                 currentStep={currentStep}
+                steps={steps}
                 isOpen={isLectureModalOpen}
                 onClose={handleLectureModalClose}
                 handleNextClick={handleNextClick}
@@ -5474,10 +5495,10 @@ In addition to the grading fields already requested, return updatedLearningSumma
           </>
         </>
       )}
-          {/* In the school the classic bar stays on screen in every scene but
-              the map, with the classic buttons; only its skin changes. */}
+          {/* In the school the classic bar stays on screen except in a look
+              around the school, with the classic buttons; only its skin changes. */}
           {!isAwardModalOpen && !isLectureModalOpen && !isTransitionActive &&
-            !(quest && (schoolShot === "map" || schoolShot === "scene")) && (
+            !(quest && (schoolShot === "look" || schoolShot === "scene")) && (
             <BottomActionBar
               compactFeedback={!quest && Boolean(localChoice)}
               record={quest && isCorrect === true && !showChapterReview ? buildProgressStats() : null}
@@ -5526,6 +5547,7 @@ In addition to the grading fields already requested, return updatedLearningSumma
               isPostingWithNostr={isPostingWithNostr}
               isActionBarTourActive={isActionBarTourActive}
               renderActionBarTour={renderActionBarTour}
+              onSeeSchool={quest ? schoolLook?.onClick : undefined}
             />
           )}
 
@@ -5794,7 +5816,11 @@ const Home = ({
   setView,
   setCurrentStep,
   setIsAdaptiveLearning,
+  schoolOn,
+  activeSteps,
 }) => {
+  const steps = activeSteps || getActiveSteps(schoolOn);
+  const themeColor = useThemeStore((s) => s.themeColor);
   const [showSplash, setShowSplash] = useState(false);
   // const [view, setView] = useState("buttons");
   const [loadingMessage, setLoadingMessage] = useState(
@@ -5833,7 +5859,7 @@ const Home = ({
       return steps[firstKey];
     }
     return [];
-  }, [userLanguage]);
+  }, [userLanguage, steps]);
 
   const landingChapterReviewNodes = useMemo(() => {
     if (!Array.isArray(landingLocaleSteps) || !landingLocaleSteps.length) {
@@ -5985,9 +6011,15 @@ const Home = ({
     const startTime = Date.now();
 
     setErrorMessage("");
-    setShowSplash(true);
     setIsCreatingAccount(true);
-    setLoadingMessage("createAccount.isCreating");
+    if (schoolOn) {
+      // The landing page stays up, crew and all, until the account is saved.
+      setLoadingMessage("createAccount.isLoading");
+      preloadStage3D().catch(() => {});
+    } else {
+      setShowSplash(true);
+      setLoadingMessage("createAccount.isCreating");
+    }
 
     try {
       let accs = parseInt(localStorage.getItem("accs") || "0", 10);
@@ -6018,7 +6050,7 @@ const Home = ({
 
       localStorage.setItem("displayName", accountName);
 
-      const defaultInterval = 2880;
+      const defaultInterval = 1440;
       const currentTime = new Date();
       const endTime = new Date(currentTime.getTime() + defaultInterval * 60000);
 
@@ -6051,14 +6083,21 @@ const Home = ({
       //   item_id: "account_created",
       // });
       // console.log("end analytics");
-      setIsSignedIn(true);
 
-      const minSplashDuration = 1600; // Keep the shard animation from unmounting mid-shatter.
-      const elapsed = Date.now() - startTime;
-      if (elapsed < minSplashDuration) {
-        await new Promise((resolve) =>
-          setTimeout(resolve, minSplashDuration - elapsed),
-        );
+      if (schoolOn) {
+        // Fade to the school's sky; the stage lifts it on its first frame.
+        await useSceneVeilStore.getState().cover();
+        setIsSignedIn(true);
+      } else {
+        setIsSignedIn(true);
+
+        const minSplashDuration = 1600; // Keep the shard animation from unmounting mid-shatter.
+        const elapsed = Date.now() - startTime;
+        if (elapsed < minSplashDuration) {
+          await new Promise((resolve) =>
+            setTimeout(resolve, minSplashDuration - elapsed),
+          );
+        }
       }
 
       navigate(firstSetupPath());
@@ -6103,7 +6142,7 @@ const Home = ({
       applyUserThemePreferences(userData, setColorMode);
       setIsAdaptiveLearning(userData?.isAdaptiveLearning !== false);
 
-      const defaultInterval = 2880;
+      const defaultInterval = 1440;
       if (
         !existingUserData?.startTime ||
         !existingUserData?.endTime ||
@@ -6120,7 +6159,7 @@ const Home = ({
             defaultInterval, // Set the default interval for the streak
             0, // Initial streak count is 0
             currentTime, // Start time
-            endTime, // End time, 48 hours from start time
+            endTime, // End time, 24 hours from start time
             5, // default dailyGoals
             new Date(currentTime.getTime() + 86400000), // 24-hour expiration
             0, // initial dailyProgress
@@ -6200,7 +6239,7 @@ const Home = ({
       applyUserThemePreferences(userData, setColorMode);
       setIsAdaptiveLearning(userData?.isAdaptiveLearning !== false);
 
-      const defaultInterval = 2880;
+      const defaultInterval = 1440;
       if (
         !existingUserData?.startTime ||
         !existingUserData?.endTime ||
@@ -6391,36 +6430,67 @@ const Home = ({
           display: "flex",
           flexDirection: "column",
           // justifyContent: "center",
-          paddingTop: onLanding ? 0 : 16,
+          paddingTop: onLanding ? (schoolOn ? 0 : 16) : 16,
         }}
       >
         {onLanding ? (
-          <Landing
-            brand={renderContentBasedOnURL()}
-            userLanguage={userLanguage}
-            onLanguageChange={handleToggle}
-            colorMode={colorMode}
-            onToggleTheme={handleLandingThemeToggle}
-            chapters={landingChapterReviewNodes}
-            questionsAnswered={questionsAnswered}
-            questionCountUnavailable={questionCountUnavailable}
-            view={view}
-            onViewChange={(nextView) => {
-              setErrorMessage("");
-              setSecretKey("");
-              setView(nextView);
-            }}
-            userName={userName}
-            setUserName={setUserName}
-            onCreateAccount={createLandingAccount}
-            secretKey={secretKey}
-            setSecretKey={setSecretKey}
-            onSignIn={handleSignIn}
-            onExtensionSignIn={handleNip07SignIn}
-            busy={isCreatingAccount || isSigningIn}
-            loadingMessage={translation[userLanguage][isSigningIn ? "loading" : loadingMessage]}
-            errorMessage={errorMessage ? getErrorMessage(errorMessage) : ""}
-          />
+          schoolOn ? (
+            <Landing
+              brand={renderContentBasedOnURL()}
+              userLanguage={userLanguage}
+              onLanguageChange={handleToggle}
+              colorMode={colorMode}
+              onToggleTheme={handleLandingThemeToggle}
+              chapters={landingChapterReviewNodes}
+              questionsAnswered={questionsAnswered}
+              questionCountUnavailable={questionCountUnavailable}
+              view={view}
+              onViewChange={(nextView) => {
+                setErrorMessage("");
+                setSecretKey("");
+                setView(nextView);
+              }}
+              userName={userName}
+              setUserName={setUserName}
+              onCreateAccount={createLandingAccount}
+              secretKey={secretKey}
+              setSecretKey={setSecretKey}
+              onSignIn={handleSignIn}
+              onExtensionSignIn={handleNip07SignIn}
+              busy={isCreatingAccount || isSigningIn}
+              loadingMessage={translation[userLanguage][isSigningIn ? "loading" : loadingMessage]}
+              errorMessage={errorMessage ? getErrorMessage(errorMessage) : ""}
+            />
+          ) : (
+            <ClassicLanding
+              brand={renderContentBasedOnURL()}
+              themeColor={themeColor}
+              userLanguage={userLanguage}
+              onLanguageChange={handleToggle}
+              colorMode={colorMode}
+              onToggleTheme={handleLandingThemeToggle}
+              chapters={landingChapterReviewNodes}
+              questionsAnswered={questionsAnswered}
+              questionCountUnavailable={questionCountUnavailable}
+              view={view}
+              onViewChange={(nextView) => {
+                setErrorMessage("");
+                setSecretKey("");
+                setView(nextView);
+              }}
+              userName={userName}
+              setUserName={setUserName}
+              onCreateAccount={createLandingAccount}
+              secretKey={secretKey}
+              setSecretKey={setSecretKey}
+              onSignIn={handleSignIn}
+              onExtensionSignIn={handleNip07SignIn}
+              isCreatingAccount={isCreatingAccount}
+              isSigningIn={isSigningIn}
+              loadingMessage={translation[userLanguage][isSigningIn ? "loading" : loadingMessage]}
+              errorMessage={errorMessage ? getErrorMessage(errorMessage) : ""}
+            />
+          )
         ) : (
           <LandingThemeToggle
             colorMode={colorMode}
@@ -6750,7 +6820,7 @@ const PasscodePage = ({ isOldAccount, userLanguage }) => {
   const navigate = useNavigate();
   const showAlert = useAlertStore((s) => s.showAlert);
   const copy = SUBSCRIPTION_COPY[userLanguage === "es" ? "es" : "en"];
-  const tutorialEndIndex = getTutorialEndIndex(steps[userLanguage] || []);
+  const tutorialEndIndex = getTutorialEndIndex(getActiveSteps()[userLanguage] || []);
   const clarifyUsd = (text) =>
     userLanguage === "en" ? text : text.replace(/(\$\d+(?:\.\d+)?)/, "$1 USD");
 
@@ -7193,11 +7263,20 @@ const PasscodePage = ({ isOldAccount, userLanguage }) => {
 };
 
 function App({ isShutDown }) {
+  const [schoolOn, setSchoolOn] = useState(readSchoolPreference);
+  const toggleSchool = useCallback(() => {
+    setSchoolOn((current) => {
+      const next = !current;
+      writeSchoolPreference(next);
+      return next;
+    });
+  }, []);
+  const steps = getActiveSteps(schoolOn);
   // A signed-in learner is headed for the school: fetch its 3D stage now,
   // while the account loads, instead of after the first lesson opens.
   useEffect(() => {
-    if (readSchoolPreference() && localStorage.getItem("local_npub")) preloadStage3D().catch(() => {});
-  }, []);
+    if (schoolOn && localStorage.getItem("local_npub")) preloadStage3D().catch(() => {});
+  }, [schoolOn]);
   const [view, setView] = useState("buttons");
   const [isSignedIn, setIsSignedIn] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -7943,6 +8022,7 @@ function App({ isShutDown }) {
 
   return (
     <Box ref={topRef} minH="100dvh" position="relative" bg="transparent">
+      <SceneVeil />
       <AppUpdateTopBar language={userLanguage} />
       <CloudTransition
         userLanguage={userLanguage}
@@ -8031,6 +8111,8 @@ function App({ isShutDown }) {
           onPatreonAuthorized={handlePatreonAuthorized}
           allowPosts={allowPosts}
           setAllowPosts={setAllowPosts}
+          schoolOn={schoolOn}
+          onToggleSchool={toggleSchool}
         />
 
         <Suspense
@@ -8062,13 +8144,15 @@ function App({ isShutDown }) {
                   setView={setView}
                   setCurrentStep={setCurrentStep}
                   setIsAdaptiveLearning={setIsAdaptiveLearning}
+                  schoolOn={schoolOn}
+                  activeSteps={steps}
                 />
               }
             />
             <Route
               path="/onboarding/:step"
               element={
-                <OnboardingGate>
+                <OnboardingGate schoolOn={schoolOn}>
                 <Onboarding
                   isSignedIn={isSignedIn}
                   setIsSignedIn={setIsSignedIn}
@@ -8156,6 +8240,9 @@ function App({ isShutDown }) {
                       setLectureNextPath={setLectureNextPath}
                       lectureNextStep={lectureNextStep}
                       setLectureNextStep={setLectureNextStep}
+                      schoolOn={schoolOn}
+                      toggleSchool={toggleSchool}
+                      activeSteps={steps}
                     />
                   </PrivateRoute>
                 ) : (

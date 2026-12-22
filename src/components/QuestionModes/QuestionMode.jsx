@@ -3,9 +3,6 @@ import {
   Badge,
   Box,
   Button,
-  Code,
-  FormControl,
-  FormLabel,
   HStack,
   Input,
   Menu,
@@ -14,14 +11,14 @@ import {
   MenuList,
   Text,
   VStack,
-  useColorModeValue,
 } from "@chakra-ui/react";
 import { CheckIcon, ChevronDownIcon, ChevronUpIcon } from "@chakra-ui/icons";
-import { useCodeLines } from "./useCodeLines.jsx";
 import TracePlayer from "./TracePlayer.jsx";
 import { CodeEditor } from "../CodeEditor/CodeEditor";
 import { getQuestionType, scrambleArray } from "../../utility/questionTypes";
 import { PlayExample } from "./PlayExample.jsx";
+import QuestionText from "../QuestionText/QuestionText.jsx";
+import { AnswerText, CodeBlock, CodeWindow, blankKeys, languageOf } from "../Code/Code.jsx";
 import { blankVoiceInstructions, blanksFromVoiceReply } from "./blankVoice.js";
 
 const copy = {
@@ -30,150 +27,35 @@ const copy = {
     choose: "Choose an answer",
     tests: "Success checks",
     pair: "Matching definition",
+    line: "Line",
   },
   es: {
     blank: "Espacio",
     choose: "Elige una respuesta",
     tests: "Criterios de éxito",
     pair: "Definición correspondiente",
+    line: "Línea",
   },
 };
 
 const localeFor = (userLanguage) => (userLanguage === "es" ? "es" : "en");
 
-export const CodeWindowHeader = ({ title = "script.js" }) => (
-  <HStack
-    bg="blackAlpha.300"
-    px={4}
-    py={2.5}
-    borderBottomWidth="1px"
-    borderBottomColor="whiteAlpha.100"
-    justify="space-between"
-    align="center"
-  >
-    <HStack spacing={2}>
-      <Box w="10px" h="10px" borderRadius="full" bg="#ff5f56" />
-      <Box w="10px" h="10px" borderRadius="full" bg="#ffbd2e" />
-      <Box w="10px" h="10px" borderRadius="full" bg="#27c93f" />
-    </HStack>
-    <Text
-      fontSize="xs"
-      fontWeight="semibold"
-      color="gray.400"
-      letterSpacing="wider"
-      fontFamily="mono"
-      userSelect="none"
-    >
-      {title}
-    </Text>
-    <Box w="36px" />
-  </HStack>
+export const CodePanel = ({ code, selectedLines = [], onLineClick, activeLine, lineLabel }) => (
+  <CodeWindow
+    code={code}
+    title={languageOf(code) === "css" ? "style.css" : /<[A-Za-z][^>]*>/.test(code) ? "App.jsx" : "code.js"}
+    selected={selectedLines}
+    active={activeLine}
+    onLine={onLineClick}
+    lineLabel={lineLabel}
+  />
 );
 
-export const CodePanel = ({ code, selectedLines = [], onLineClick, activeLine }) => {
-  const jsx = /<[A-Za-z][^>]*>/.test(code);
-  const lines = useCodeLines(String(code || ""), jsx ? "jsx" : "javascript");
-  const panelBg = useColorModeValue("#1e1e2e", "#0f172a");
-  const lineHover = useColorModeValue("whiteAlpha.200", "whiteAlpha.200");
-  return (
-    <Box
-      width="100%"
-      bg={panelBg}
-      color="gray.100"
-      borderRadius="2xl"
-      borderWidth="1px"
-      borderColor="whiteAlpha.200"
-      overflow="hidden"
-      boxShadow="xl"
-      fontFamily="'Fira Code', 'JetBrains Mono', 'Menlo', 'Consolas', monospace"
-      fontSize={{ base: "xs", md: "sm" }}
-    >
-      <CodeWindowHeader title={jsx ? "App.jsx" : "preview.js"} />
-      <Box py={3} overflowX="auto" className="course-source qm-code">
-        {lines.map((line, index) => {
-            const lineNumber = index + 1;
-            const selected = selectedLines.includes(lineNumber);
-            return (
-              <Box
-                as={onLineClick ? "button" : "div"}
-                type={onLineClick ? "button" : undefined}
-                key={lineNumber}
-                display="grid"
-                gridTemplateColumns="44px minmax(0, 1fr)"
-                width="100%"
-                textAlign="left"
-                bg={activeLine === lineNumber ? "#4c3f57" : selected ? "pink.700" : "transparent"}
-                boxShadow={activeLine === lineNumber ? "inset 3px 0 #ffce65" : undefined}
-                _hover={
-                  onLineClick ? { bg: selected ? "pink.700" : lineHover } : {}
-                }
-                onClick={onLineClick ? () => onLineClick(lineNumber) : undefined}
-                aria-pressed={onLineClick ? selected : undefined}
-                lineHeight="1.8"
-                minH={onLineClick ? "44px" : undefined}
-                alignItems="center"
-                borderBottom={onLineClick ? "1px solid #ffffff1c" : undefined}
-                px={1}
-                transition="background 0.15s ease"
-              >
-                <Text
-                  as="span"
-                  color={activeLine === lineNumber ? "#ffce65" : "gray.400"}
-                  textAlign="right"
-                  pr={3}
-                  userSelect="none"
-                  borderRightWidth="1px"
-                  borderRightColor="whiteAlpha.100"
-                >
-                  {lineNumber}
-                </Text>
-                <Text
-                  as="span"
-                  whiteSpace="pre-wrap"
-                  overflowWrap="anywhere"
-                  pl={3}
-                  pr={4}
-                  color="gray.100"
-                >
-                  {line.length ? line : " "}
-                </Text>
-              </Box>
-            );
-          })}
-      </Box>
-    </Box>
-  );
-};
-
 export { PlayExample } from "./PlayExample.jsx";
-
-const isCodeSnippet = (text) => {
-  const str = String(text || "").trim();
-  return (
-    str.includes("\n") ||
-    str.startsWith("<") ||
-    str.includes("</") ||
-    str.includes("/>") ||
-    str.includes("onClick") ||
-    str.startsWith("const ") ||
-    str.startsWith("let ") ||
-    str.startsWith("var ") ||
-    str.startsWith("function") ||
-    str.startsWith("return ") ||
-    str.startsWith("import ") ||
-    str.startsWith("export ") ||
-    str.startsWith("class ") ||
-    str.includes("=>") ||
-    str.includes("console.") ||
-    str.includes("eval(") ||
-    str.includes("arr.")
-  );
-};
 
 const OptionCards = ({ options, value, onChange, code = false }) => (
   <VStack width="100%" align="stretch" spacing={3}>
     {(options || []).map((option, index) => {
-      const isCode = code || isCodeSnippet(option);
       const isSelected = value === option;
 
       return (
@@ -199,31 +81,9 @@ const OptionCards = ({ options, value, onChange, code = false }) => (
           aria-pressed={isSelected}
           onClick={() => onChange(option)}
         >
-          {isCode ? (
-            <Box width="100%" py={0.5}>
-              <Text
-                as="pre"
-                fontFamily="'Fira Code', 'JetBrains Mono', 'Menlo', 'Consolas', monospace"
-                fontSize={{ base: "12px", sm: "13px", md: "13.5px" }}
-                lineHeight="1.6"
-                whiteSpace="pre-wrap"
-                wordBreak="break-word"
-                textAlign="left"
-                color="inherit"
-                letterSpacing="-0.01em"
-              >
-                {option}
-              </Text>
-            </Box>
-          ) : (
-            <Text
-              fontSize={{ base: "sm", md: "md" }}
-              whiteSpace="normal"
-              lineHeight="1.5"
-            >
-              {option}
-            </Text>
-          )}
+          <Box fontSize={{ base: "15px", md: "16px" }} fontWeight="normal" whiteSpace="normal" lineHeight="1.5">
+            <AnswerText text={option} code={code} />
+          </Box>
         </Button>
       );
     })}
@@ -237,10 +97,8 @@ const FillCodeBlanks = ({
   labels,
   renderTypedInput,
 }) => {
-  const blanks = question.blanks || [];
   const template = String(question.template || "");
-  const lines = template.split("\n");
-  const panelBg = useColorModeValue("#1e1e2e", "#0f172a");
+  const keys = useMemo(() => blankKeys(template), [template]);
   const voice = useMemo(
     () => ({
       instructions: blankVoiceInstructions(question),
@@ -251,6 +109,7 @@ const FillCodeBlanks = ({
 
   const getHeaderTitle = () => {
     if (question.filename) return question.filename;
+    if (languageOf(template) === "css") return "style.css";
     if (
       template.includes("<input") ||
       template.includes("<div") ||
@@ -270,139 +129,29 @@ const FillCodeBlanks = ({
     return "script.js";
   };
 
-  const panel = (
-    <VStack width="100%" align="stretch" spacing={4}>
-      <Box
-        width="100%"
-        bg={panelBg}
-        color="gray.100"
-        borderRadius="2xl"
-        borderWidth="1px"
-        borderColor="whiteAlpha.200"
-        overflow="hidden"
-        boxShadow="xl"
-      >
-        <CodeWindowHeader title={getHeaderTitle()} />
-        <Box
-          className="qm-code"
-          py={{ base: 3, md: 4 }}
-          px={{ base: 2, md: 3 }}
-          overflowX="auto"
-          fontFamily="'Fira Code', 'JetBrains Mono', 'Menlo', 'Consolas', monospace"
-          fontSize={{ base: "13px", md: "14px" }}
-          lineHeight="1.8"
-        >
-          {lines.map((line, lineIndex) => {
-            const lineParts = line.split(/(\{\{[^}]+\}\})/g);
-            return (
-              <Box
-                key={lineIndex}
-                display="flex"
-                alignItems="center"
-                minH={{ base: "30px", md: "34px" }}
-                whiteSpace="pre"
-              >
-                <Text
-                  as="span"
-                  color="gray.500"
-                  width="36px"
-                  textAlign="right"
-                  pr={3}
-                  userSelect="none"
-                  flexShrink={0}
-                  borderRightWidth="1px"
-                  borderRightColor="whiteAlpha.100"
-                  fontSize="xs"
-                >
-                  {lineIndex + 1}
-                </Text>
-                <Box
-                  as="span"
-                  display="inline-flex"
-                  alignItems="center"
-                  pl={3}
-                  pr={4}
-                  whiteSpace="pre"
-                >
-                  {lineParts.map((part, partIndex) => {
-                    const match = part.match(/^\{\{([^}]+)\}\}$/);
-                    if (!match)
-                      return (
-                        <Text as="span" key={partIndex} whiteSpace="pre">
-                          {part}
-                        </Text>
-                      );
-                    const key = match[1];
-                    const currentValue = value?.[key] || "";
-                    const charLength = Math.max(currentValue.length, 3);
-                    const inputWidth = `${Math.max(48, Math.min(150, charLength * 9.5 + 16))}px`;
+  const renderBlank = (position) => {
+    const key = keys[position];
+    const current = value?.[key] || "";
+    return (
+      <input
+        className="code-blank"
+        aria-label={`${labels.blank} ${position + 1}`}
+        placeholder="···"
+        value={current}
+        style={{ width: `${Math.max(4, current.length + 1)}ch` }}
+        autoCapitalize="off"
+        autoCorrect="off"
+        autoComplete="off"
+        spellCheck={false}
+        onChange={(event) => onChange({ ...(value || {}), [key]: event.target.value })}
+      />
+    );
+  };
 
-                    return (
-                      <Input
-                        key={`${key}-${partIndex}`}
-                        aria-label={labels.blank}
-                        placeholder="..."
-                        value={currentValue}
-                        onChange={(event) =>
-                          onChange({
-                            ...(value || {}),
-                            [key]: event.target.value,
-                          })
-                        }
-                        display="inline-flex"
-                        alignItems="center"
-                        width={inputWidth}
-                        height={{ base: "24px", md: "26px" }}
-                        mx="2px"
-                        px="6px"
-                        fontSize={{ base: "12px", md: "13px" }}
-                        fontWeight="bold"
-                        textAlign="center"
-                        bg="#1e293b"
-                        color="#f59e0b"
-                        borderColor="#f97316"
-                        borderWidth="1.5px"
-                        borderRadius="md"
-                        _placeholder={{
-                          color: "whiteAlpha.400",
-                          fontSize: "11px",
-                          fontStyle: "italic",
-                        }}
-                        _hover={{
-                          borderColor: "#fb923c",
-                          bg: "#334155",
-                        }}
-                        _focus={{
-                          borderColor: "#f97316",
-                          bg: "#0f172a !important",
-                          color: "#fbbf24",
-                          boxShadow: "0 0 0 2px rgba(249, 115, 22, 0.45)",
-                        }}
-                        _focusVisible={{
-                          borderColor: "#f97316",
-                          bg: "#0f172a !important",
-                          color: "#fbbf24",
-                          boxShadow: "0 0 0 2px rgba(249, 115, 22, 0.45)",
-                          outline: "none",
-                        }}
-                        _active={{
-                          bg: "#0f172a !important",
-                        }}
-                        _autofill={{
-                          textFillColor: "#fbbf24",
-                          boxShadow: "0 0 0 1000px #0f172a inset !important",
-                        }}
-                        fontFamily="'Fira Code', 'JetBrains Mono', 'Menlo', 'Consolas', monospace"
-                      />
-                    );
-                  })}
-                </Box>
-              </Box>
-            );
-          })}
-        </Box>
-      </Box>
-    </VStack>
+  const panel = (
+    <Box width="100%">
+      <CodeWindow code={template} title={getHeaderTitle()} blanks renderBlank={renderBlank} />
+    </Box>
   );
 
   return renderTypedInput
@@ -455,23 +204,9 @@ const ReorderLines = ({ question, value, onChange }) => {
           >
             {index + 1}
           </Badge>
-          <Code
-            flex="1"
-            p={{ base: 2, md: 2.5 }}
-            borderRadius="lg"
-            display="flex"
-            alignItems="center"
-            textAlign="left"
-            whiteSpace="pre-wrap"
-            wordBreak="break-word"
-            fontFamily="'Fira Code', 'JetBrains Mono', 'Menlo', 'Consolas', monospace"
-            fontSize={{ base: "11.5px", sm: "12.5px", md: "13px" }}
-            lineHeight="1.5"
-            bg="appCodeBg"
-            color="appCodeColor"
-          >
-            {line}
-          </Code>
+          <Box flex="1" minW={0} py={1}>
+            <CodeBlock code={line} />
+          </Box>
           <VStack spacing={0.5} justify="center" flexShrink={0}>
             <Button
               type="button"
@@ -546,29 +281,21 @@ const MatchPairs = ({ question, value, onChange, labels }) => {
               }}
               _active={{ bg: "appSurfaceElevated", transform: "scale(0.995)" }}
             >
-              <HStack justify="space-between" mb={2}>
-                <Code
-                  px={3}
-                  py={1}
-                  borderRadius="lg"
-                  fontSize="sm"
-                  fontWeight="bold"
-                  colorScheme="pink"
-                >
-                  {pair.left}
-                </Code>
+              <HStack justify="space-between" align="flex-start" mb={2}>
+                <Box flex="1" minW={0} fontSize="16px" fontWeight="bold" whiteSpace="normal" lineHeight="1.4">
+                  <AnswerText text={pair.left} />
+                </Box>
                 <ChevronDownIcon boxSize={5} color="pink.400" />
               </HStack>
-              <Text
-                fontSize="sm"
-                color={selected ? "inherit" : "gray.400"}
-                fontWeight={selected ? "semibold" : "normal"}
+              <Box
+                fontSize="15px"
+                color={selected ? "inherit" : "appTextMuted"}
+                fontWeight="normal"
                 whiteSpace="normal"
-                wordBreak="break-word"
                 lineHeight="1.5"
               >
-                {selected || labels.pair}
-              </Text>
+                {selected ? <AnswerText text={selected} /> : labels.pair}
+              </Box>
             </MenuButton>
             <MenuList
               zIndex="popover"
@@ -592,12 +319,16 @@ const MatchPairs = ({ question, value, onChange, labels }) => {
                   _hover={{ bg: "pink.100", color: "pink.700" }}
                   borderRadius="lg"
                   whiteSpace="normal"
-                  wordBreak="break-word"
+                  textAlign="left"
+                  fontSize="15px"
+                  lineHeight="1.5"
                   py={2.5}
                   px={3}
                   my={0.5}
                 >
-                  {choice}
+                  <Box flex="1" minW={0}>
+                    <AnswerText text={choice} />
+                  </Box>
                 </MenuItem>
               ))}
             </MenuList>
@@ -655,9 +386,14 @@ const Workbench = ({
             {labels.tests}
           </Text>
           {question.tests.map((test) => (
-            <Text key={test} fontSize="sm">
-              ✓ {test}
-            </Text>
+            <HStack key={test} align="baseline" spacing={2} fontSize="15px" lineHeight="1.6" textAlign="left">
+              <Box as="span" aria-hidden="true">
+                ✓
+              </Box>
+              <Box flex="1" minW={0}>
+                <QuestionText text={test} />
+              </Box>
+            </HStack>
           ))}
         </Box>
       )}
@@ -795,6 +531,7 @@ export default function QuestionMode({
           code={question.code}
           selectedLines={Array.isArray(value) ? value : []}
           onLineClick={toggleLine}
+          lineLabel={labels.line}
         />
       )}
       {type === "bestImplementation" && (

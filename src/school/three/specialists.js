@@ -236,7 +236,7 @@ function tug(ctx) {
   return {
     hold: V(),
     update({ work }) {
-      roll(root.position.z);
+      roll(root.position, b.heading);
       lamps.forEach((lamp, i) => (lamp.visible = i < (work?.remaining ?? 0)));
     },
   };

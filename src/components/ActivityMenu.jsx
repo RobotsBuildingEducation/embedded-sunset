@@ -12,7 +12,7 @@ import { motion, AnimatePresence, useMotionValue, animate } from "framer-motion"
 import { IoSettingsOutline, IoClose } from "react-icons/io5";
 import { TbHeartHandshake } from "react-icons/tb";
 import { FaBitcoin } from "react-icons/fa";
-import { PiClockCountdownFill, PiPatreonLogoFill } from "react-icons/pi";
+import { /* PiBuildingsFill, */ PiClockCountdownFill, PiPatreonLogoFill } from "react-icons/pi";
 import { RiCodeAiFill } from "react-icons/ri";
 import { useThemeStore } from "../useThemeStore";
 import { useSurfaceModalStore } from "../useSurfaceModalStore";
@@ -294,6 +294,7 @@ export const ActivityMenu = ({
   onOpenSelfPaced,
   onOpenHelper,
   onOpenPatreon,
+  // onSeeSchool,
   userLanguage = "en",
   translation = {},
   colorMode: colorModeProp,
@@ -374,6 +375,20 @@ export const ActivityMenu = ({
   } = useMenuSwipeDismiss({ isOpen, onClose });
 
   const bentoGridItems = [
+    // Off for now. This item is the only way into the look around the school
+    // (LookAround in school/shared.jsx). To bring it back, uncomment it with
+    // the onSeeSchool prop and the PiBuildingsFill import above.
+    // ...(onSeeSchool
+    //   ? [
+    //       {
+    //         id: "school",
+    //         label: userLanguage?.startsWith("es") ? "Ver la escuela" : "See the school",
+    //         icon: <PiBuildingsFill fontSize="20px" color={themeIconColor} />,
+    //         onClick: onSeeSchool,
+    //         wide: true,
+    //       },
+    //     ]
+    //   : []),
     {
       id: "settings",
       label:
@@ -560,6 +575,7 @@ export const ActivityMenu = ({
                   p={3.5}
                   position="relative"
                   minH="88px"
+                  gridColumn={item.wide ? "1 / -1" : undefined}
                   borderRadius="18px"
                   bg={tileBg}
                   border="1px solid"

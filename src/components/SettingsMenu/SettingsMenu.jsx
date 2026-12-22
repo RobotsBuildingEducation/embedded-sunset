@@ -96,6 +96,8 @@ const SettingsMenu = ({
   onPatreonAuthorized,
   allowPosts,
   setAllowPosts,
+  schoolOn = true,
+  onToggleSchool,
   isOpen: controlledIsOpen,
   onOpen: controlledOnOpen,
   onClose: controlledOnClose,
@@ -761,6 +763,94 @@ const SettingsMenu = ({
                   colorScheme="pink"
                 />
               </FormControl>
+
+              {onToggleSchool ? (
+                <Button
+                  {...secondaryMenuButtonProps}
+                  p={1.5}
+                  h="auto"
+                  minH="48px"
+                  overflow="hidden"
+                  aria-label={
+                    userLanguage?.includes("es")
+                      ? schoolOn
+                        ? "Cambiar a Versión clásica"
+                        : "Cambiar a Versión juego"
+                      : schoolOn
+                        ? "Switch to Classic Version"
+                        : "Switch to Game Version"
+                  }
+                  onClick={() => {
+                    soundManager.resume();
+                    soundManager.play("modeSwitch");
+                    onToggleSchool();
+                    onClose();
+                  }}
+                >
+                  <Box
+                    display="grid"
+                    gridTemplateColumns="1fr auto 1fr"
+                    alignItems="center"
+                    gap={1}
+                    width="100%"
+                  >
+                    <Text
+                      as="span"
+                      minW={0}
+                      px={2}
+                      py={2}
+                      borderRadius="lg"
+                      fontSize="xs"
+                      lineHeight="1.2"
+                      textAlign="center"
+                      whiteSpace="nowrap"
+                      overflow="hidden"
+                      textOverflow="ellipsis"
+                      fontWeight={!schoolOn ? "700" : "600"}
+                      bg={!schoolOn ? primaryMenuButtonBg : "transparent"}
+                      color={
+                        !schoolOn ? primaryMenuButtonColor : "appTextMuted"
+                      }
+                      transition="all 150ms ease"
+                    >
+                      {userLanguage?.includes("es")
+                        ? "Versión clásica"
+                        : "Classic Version"}
+                    </Text>
+                    <Text
+                      as="span"
+                      color="appTextMuted"
+                      fontSize="xs"
+                      fontWeight="700"
+                      px={0.5}
+                      aria-hidden="true"
+                    >
+                      ↔
+                    </Text>
+                    <Text
+                      as="span"
+                      minW={0}
+                      px={2}
+                      py={2}
+                      borderRadius="lg"
+                      fontSize="xs"
+                      lineHeight="1.2"
+                      textAlign="center"
+                      whiteSpace="nowrap"
+                      overflow="hidden"
+                      textOverflow="ellipsis"
+                      fontWeight={schoolOn ? "700" : "600"}
+                      bg={schoolOn ? primaryMenuButtonBg : "transparent"}
+                      color={schoolOn ? primaryMenuButtonColor : "appTextMuted"}
+                      transition="all 150ms ease"
+                    >
+                      {userLanguage?.includes("es")
+                        ? "Versión juego"
+                        : "Game Version"}
+                    </Text>
+                  </Box>
+                </Button>
+              ) : null}
 
               {/* <Button
                 p={6}

@@ -23,6 +23,7 @@ import { LiveError, LivePreview, LiveProvider } from "react-live";
 import { ScreenFace, play } from "./shared.jsx";
 import CodeSlab from "./Code.jsx";
 import { normalizeGeneratedReactCode } from "../utility/generatedReactCode.js";
+import { ideaVoice } from "../components/QuestionModes/lineVoice.js";
 
 const stripCodeFences = (input = "") =>
   String(input).replace(/```(?:jsx|javascript|js|html)?\s*\n?([\s\S]*?)\n?```/gi, "$1");
@@ -64,7 +65,7 @@ export const CHECK_INS = ["idea", "shift", "radio", "fund"];
 
 export const PACES = [1440, 2880, 4320];
 
-export const DEFAULT_SHIFT = { interval: 2880, goals: 5 };
+export const DEFAULT_SHIFT = { interval: 1440, goals: 5 };
 
 const COPY = {
   en: {
@@ -91,7 +92,9 @@ const COPY = {
       goals: "Questions per day",
       fewer: "Fewer questions",
       more: "More questions",
-      estimate: "At this pace you’ll finish the course around {date}.",
+      estimate: "At this pace you’ll finish the course around {date} - {days} {dayWord} from now.",
+      day: "day",
+      days: "days",
       streak: "Practice again before your time runs out to keep your streak.",
       action: "Save my goal",
     },
@@ -138,7 +141,9 @@ const COPY = {
       goals: "Preguntas por día",
       fewer: "Menos preguntas",
       more: "Más preguntas",
-      estimate: "A este ritmo terminarás el curso alrededor del {date}.",
+      estimate: "A este ritmo terminarás el curso alrededor del {date} - en {days} {dayWord}.",
+      day: "día",
+      days: "días",
       streak: "Vuelve a practicar antes de que se acabe tu tiempo para mantener tu racha.",
       action: "Guardar mi meta",
     },
@@ -202,7 +207,7 @@ const ICONS = {
   ),
 };
 
-export default function CheckIn({ kind, language = "en", choice, onChoice, total = 141, radio = "idle", onRadio, onFund, ideaGen }) {
+export default function CheckIn({ kind, language = "en", choice, onChoice, total = 141, radio = "idle", onRadio, onFund, ideaGen, renderTypedInput }) {
   const l = language === "es" ? "es" : "en";
   const copy = checkInCopy(kind, l);
   const [ideaView, setIdeaView] = useState("code");
@@ -237,35 +242,41 @@ export default function CheckIn({ kind, language = "en", choice, onChoice, total
       play("click");
       ideaGen.onBuild(trimmedIdea);
     };
+    const setIdea = (idea) => onChoice?.({ ...(choice || {}), idea });
+    const ideaRow = (
+      <div className="sk-idea-row">
+        <input
+          className="sk-checkin-input"
+          type="text"
+          aria-label={copy.label}
+          placeholder={copy.placeholder}
+          maxLength={160}
+          value={currentIdea}
+          onChange={(event) => setIdea(event.target.value)}
+          onKeyDown={(event) => {
+            if (event.key === "Enter" && ideaGen?.onBuild) {
+              event.preventDefault();
+              triggerBuild();
+            }
+          }}
+        />
+        {ideaGen?.onBuild && (
+          <button
+            type="button"
+            className="sk-chip sk-checkin-do sk-idea-build"
+            disabled={!trimmedIdea || isGenerating}
+            onClick={triggerBuild}
+          >
+            {isGenerating ? copy.generating : cleanedCode ? copy.rebuild : copy.build}
+          </button>
+        )}
+      </div>
+    );
     body = (
       <>
-        <div className="sk-idea-row">
-          <input
-            className="sk-checkin-input"
-            type="text"
-            aria-label={copy.label}
-            placeholder={copy.placeholder}
-            maxLength={160}
-            value={currentIdea}
-            onChange={(event) => onChoice?.({ ...(choice || {}), idea: event.target.value })}
-            onKeyDown={(event) => {
-              if (event.key === "Enter" && ideaGen?.onBuild) {
-                event.preventDefault();
-                triggerBuild();
-              }
-            }}
-          />
-          {ideaGen?.onBuild && (
-            <button
-              type="button"
-              className="sk-chip sk-checkin-do sk-idea-build"
-              disabled={!trimmedIdea || isGenerating}
-              onClick={triggerBuild}
-            >
-              {isGenerating ? copy.generating : cleanedCode ? copy.rebuild : copy.build}
-            </button>
-          )}
-        </div>
+        {renderTypedInput
+          ? renderTypedInput({ kind: "line", value: currentIdea, onChange: setIdea, input: ideaRow, voice: ideaVoice })
+          : ideaRow}
         {isGenerating && !cleanedCode && (
           <p className="sk-idea-status" role="status" aria-live="polite">
             <span className="sk-idea-pulse" aria-hidden="true" />
@@ -398,7 +409,11 @@ export default function CheckIn({ kind, language = "en", choice, onChoice, total
           </button>
         </div>
         <p className="sk-checkin-note">
-          {copy.estimate.replace("{date}", opening)} {copy.streak}
+          {copy.estimate
+            .replace("{date}", opening)
+            .replace("{days}", String(days))
+            .replace("{dayWord}", days === 1 ? copy.day : copy.days)}{" "}
+          {copy.streak}
         </p>
       </>
     );

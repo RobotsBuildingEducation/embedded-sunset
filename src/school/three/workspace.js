@@ -1,8 +1,9 @@
 import * as THREE from "three";
-import { V, group, sides } from "./kit.js";
+import { PI, V, group, sides } from "./kit.js";
 import { Builder } from "./builders.js";
 import { canvasTexture } from "./paint.js";
 import { lessonFrame, lessonDuration, drawLesson, SCREEN } from "../lessonDisplay.js";
+import { machineFor, operatorFor } from "../cast.js";
 import { directionFor } from "../jobs.js";
 import { modelFor } from "./tasks.js";
 
@@ -95,6 +96,94 @@ function classroom(root, k) {
   box(root, trim, 0, 2.96, 0.106, 5.71, 3.14, 0.08, 0.04);
   for (const x of [-2.76, 2.76]) for (const y of [1.53, 4.39]) ball(root, cream, x, y, 0.153, 0.04, 0.04, 0.022, false);
   return decor;
+}
+
+// The crew's own workshop: plank walls, a pegboard of tools, stock on the
+// shelves and the school's blueprint, with the building site out the window.
+function workshop(root, k) {
+  const { box, ball, drum, bar, hoop } = k;
+  const wood = [0xd9a066, 0xcf9459, 0xe0aa72, 0xc98c54];
+  box(root, 0x8a5a3c, 0, 4, -1.98, 40, 12, 0.2, 0, false);
+  for (let i = 0; i < 17; i++) box(root, wood[(i * 5) % 4], 0, 0.36 + i * 0.62, -1.84, 40, 0.585, 0.12, 0.012);
+  for (const x of [-9.4, -3.42, 3.42, 9.4]) {
+    box(root, 0x9c6642, x, 5, -1.66, 0.34, 11, 0.3, 0.03);
+    for (const y of [1.6, 4.9]) ball(root, ink, x, y, -1.49, 0.07, 0.07, 0.035, false);
+  }
+  box(root, 0x9c6642, 0, 6.12, -1.62, 40, 0.34, 0.36, 0.03);
+  for (const s of sides) bar(root, 0x9c6642, [s * 3.42, 5.05, -1.52], [s * 4.5, 6.02, -1.52], 0.105, true);
+  // Pegboard, left: a place for every tool.
+  const pegs = group(root, -5.35, 3.86, -1.6);
+  box(pegs, 0x2f7f86, 0, 0, 0, 3.16, 2.86, 0.12, 0.05);
+  box(pegs, 0x3b959b, 0, 0, 0.05, 2.98, 2.68, 0.07, 0.03, false);
+  for (let x = 0; x < 9; x++) for (let y = 0; y < 8; y++) ball(pegs, 0x24626a, (x - 4) * 0.335, (y - 3.5) * 0.335, 0.088, 0.03, 0.03, 0.012, false);
+  const tool = (x, y, turn = 0) => {
+    const at = group(pegs, x, y, 0.17);
+    at.rotation.z = turn;
+    return at;
+  };
+  const hammer = tool(-1.1, 0.42, 0.06);
+  box(hammer, 0xb56840, 0, -0.17, 0, 0.12, 1, 0.1, 0.04);
+  box(hammer, ink, 0, 0.37, 0, 0.56, 0.21, 0.19, 0.045);
+  const wrench = tool(-0.42, 0.43, -0.05);
+  box(wrench, 0xaab8cc, 0, -0.1, 0, 0.13, 0.86, 0.08, 0.03);
+  hoop(wrench, 0xaab8cc, 0, 0.42, 0, 0.15, 0.062);
+  hoop(wrench, 0xaab8cc, 0, -0.6, 0, 0.1, 0.05);
+  const saw = tool(0.63, 0.52, -0.1);
+  box(saw, 0xc6d0dc, -0.16, -0.05, 0, 1.12, 0.3, 0.045, 0.012);
+  box(saw, 0xe37a68, 0.52, 0, 0.01, 0.34, 0.43, 0.13, 0.07);
+  for (let i = 0; i < 8; i++) box(saw, 0xc6d0dc, -0.64 + i * 0.13, -0.21, 0, 0.075, 0.075, 0.04, 0, false).rotation.z = PI / 4;
+  const square = tool(0.32, -0.62);
+  box(square, brass, 0, -0.32, 0, 0.95, 0.13, 0.07, 0.02);
+  box(square, brass, -0.41, 0.07, 0, 0.13, 0.86, 0.07, 0.02);
+  const tape = tool(1.12, -0.55);
+  drum(tape, 0xffcf58, 0, 0, 0, 0.25, 0.17).rotation.x = PI / 2;
+  drum(tape, ink, 0, 0, 0.1, 0.1, 0.03, 0.1, 12, false).rotation.x = PI / 2;
+  for (const [i, tone] of [0xe37a68, teal, 0xffcf58].entries()) {
+    const driver = tool(-1.18 + i * 0.29, -0.62);
+    box(driver, tone, 0, 0.2, 0, 0.14, 0.4, 0.13, 0.05);
+    box(driver, 0xc6d0dc, 0, -0.2, 0, 0.055, 0.45, 0.05, 0, false);
+  }
+  // The plan everyone is working from, right.
+  const plan = group(root, 5.35, 3.86, -1.6);
+  box(plan, cream, 0, 0, 0, 3.16, 2.5, 0.09, 0.02);
+  box(plan, 0x2f5da8, 0, 0, 0.05, 2.96, 2.3, 0.04, 0, false);
+  for (let i = -4; i <= 4; i++) box(plan, 0x4a78c2, i * 0.33, 0, 0.074, 0.014, 2.3, 0.006, 0, false);
+  for (let i = -3; i <= 3; i++) box(plan, 0x4a78c2, 0, i * 0.33, 0.074, 2.96, 0.014, 0.006, 0, false);
+  const line = (a, b) => bar(plan, 0xeaf4ff, [...a, 0.09], [...b, 0.09], 0.019);
+  for (const [a, b] of [
+    [[-1.15, -0.78], [1.15, -0.78]], [[-1.15, 0.2], [1.15, 0.2]], [[-1.15, -0.3], [1.15, -0.3]],
+    [[-1.15, -0.78], [-1.15, 0.2]], [[1.15, -0.78], [1.15, 0.2]], [[0, -0.78], [0, 0.2]],
+    [[-0.58, -0.78], [-0.58, 0.2]], [[0.58, -0.78], [0.58, 0.2]], [[-1.3, 0.2], [0, 0.86]], [[0, 0.86], [1.3, 0.2]],
+  ]) line(a, b);
+  for (const s of sides) for (const y of [-1.12, 1.12]) ball(plan, 0xe8574c, s * 1.44, y, 0.1, 0.07, 0.07, 0.05);
+  // Stock at floor level on both sides of the bench.
+  for (const s of sides) {
+    const rack = group(root, s * 6.2, 0, -1.02);
+    for (const y of [0.32, 1.42]) box(rack, 0xb87a4d, 0, y, 0, 2.6, 0.13, 0.92, 0.03);
+    for (const x of [-1.22, 1.22]) box(rack, 0x9c6642, x, 0.82, 0, 0.14, 1.64, 0.86, 0.03);
+    if (s < 0) {
+      for (let i = 0; i < 4; i++) {
+        const can = group(rack, -0.84 + i * 0.56, 1.49, 0.05);
+        drum(can, 0xc6d0dc, 0, 0.24, 0, 0.22, 0.46);
+        drum(can, [0xe37a68, teal, 0xffcf58, 0x7b6fd0][i], 0, 0.24, 0, 0.228, 0.24, 0.228, 16, false);
+        drum(can, [0xe37a68, teal, 0xffcf58, 0x7b6fd0][i], 0, 0.482, 0, 0.18, 0.03, 0.18, 16, false);
+      }
+      for (let i = 0; i < 5; i++) box(rack, wood[i % 4], 0, 0.46 + i * 0.145, 0.02, 2.2, 0.13, 0.66, 0.015);
+    } else {
+      for (let i = 0; i < 6; i++) {
+        const y = 0.5 + Math.floor(i / 3) * 0.33;
+        box(rack, i % 2 ? 0xe47559 : 0xd9664c, -0.74 + (i % 3) * 0.74, y, 0.04, 0.68, 0.3, 0.6, 0.03);
+      }
+      box(rack, 0xf2b93f, -0.5, 1.75, 0.05, 1.12, 0.5, 0.56, 0.06);
+      box(rack, ink, -0.5, 1.94, 0.05, 1.16, 0.07, 0.6, 0.02, false);
+      hoop(rack, ink, -0.5, 2.04, 0.05, 0.19, 0.04);
+      for (const [i, tone] of [teal, 0xe37a68].entries()) {
+        const helmet = group(rack, 0.52 + i * 0.44, 1.49, 0.05);
+        ball(helmet, tone, 0, 0.12, 0, 0.27, 0.24, 0.27);
+        box(helmet, tone, 0, 0.05, 0.14, 0.5, 0.05, 0.42, 0.02);
+      }
+    }
+  }
 }
 
 // The office keeps student files behind a second set of doors. A green
@@ -327,12 +416,17 @@ function keyboard(root, k) {
 }
 
 const builds = { safe, server, printer, pipeline, keyboard };
-function machineFor(kind) {
-  if (["access", "vault"].includes(kind)) return "safe";
-  if (["monitor", "service", "config"].includes(kind)) return "server";
-  if (["git", "deploy"].includes(kind)) return "pipeline";
-  if (["record", "list", "notice"].includes(kind)) return "printer";
-  return "keyboard";
+const sets = { workshop, archive, servers: serverRoom };
+
+// The set grows up with the school. The crew plans the website in its own
+// workshop, moves into a classroom once there are classrooms, and only gets
+// the records room and the server room after they have been built.
+export function setFor(index, kind) {
+  if (index <= 67) return "workshop";
+  const machine = machineFor(kind);
+  if (machine === "safe" && index >= 116) return "archive";
+  if ((machine === "server" || machine === "pipeline") && index >= 123) return "servers";
+  return "classroom";
 }
 
 export class Workspace {
@@ -365,11 +459,10 @@ export class Workspace {
   setup(task) {
     this.active = task;
     const machine = machineFor(task.lesson.kind);
-    const set =
-      machine === "safe" ? "archive" : machine === "server" || machine === "pipeline" ? "servers" : "classroom";
+    const set = setFor(task.job.index, task.lesson.kind);
     if (!this.rooms[set]) {
       const root = group(this.model, 0, 0, 0);
-      this.rooms[set] = { root, update: (set === "archive" ? archive : serverRoom)(root, this.kit) };
+      this.rooms[set] = { root, update: sets[set](root, this.kit) };
     }
     for (const [key, item] of Object.entries(this.rooms)) item.root.visible = key === set;
     if (!this.machines[machine]) {
@@ -383,7 +476,7 @@ export class Workspace {
       this.contact = this.machines[machine].update(frame, count);
       this.rooms[set].update?.(frame, count);
     };
-    const role = machine === "server" ? "V" : machine === "safe" || machine === "pipeline" ? "C" : "G";
+    const role = operatorFor(task.lesson.kind);
     this.operators[role] ??= new Builder(this.root, this.kit, role, 0);
     this.draw = (ctx) => drawLesson(ctx, task.lesson, task.frame, task.id);
     return this.operators[role];
@@ -438,11 +531,16 @@ export class IndoorTask {
       { tag: "fumble" },
     );
   }
+  // The robot comes in from its own side of the picture to its station.
   enter() {
+    const { camera, width, height } = this.engine;
+    const { position, target } = this.shot("arrive");
+    const half = position.distanceTo(target) * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * (width / height || camera.aspect);
+    this.away = Math.max(2.1, half + 1.3 - sideX);
     this.transit = 1;
     this.tick(0);
     return this.engine.tween(
-      870,
+      Math.min(1300, 700 + this.away * 80),
       (_, k) => {
         this.transit = 1 - k;
       },
@@ -474,7 +572,7 @@ export class IndoorTask {
     const side = root.visible ? -1 : 1;
     const height = load ? 4.17 : root.visible ? 3.51 : 3.91;
     const at = V(
-      side * (sideX + transit * 2.1),
+      side * (sideX + transit * (this.away ?? 2.1)),
       height + 0.27 * transit - 0.34 * swipe + 0.24 * jam - 0.055 * this.selection,
       robot.role === "G" ? 1.28 : 0.52,
     );
@@ -537,6 +635,7 @@ export class IndoorTask {
   dispose() {
     for (const tag of ["trip", "construction", "fumble"]) this.engine.cancel(tag);
     this.robot.root.visible = false;
+    this.robot.line = this.robot.mood = null;
     this.room.active = null;
     this.room.draw = null;
   }

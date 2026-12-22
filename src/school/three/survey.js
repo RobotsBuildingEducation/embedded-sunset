@@ -3,6 +3,19 @@ import { span, V } from "./kit.js";
 import { clamp, smooth } from "./motion.js";
 import { HALL_Z, SHED_X } from "./site.js";
 
+// The buildings, by the jobs that put them up.
+const BUILDINGS = { workshop: [1, 17], hall: [18, 106], office: [107, 128] };
+const FIRST_CLASSROOM = 39;
+const { clamp: within } = THREE.MathUtils;
+// x, y, z of the middle, width and height to fit, pitch and yaw.
+const VIEWS = {
+  campus: [0.6, 5, -5, 64, 28.5, 0.33, -0.14],
+  workshop: [SHED_X, 2.8, 0, 13, 11, 0.3, -0.14],
+  hall: [0, 8.3, HALL_Z, 32, 21, 0.26, -0.14],
+  classrooms: [0, 3.9, HALL_Z, 27, 13, 0.082, 0],
+  office: [20.6, 5.9, 0, 18, 16.5, 0.3, -0.14],
+};
+
 // Survey paint follows the actual foundation edges. Each strip is drawn
 // from one endpoint, in walking order around that part of the lot.
 function chalk(site, model, color, divisions, ink) {
@@ -114,6 +127,7 @@ export class Survey {
     const narrow = e.width / e.height < 0.9;
     if (beat < 3 && world.task) world.prepareTask(world.plan.jobs[0]);
     this.leaving = false;
+    world.ride = null;
     // The title shot is the bare lot. Sprout drives in from the service
     // road to introduce itself, and stays on its mark for the rest.
     const road = V(-29.6, 0, 7.9),
@@ -152,7 +166,7 @@ export class Survey {
     return world.fly(shot, beat === 2 || beat === 3 ? 1880 : 1340, beat === 2 ? 3.1 : 0.88);
   }
 
-  roll(x, z, ms, leaving = false) {
+  roll(x, z, ms) {
     const { engine: e, sprout } = this.world;
     e.cancel("sprout");
     const from = sprout.position.clone();
@@ -165,13 +179,12 @@ export class Survey {
       (t) => {
         const k = smooth((t - 0.2) / 0.6);
         sprout.rotation.y =
-          THREE.MathUtils.lerp(angle, yaw, smooth(t / 0.2)) * (leaving ? 1 : 1 - smooth((t - 0.8) / 0.2));
+          THREE.MathUtils.lerp(angle, yaw, smooth(t / 0.2)) * (1 - smooth((t - 0.8) / 0.2));
         sprout.position.lerpVectors(from, to, k);
         // Differential drive turns on the spot, then rolls straight.
         sprout.wheels.forEach((w, i) => {
           w.rotation.x = start[i] + (k * from.distanceTo(to) - w.position.x * (sprout.rotation.y - angle)) / 0.22;
         });
-        if (leaving && t === 1) sprout.visible = false;
       },
       { tag: "sprout" },
     );
@@ -181,33 +194,64 @@ export class Survey {
     this.paint(3, { instant: true });
     if (this.world.sprout.visible && !this.leaving) {
       this.leaving = true;
-      this.roll(-31.5, 7.6, 1880, true);
+      this.world.engine.cancel("sprout");
+      this.world.sendOff();
     }
   }
 
-  mapShot(room) {
+  // Looking around: the whole campus, or one building close up. `inset` is
+  // the part of the screen, in pixels, that the Back button takes at the
+  // bottom. The hall opens at gallery height to show its classrooms: a
+  // higher angle hides the boards under the eaves and the slab between floors.
+  lookShot(place, inset = 0) {
     const e = this.world.engine;
-    // Rooms of the map: the campus, the workshop, the hall's three phases,
-    // the office, and the campus again on opening day.
-    const [x, y, width, h, z] = [
-      [1, 3, 61, 26, -5],
-      [SHED_X, 2.8, 13, 13, 0],
-      [0, 4, 30, 18, HALL_Z],
-      [0, 3.7, 29, 16, HALL_Z],
-      [0, 5, 31, 18, HALL_Z],
-      [20, 4.6, 21, 19, 0],
-      [0, 6, 61, 29, -5],
-    ][room];
-    const mobile = e.width < 720;
-    const panel = mobile ? 0 : Math.min(0.46, 397 / e.width);
-    // Look into the two storeys at gallery height. A high angle hides
-    // the boards under the eaves and the slab between the floors.
-    const classrooms = room === 2 || room === 3;
-    const pitch = classrooms ? 0.082 : mobile ? 0.29 : 0.33;
-    // Keep the camera opposite the lobby as the map panel shifts the
-    // framing to one side. Otherwise the piers obscure the end boards.
-    const offset = (panel * e.width) / e.height;
-    const yaw = classrooms ? -Math.atan(offset * Math.tan(e.camera.fov * Math.PI / 360) / Math.cos(pitch)) : -0.14;
-    return view(e, x, y, z, width / (1 - panel), h, pitch, yaw, mobile ? -0.16 : -0.03, panel * 0.5);
+    const [x, y, z, width, height, pitch, yaw] = VIEWS[place] ?? VIEWS.campus;
+    const taken = Math.min(0.4, inset / e.height);
+    // An upright screen has height to spare: more sky than lawn, and the whole
+    // campus from a little higher up.
+    const upright = e.width < e.height;
+    const lift = upright ? 0.08 : 0;
+    return view(e, x, y, z, width, height / (1 - taken), upright && place === "campus" ? 0.42 : pitch, yaw, lift - taken / 2);
+  }
+
+  // The part of a building that is standing, or null before its first job.
+  standing(id) {
+    const { site } = this.world;
+    const [from, to] = BUILDINGS[id];
+    const box = new THREE.Box3();
+    for (const job of site.built)
+      if (job >= from && job <= to) for (const piece of site.models[job].children) box.union(piece.bounds);
+    return box.isEmpty() ? null : box;
+  }
+
+  // Where the buildings one can walk up to from here are on the screen. From
+  // the front of the hall, that is the hall itself, once it has a classroom.
+  spots(place) {
+    const { engine: e, site } = this.world;
+    const ids = place === "campus" ? Object.keys(BUILDINGS) : place === "hall" && site.built.has(FIRST_CLASSROOM) ? ["hall"] : [];
+    e.camera.updateMatrixWorld();
+    return ids.flatMap((id) => {
+      const box = this.standing(id);
+      if (!box) return [];
+      const xs = [],
+        ys = [];
+      for (const x of [box.min.x, box.max.x])
+        for (const y of [box.min.y, box.max.y])
+          for (const z of [box.min.z, box.max.z]) {
+            const at = e.toScreen(V(x, y, z));
+            xs.push(at.x);
+            ys.push(at.y);
+          }
+      const span = (values, limit) => {
+        const low = within(Math.min(...values), 0, limit),
+          high = within(Math.max(...values), 0, limit);
+        // Easy to tap, however little of it is standing.
+        const size = Math.max(48, high - low);
+        return [Math.round(within((low + high - size) / 2, 0, limit - size)), Math.round(size)];
+      };
+      const [left, width] = span(xs, e.width);
+      const [top, height] = span(ys, e.height);
+      return [{ id, to: place === "hall" ? "classrooms" : id, left, top, width, height }];
+    });
   }
 }

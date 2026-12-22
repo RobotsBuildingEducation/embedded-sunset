@@ -12,7 +12,7 @@ html.sk-lock body {
 .sk-stage,
 .sk-art {
   --sk-font: "Rubik", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --sk-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --sk-mono: var(--code-font);
   --sk-paper: #fbf8ef;
   --sk-paper-2: #fffdf7;
   --sk-grid: rgba(70, 130, 200, 0.09);
@@ -64,6 +64,12 @@ html.sk-lock body {
 }
 
 .sk-stage {
+  /* The size code is read at, everywhere on the stage. A tall question
+     tightens the space around the code, not the code (data-fit in
+     stage3d.css). */
+  --code: 14px;
+  --code-line: 1.55;
+  --code-pad: 11px;
   position: fixed;
   inset: 0;
   z-index: 10;
@@ -85,8 +91,8 @@ html.sk-lock body {
   font-family: Avenir, -apple-system, system-ui, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 }
 
-.sk-stage :is(.sk-slab, .sk-cell-code, .sk-cells-oracle .sk-cell, .sk-predict input, .qm-code) :is(p, button, div, span, code),
-.sk-stage .sk-cells-oracle .sk-cell {
+.sk-stage .sk-cells-oracle .sk-cell,
+.sk-stage .sk-cells-oracle .sk-cell span {
   font-family: var(--sk-mono);
 }
 
@@ -494,37 +500,6 @@ html.sk-lock body {
   content: "";
 }
 
-.sk-world.is-map .sk-piece.is-patched .sk-fill {
-  filter: saturate(0.4);
-}
-
-.sk-world.is-map .sk-piece.is-patched .sk-ink {
-  stroke: #e0a100;
-  stroke-width: 3.2;
-}
-
-.sk-hit {
-  fill: transparent;
-  cursor: pointer;
-}
-
-.sk-world.is-map .sk-piece {
-  cursor: pointer;
-}
-
-.sk-world.is-map .sk-piece:hover .sk-ink,
-.sk-world.is-map .sk-piece.is-picked .sk-ink {
-  stroke: var(--sk-accent);
-  stroke-width: 3;
-}
-
-.sk-world.is-map .sk-piece.is-picked .sk-hit {
-  fill: rgba(255, 79, 184, 0.1);
-  stroke: var(--sk-accent);
-  stroke-width: 3;
-  stroke-dasharray: 8 6;
-}
-
 /* The plan of the school is pencilled in during the prologue. */
 .sk-stage.beat-0 .sk-piece:not(.is-built),
 .sk-stage.beat-1 .sk-piece:not(.is-built) {
@@ -539,7 +514,6 @@ html.sk-lock body {
   animation-name: sk-pop;
 }
 
-.sk-world.is-map .sk-piece.is-future .sk-ink,
 .sk-stage.shot-story .sk-piece.is-future .sk-ink {
   vector-effect: non-scaling-stroke;
 }
@@ -637,27 +611,13 @@ html.sk-lock body {
   stroke-linecap: round;
 }
 
-.sk-stage .sk-face .sk-ink { stroke: var(--sk-signal); }
-.sk-stage .sk-face .sk-mouth-talk,
-.sk-stage .sk-face .sk-dot { fill: var(--sk-signal); }
-.sk-stage .sk-robot .sk-glare { stroke: #476082; }
-
-.sk-glare {
-  stroke: rgba(255, 255, 255, 0.9);
-  stroke-width: 2.4;
-}
-
-.sk-stage.is-dark .sk-glare {
-  stroke: rgba(160, 230, 255, 0.45);
-}
-
 .sk-bolt {
   stroke: #f2b300;
   stroke-width: 3.4;
 }
 
 .sk-flower {
-  transform-origin: 60px 44px;
+  transform-origin: 63px 62px;
   animation: sk-sway 3.2s ease-in-out infinite;
 }
 
@@ -686,7 +646,6 @@ html.sk-lock body {
 }
 
 .sk-face {
-  transform-origin: 60px 78px;
   animation: sk-blink 4.4s infinite;
 }
 
@@ -1601,10 +1560,13 @@ html.sk-lock body {
   inset: 0;
   z-index: 9;
   overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
   background: color-mix(in srgb, var(--sk-paper) 82%, transparent);
   display: flex;
   justify-content: center;
-  padding: 70px 16px 40px;
+  align-items: flex-start;
+  padding: 70px 16px 0;
 }
 
 .sk-story-inner {
@@ -1614,6 +1576,7 @@ html.sk-lock body {
   flex-direction: column;
   align-items: center;
   gap: 18px;
+  padding-bottom: calc(var(--dock, 72px) + 40px);
 }
 
 .sk-wingbadge {
@@ -1625,7 +1588,6 @@ html.sk-lock body {
   border-radius: 16px 22px 18px 24px / 22px 16px 24px 18px;
   background: var(--sk-paper-2);
   box-shadow: var(--sk-shadow);
-  animation: sk-pop 0.5s cubic-bezier(0.3, 1.4, 0.5, 1) both;
 }
 
 .sk-wingbadge .sk-numeral {
@@ -1644,6 +1606,68 @@ html.sk-lock body {
   display: block;
   font-size: 15px;
   color: var(--sk-ink-soft);
+}
+
+/* Sprout opens each chapter with what the crew is about to build. */
+.sk-opener {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: min(760px, 100%);
+}
+
+.sk-opener > svg {
+  flex: none;
+}
+
+.sk-opener-line {
+  position: relative;
+  flex: 1;
+  padding: 12px 18px 14px;
+  border: var(--sk-line-bold) solid var(--sk-line);
+  border-radius: 18px;
+  background: var(--sk-paper-2);
+  box-shadow: var(--sk-shadow);
+  font-size: 17px;
+  line-height: 1.42;
+}
+
+.sk-opener-line::before {
+  content: "";
+  position: absolute;
+  left: -9px;
+  top: 50%;
+  width: 14px;
+  height: 14px;
+  border: solid var(--sk-line);
+  border-width: 0 0 var(--sk-line-bold) var(--sk-line-bold);
+  background: var(--sk-paper-2);
+  transform: translateY(-50%) rotate(45deg);
+}
+
+.sk-opener-line strong {
+  font-size: 14.5px;
+  color: var(--sk-ink-soft);
+}
+
+.sk-opener-line p {
+  margin: 2px 0 0;
+}
+
+@media (max-width: 719px) {
+  .sk-opener {
+    gap: 12px;
+  }
+
+  .sk-opener > svg {
+    width: 66px;
+    height: auto;
+  }
+
+  .sk-opener-line {
+    padding: 9px 13px 11px;
+    font-size: 15.5px;
+  }
 }
 
 .sk-panels {
@@ -1666,21 +1690,20 @@ html.sk-lock body {
   background: var(--sk-paper-2);
   box-shadow: var(--sk-shadow);
   transform: rotate(calc((var(--n) - 1) * 0.8deg));
-  animation: sk-panel-in 0.7s cubic-bezier(0.3, 1.3, 0.5, 1) both;
-  animation-delay: calc(0.25s + var(--n) * 0.55s);
 }
 
-@keyframes sk-panel-in {
-  from {
-    opacity: 0;
-    transform: translateY(26px) rotate(calc((var(--n) - 1) * 4deg));
-  }
+.sk-panel-title {
+  margin: 2px 0 0;
+  font-size: 17px;
+  line-height: 1.25;
+  color: var(--sk-ink);
 }
 
 .sk-panel p {
   margin: 0;
-  font-size: 17px;
-  line-height: 1.3;
+  font-size: 15px;
+  line-height: 1.4;
+  color: var(--sk-ink-soft);
 }
 
 .sk-panel-role {
@@ -1699,11 +1722,13 @@ html.sk-lock body {
   background-size: 18px 18px;
   display: grid;
   place-items: center;
-  animation: sk-wipe 1.2s cubic-bezier(0.5, 0, 0.2, 1) both;
-  animation-delay: calc(0.45s + var(--n) * 0.55s);
 }
 
+/* Pinned to the frame: as a grid item its height would follow its width, and
+   the frame would cut off the bottom labels. */
 .sk-panel-art > svg.sk-idea {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   overflow: visible;
@@ -1716,15 +1741,6 @@ html.sk-lock body {
 .sk-panel-art.is-meet {
   align-content: end;
   padding-top: 8px;
-}
-
-@keyframes sk-wipe {
-  from {
-    clip-path: inset(0 100% 0 0);
-  }
-  to {
-    clip-path: inset(0 0 0 0);
-  }
 }
 
 .sk-hello {
@@ -1761,20 +1777,148 @@ html.sk-lock body {
 
 .sk-joblist {
   width: 100%;
-  max-width: 640px;
-  font-size: 16px;
+  flex-shrink: 0;
+  border: var(--sk-line-bold) solid var(--sk-line);
+  border-radius: 10px;
+  background: var(--sk-paper-2);
+  box-shadow: var(--sk-shadow);
+  overflow: hidden;
 }
 
 .sk-joblist summary {
+  list-style: none;
   cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  color: var(--sk-ink);
+  font-size: 15px;
+  font-weight: 600;
+  user-select: none;
+}
+
+.sk-joblist summary::-webkit-details-marker {
+  display: none;
+}
+
+.sk-joblist summary:hover {
+  background: color-mix(in srgb, var(--sk-ink) 5%, transparent);
+}
+
+.sk-joblist summary:focus:not(:focus-visible) {
+  outline: none;
+}
+
+.sk-joblist summary:focus-visible {
+  outline: 2px solid var(--tone-yellow);
+  outline-offset: -2px;
+}
+
+.sk-joblist-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.sk-joblist-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 28px;
+  height: 24px;
+  padding: 0 8px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--tone-yellow) 22%, var(--sk-paper));
+  border: 1px solid color-mix(in srgb, var(--tone-yellow) 55%, var(--sk-line));
+  color: var(--sk-ink);
+  font-size: 13px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.sk-joblist-label {
+  color: var(--sk-ink);
+}
+
+.sk-joblist-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
   color: var(--sk-ink-soft);
-  text-align: center;
+  background: color-mix(in srgb, var(--sk-paper) 65%, transparent);
+  border: 1px solid color-mix(in srgb, var(--sk-line) 45%, transparent);
+}
+
+.sk-joblist[open] .sk-joblist-toggle svg {
+  transform: rotate(180deg);
 }
 
 .sk-joblist ol {
-  columns: 2;
-  margin: 10px 0 0;
+  list-style: none;
+  margin: 0;
+  padding: 14px;
+  border-top: 1px solid color-mix(in srgb, var(--sk-line) 55%, transparent);
+  background: color-mix(in srgb, var(--sk-paper) 72%, var(--sk-paper-2));
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 12px;
+}
+
+.sk-joblist li {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 8px 11px;
+  border-radius: 7px;
+  background: color-mix(in srgb, var(--sk-paper-2) 78%, transparent);
+  border: 1px solid color-mix(in srgb, var(--sk-line) 42%, transparent);
   font-size: 14px;
+  line-height: 1.35;
+  color: var(--sk-ink);
+}
+
+.sk-joblist li.is-capstone {
+  background: color-mix(in srgb, var(--tone-yellow) 12%, var(--sk-paper-2));
+  border-color: color-mix(in srgb, var(--tone-yellow) 48%, var(--sk-line));
+}
+
+.sk-joblist li.is-capstone:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+
+.sk-joblist-num {
+  flex-shrink: 0;
+  min-width: 22px;
+  font-size: 12px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--sk-ink-soft);
+}
+
+.sk-joblist li.is-capstone .sk-joblist-num {
+  color: var(--sk-ink);
+}
+
+.sk-joblist-title {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.sk-joblist-tag {
+  flex-shrink: 0;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--tone-yellow) 24%, var(--sk-paper));
+  border: 1px solid color-mix(in srgb, var(--tone-yellow) 55%, var(--sk-line));
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--sk-ink);
 }
 
 /* ------------------------------------------------------------ the sheet */
@@ -1891,9 +2035,9 @@ html.sk-lock body {
 
 .sk-tray {
   min-width: 0;
-  padding: 12px;
+  padding: 10px;
   border: 2.5px dashed var(--sk-pencil);
-  border-radius: 18px;
+  border-radius: 16px;
 }
 
 .sk-notes {
@@ -1906,15 +2050,87 @@ html.sk-lock body {
   color: var(--sk-ink);
 }
 
+/* --------------------------------------------- typed answers and voice */
+
+/* The app's voice request and its field, in the school's paper and ink. They
+   line up with the question and the code instead of sitting in the middle. */
+.sk-stage .voice-input {
+  max-width: none;
+  align-items: stretch;
+  gap: 12px;
+}
+
+.sk-stage .voice-input > * {
+  margin: 0;
+}
+
+/* The classic page caps its editors at 600px. The terminal's cap is inline. */
+.sk-stage .sk-frame > :is(.chakra-stack, .voice-input),
+.sk-stage .sk-frame .voice-input ~ div {
+  max-width: none !important;
+}
+
+.sk-stage .voice-input > br {
+  display: none;
+}
+
+.sk-stage .voice-ask {
+  justify-content: flex-start;
+}
+
+.sk-stage .voice-ask button {
+  min-height: 44px;
+  height: auto;
+  padding: 6px 16px;
+  border: var(--sk-line-bold) solid var(--sk-line);
+  border-radius: 12px;
+  background: var(--sk-paper-2);
+  color: var(--sk-ink);
+  font-family: var(--sk-font);
+  font-size: 16px;
+  font-weight: 600;
+  white-space: normal;
+  box-shadow: 2px 2px 0 var(--sk-line);
+}
+
+.sk-stage .voice-ask button:hover {
+  background: var(--sk-highlight);
+}
+
+.sk-stage .voice-ask button:active {
+  box-shadow: none;
+  transform: translate(2px, 2px);
+}
+
+.sk-stage .voice-input > :is(input, textarea) {
+  max-width: none;
+  padding: 10px 14px;
+  border: var(--sk-line-bold) solid var(--sk-line);
+  border-radius: 12px;
+  background: var(--sk-paper-2);
+  color: var(--sk-ink);
+  font-size: 17px;
+  box-shadow: none;
+}
+
+.sk-stage .voice-input > input {
+  min-height: 50px;
+}
+
+.sk-stage .voice-input > :is(input, textarea):focus {
+  box-shadow: 0 0 0 3px var(--sk-highlight);
+}
+
 /* ----------------------------------------------------------- code slab */
 
+/* The frame. Its letters and colours come from components/Code/code.css. */
 .sk-slab {
+  --tk-text: #e7edf7;
   border: 2px solid #2a2433;
   border-radius: 12px;
   background: #1b2232;
-  color: #e7edf7;
+  color: var(--tk-text);
   overflow: hidden;
-  font-family: var(--sk-mono);
   box-shadow: 3px 3px 0 rgba(42, 36, 51, 0.6);
 }
 
@@ -1922,10 +2138,11 @@ html.sk-lock body {
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 6px 10px;
+  padding: 4px 10px;
   background: #252d40;
-  font-size: 12px;
-  color: #9fb0cc;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: #a9b8d8;
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
 }
 
@@ -1950,10 +2167,8 @@ html.sk-lock body {
 }
 
 .sk-slab-body {
-  padding: 8px 0;
-  overflow-x: auto;
-  font-size: 14px;
-  line-height: 1.55;
+  padding: 10px 0;
+  overflow-x: hidden;
 }
 
 .sk-line {
@@ -1967,8 +2182,16 @@ html.sk-lock body {
   color: inherit;
   font: inherit;
   text-align: left;
-  white-space: pre;
   position: relative;
+}
+
+.sk-line.is-ruler {
+  height: 0;
+  overflow: hidden;
+}
+
+.sk-slab.has-tags .sk-line {
+  padding-right: 44px;
 }
 
 .sk-line.is-clickable {
@@ -1996,15 +2219,17 @@ html.sk-lock body {
 
 .sk-ln {
   flex: none;
-  width: 2ch;
+  width: calc(var(--digits, 2) * 1ch);
   text-align: right;
-  color: #6b7a96;
+  color: #7383a3;
   user-select: none;
+  -webkit-user-select: none;
 }
 
 .sk-tag {
-  margin-left: auto;
-  padding-left: 10px;
+  position: absolute;
+  right: 8px;
+  top: 0;
 }
 
 .sk-tag::before {
@@ -2029,104 +2254,54 @@ html.sk-lock body {
   }
 }
 
-.sk-code-text {
-  font-family: var(--sk-mono);
-  white-space: pre;
-}
-
-.sk-slab .token.comment { color: #7f8ea8; }
-.sk-slab .token.keyword,
-.sk-slab .token.boolean { color: #ff8fd8; }
-.sk-slab .token.string,
-.sk-slab .token.attr-value { color: #a5f08a; }
-.sk-slab .token.number { color: #ffd84d; }
-.sk-slab .token.function { color: #8ef0e6; }
-.sk-slab .token.tag,
-.sk-slab .token.selector { color: #ff9a76; }
-.sk-slab .token.attr-name,
-.sk-slab .token.property { color: #b9a7ff; }
-.sk-slab .token.punctuation,
-.sk-slab .token.operator { color: #c5cfe0; }
-
-/* Code shown on paper (cards, bricks) uses light-paper colors. */
-.sk-stage .sk-cell-code .token.keyword,
-.sk-stage .sk-part .token.keyword,
-.sk-stage .sk-car .token.keyword,
-.sk-stage .sk-lantern .token.keyword { color: #c2187a; }
-.sk-stage .sk-cell-code .token.string,
-.sk-stage .sk-part .token.string,
-.sk-stage .sk-car .token.string,
-.sk-stage .sk-lantern .token.string { color: #2f8a2f; }
-.sk-stage .sk-cell-code .token.number,
-.sk-stage .sk-part .token.number,
-.sk-stage .sk-car .token.number,
-.sk-stage .sk-lantern .token.number { color: #b36b00; }
-.sk-stage .sk-cell-code .token.function,
-.sk-stage .sk-part .token.function,
-.sk-stage .sk-car .token.function,
-.sk-stage .sk-lantern .token.function { color: #126c9e; }
-.sk-stage .sk-cell-code .token.tag,
-.sk-stage .sk-part .token.tag,
-.sk-stage .sk-car .token.tag,
-.sk-stage .sk-lantern .token.tag { color: #c4441c; }
-
-.sk-stage.is-dark .sk-cell-code .token.keyword,
-.sk-stage.is-dark .sk-part .token.keyword,
-.sk-stage.is-dark .sk-car .token.keyword,
-.sk-stage.is-dark .sk-lantern .token.keyword { color: #ff9ad9; }
-.sk-stage.is-dark .sk-cell-code .token.string,
-.sk-stage.is-dark .sk-part .token.string,
-.sk-stage.is-dark .sk-car .token.string,
-.sk-stage.is-dark .sk-lantern .token.string { color: #a5f08a; }
-.sk-stage.is-dark .sk-cell-code .token.number,
-.sk-stage.is-dark .sk-part .token.number,
-.sk-stage.is-dark .sk-car .token.number,
-.sk-stage.is-dark .sk-lantern .token.number { color: #ffd84d; }
-.sk-stage.is-dark .sk-cell-code .token.function,
-.sk-stage.is-dark .sk-part .token.function,
-.sk-stage.is-dark .sk-car .token.function,
-.sk-stage.is-dark .sk-lantern .token.function { color: #8ef0e6; }
-.sk-stage.is-dark .sk-cell-code .token.tag,
-.sk-stage.is-dark .sk-part .token.tag,
-.sk-stage.is-dark .sk-car .token.tag,
-.sk-stage.is-dark .sk-lantern .token.tag { color: #ffab8a; }
-
-.sk-stage .token.punctuation {
-  opacity: 0.75;
-}
-
 /* ------------------------------------------- choice cards (pick a part) */
 
 .sk-cells {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-  gap: 12px;
+  gap: 8px;
 }
 
 .sk-cells.is-wide {
   grid-template-columns: minmax(0, 1fr);
 }
 
+/* Code options keep their shape: two sit side by side only when the longest
+   line fits in half the space, and otherwise each has a row of its own. */
+.sk-stage :is(.sk-cells, .sk-lanterns).has-code {
+  /* 0.605em is the width of one monospaced letter. */
+  --need: calc(var(--cols) * 0.605 * var(--code) + 66px);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, max(calc(50% - 8px), var(--need))), 1fr));
+  gap: 10px;
+}
+
+.sk-stage :is(.sk-cells, .sk-lanterns).has-code.is-stack {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.sk-stage :is(.sk-cells, .sk-lanterns).has-code > button {
+  padding-top: var(--code-pad);
+  padding-bottom: var(--code-pad);
+}
+
 .sk-cell {
   position: relative;
   display: flex;
   align-items: center;
-  gap: 12px;
-  min-height: 58px;
-  padding: 10px 14px 10px 12px;
+  gap: 10px;
+  min-height: 44px;
+  padding: 8px 12px 8px 10px;
   border: var(--sk-line-bold) solid var(--sk-line);
   border-radius: 12px 16px 13px 17px / 16px 12px 17px 13px;
   background: var(--sk-paper-2);
   color: var(--sk-ink);
   font: inherit;
-  font-size: 17px;
-  line-height: 1.25;
+  font-size: 15px;
+  line-height: 1.3;
   text-align: left;
   cursor: pointer;
   box-shadow: var(--sk-shadow);
   transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s;
-  animation: sk-deal 0.45s cubic-bezier(0.3, 1.4, 0.5, 1) both;
-  animation-delay: calc(0.15s + var(--n) * 0.07s);
 }
 
 @keyframes sk-deal {
@@ -2171,12 +2346,12 @@ html.sk-lock body {
   flex: none;
   display: grid;
   place-items: center;
-  width: 30px;
-  height: 30px;
+  width: 26px;
+  height: 26px;
   border: var(--sk-line-w) solid var(--sk-line);
   border-radius: 50%;
   background: var(--tone-paper);
-  font-size: 15px;
+  font-size: 13px;
   font-weight: 600;
 }
 
@@ -2186,20 +2361,15 @@ html.sk-lock body {
 }
 
 .sk-cell-text {
+  flex: 1 1 auto;
   min-width: 0;
+  white-space: normal;
+  overflow-wrap: break-word;
 }
 
+/* Code on a card (components/Code/code.css has its letters and colours). */
 .sk-cell-code {
-  margin: 0;
-  min-width: 0;
-  overflow-x: auto;
-  font-family: var(--sk-mono);
-  font-size: 14px;
-  line-height: 1.5;
-}
-
-.sk-cell-code code {
-  display: block;
+  flex: 1 1 0;
 }
 
 /* blueprints: blue paper with white lines */
@@ -2222,16 +2392,15 @@ html.sk-lock body {
   color: #f2f7ff;
 }
 
-.sk-stage .sk-cells-blueprints .sk-cell-code .token {
-  color: inherit;
-}
-
-.sk-stage .sk-cells-blueprints .sk-cell-code .token.keyword {
-  color: #ffd84d;
-}
-
-.sk-stage .sk-cells-blueprints .sk-cell-code .token.string {
-  color: #b8ffa8;
+.sk-cells-blueprints .sk-cell-code {
+  --tk-comment: #d3e0ff;
+  --tk-keyword: #ffe07a;
+  --tk-string: #c4ffb5;
+  --tk-number: #ffe07a;
+  --tk-function: #f2f7ff;
+  --tk-tag: #ffd9c9;
+  --tk-attr: #e4dbff;
+  --tk-mark: #dbe7ff;
 }
 
 /* missing piece: a puzzle tab on the left */
@@ -2271,29 +2440,32 @@ html.sk-lock body {
 
 .sk-lanterns {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-  gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 8px;
+}
+
+.sk-lanterns.is-wide {
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
 }
 
 .sk-lantern {
   position: relative;
   display: flex;
   align-items: center;
-  gap: 12px;
-  min-height: 60px;
-  padding: 10px 12px;
+  gap: 10px;
+  min-height: 44px;
+  padding: 8px 10px;
   border: 2.5px solid #8a5a24;
   border-radius: 6px;
   background-color: var(--sk-paper-2);
   background-image: repeating-linear-gradient(90deg, transparent 0 46px, rgba(138, 90, 36, 0.12) 46px 48px);
   color: var(--sk-ink);
   font: inherit;
-  font-size: 16px;
+  font-size: 14.5px;
+  line-height: 1.3;
   text-align: left;
   cursor: pointer;
   box-shadow: 3px 3px 0 #8a5a24;
-  animation: sk-deal 0.45s cubic-bezier(0.3, 1.4, 0.5, 1) both;
-  animation-delay: calc(0.15s + var(--n) * 0.07s);
   transition: transform 0.15s;
 }
 
@@ -2347,7 +2519,10 @@ html.sk-lock body {
 }
 
 .sk-lantern-text {
+  flex: 1 1 auto;
   min-width: 0;
+  white-space: normal;
+  overflow-wrap: break-word;
 }
 
 /* ----------------------------------------- wire panel (match pairs) */
@@ -2358,6 +2533,11 @@ html.sk-lock body {
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   column-gap: clamp(34px, 9vw, 90px);
   row-gap: 10px;
+}
+
+/* Terminals that hold lines of code take the room the wires don't need. */
+.sk-patchbay.has-code {
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
 }
 
 .sk-cables {
@@ -2435,7 +2615,17 @@ html.sk-lock body {
 .sk-plug-text,
 .sk-socket-text {
   min-width: 0;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
+}
+
+.sk-plug .sk-cell-code,
+.sk-socket .sk-cell-code {
+  font-size: min(var(--code), 14px);
+}
+
+.sk-plug .q-inline-code,
+.sk-socket .q-inline-code {
+  white-space: normal;
 }
 
 .sk-jack {
@@ -2571,7 +2761,10 @@ html.sk-lock body {
 }
 
 .sk-car-text {
+  flex: 1 1 auto;
   min-width: 0;
+  white-space: normal;
+  overflow-wrap: break-word;
 }
 
 .sk-car-ghost {
@@ -2646,10 +2839,6 @@ html.sk-lock body {
   user-select: none;
 }
 
-.sk-parts > .sk-part:nth-child(even) {
-  margin-left: 14px;
-}
-
 .sk-stage.is-dark .sk-part {
   border-color: #ef9479;
   box-shadow: 2px 3px 0 #ef9479;
@@ -2690,13 +2879,6 @@ html.sk-lock body {
   text-align: right;
 }
 
-.sk-part .sk-code-text {
-  flex: 1;
-  min-width: 0;
-  overflow-x: auto;
-  font-size: 14px;
-}
-
 .sk-part-moves {
   display: flex;
   flex-direction: column;
@@ -2726,16 +2908,28 @@ html.sk-lock body {
 
 /* ------------------------------------------------- bolts (fill blanks) */
 
+/* A row with an input is taller, so the box never touches the lines around it. */
+.code-row:has(.sk-socket-input) {
+  padding: 3px 0;
+}
+
 .sk-socket-input {
-  min-width: 3ch;
+  box-sizing: content-box;
+  max-width: calc(100% - 22px);
   margin: 0 2px;
-  padding: 1px 6px;
+  padding: 2px 6px;
   border: 2px dashed #ffd84d;
   border-radius: 7px;
   background: rgba(255, 216, 77, 0.08);
   color: #fff6c2;
   font: inherit;
+  line-height: 1.35;
+  text-align: center;
   outline: none;
+}
+
+.sk-socket-input::placeholder {
+  color: rgba(255, 246, 194, 0.5);
 }
 
 .sk-socket-input:focus {
@@ -2832,104 +3026,72 @@ html.sk-lock body {
   color: var(--sk-ink);
 }
 
-/* ----------------------------------------------------------- the map */
+/* -------------------------------------------- looking around the school */
 
-.sk-mappanel {
+.sk-hud[hidden] {
+  display: none;
+}
+
+.sk-look {
   position: absolute;
+  inset: 0;
   z-index: 9;
-  right: 12px;
-  bottom: 12px;
-  width: min(360px, calc(100vw - 24px));
-  max-height: calc(100% - 90px);
-  overflow-y: auto;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  padding: 12px 14px 14px;
-  border: var(--sk-line-bold) solid var(--sk-line);
-  border-radius: 14px 18px 15px 19px / 18px 14px 19px 15px;
-  background: var(--sk-paper-2);
-  box-shadow: 5px 5px 0 var(--sk-shadow-ink);
-  animation: sk-pop 0.4s cubic-bezier(0.3, 1.4, 0.5, 1) both;
-  font-size: 15px;
+  pointer-events: none;
 }
 
-.sk-map-head {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.sk-map-head strong {
-  font-size: 20px;
-}
-
-.sk-map-head span {
-  flex: 1;
-  color: var(--sk-ink-soft);
-}
-
-.sk-map-pick {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 4px;
-  padding: 10px 12px;
-  border: 2px dashed var(--sk-accent);
-  border-radius: 12px;
-}
-
-.sk-map-state {
-  font-size: 13px;
-  color: var(--sk-accent);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-}
-
-.sk-map-pick strong {
-  font-size: 17px;
-  line-height: 1.2;
-}
-
-.sk-map-part {
-  color: var(--sk-ink-soft);
-}
-
-.sk-map-locked {
-  font-size: 13px;
-  color: var(--sk-ink-soft);
-}
-
-.sk-map-inspect p {
-  margin: 4px 0 0;
-  font-size: 14px;
-  color: var(--sk-ink-soft);
-}
-
-.sk-map-inspect ul {
-  list-style: none;
-  margin: 6px 0 0;
+/* A building to tap. It lights up for a moment when the camera arrives, and
+   again under the mouse. */
+.sk-look-spot {
+  position: absolute;
   padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.sk-map-inspect button {
-  width: 100%;
-  padding: 4px 8px;
   border: 0;
-  border-left: 4px solid #e0a100;
-  background: none;
-  color: var(--sk-ink);
-  font: inherit;
-  font-size: 14px;
-  text-align: left;
+  border-radius: 18px;
+  background: radial-gradient(closest-side, rgba(255, 233, 160, 0.5), rgba(255, 233, 160, 0));
+  opacity: 0;
   cursor: pointer;
+  pointer-events: auto;
+  transition: opacity 0.2s ease;
+  animation: sk-look-hint 1.8s ease 0.1s;
+  -webkit-tap-highlight-color: transparent;
 }
 
-.sk-map-inspect button:hover {
-  background: var(--sk-highlight);
+.sk-look-spot:focus-visible {
+  opacity: 1;
+  outline: 3px solid var(--sk-accent);
+}
+
+@media (hover: hover) {
+  .sk-look-spot:hover {
+    opacity: 0.8;
+  }
+}
+
+.sk-look-back {
+  position: absolute;
+  left: 50%;
+  bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+  transform: translateX(-50%);
+  min-width: 132px;
+  pointer-events: auto;
+}
+
+.sk-look-back:hover {
+  transform: translateX(-50%) translate(-1px, -1px);
+}
+
+.sk-look-back:active {
+  transform: translateX(-50%) translate(3px, 3px);
+}
+
+@keyframes sk-look-hint {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  30%,
+  55% {
+    opacity: 1;
+  }
 }
 
 /* ------------------------------------------------------------ mobile */
@@ -3010,7 +3172,7 @@ html.sk-lock body {
   }
 
   .sk-panel-art {
-    height: 140px;
+    height: 180px;
   }
 
   .sk-wingbadge strong {
@@ -3018,25 +3180,49 @@ html.sk-lock body {
   }
 
   .sk-joblist ol {
-    columns: 1;
+    grid-template-columns: minmax(0, 1fr);
+    padding: 10px;
   }
 
   .sk-patchbay {
     column-gap: 26px;
   }
 
+  .sk-patchbay.has-code {
+    grid-template-columns: minmax(min-content, 2fr) minmax(0, 5fr);
+  }
+
+  .sk-patchbay.has-code-wires {
+    grid-template-columns: minmax(0, 11fr) minmax(0, 9fr);
+  }
+
+  .sk-plug .sk-cell-code,
+  .sk-socket .sk-cell-code {
+    font-size: min(var(--code), 13px);
+  }
+
+  /* The jacks sit on the edge of their terminals, where the wires end, so the
+     whole terminal is for its words. */
+  .sk-jack {
+    position: absolute;
+    top: 50%;
+    width: 14px;
+    height: 14px;
+    margin-top: -7px;
+  }
+
+  .sk-plug .sk-jack {
+    right: -8px;
+  }
+
+  .sk-socket .sk-jack {
+    left: -8px;
+  }
+
   .sk-plug,
   .sk-socket {
     font-size: 14px;
-    padding: 6px 8px;
-  }
-
-  .sk-mappanel {
-    left: 8px;
-    right: 8px;
-    width: auto;
-    bottom: 8px;
-    max-height: 42%;
+    padding: 8px 10px;
   }
 
   .sk-notesheet {
@@ -3047,6 +3233,17 @@ html.sk-lock body {
 
   .sk-wingdone span {
     font-size: 20px;
+  }
+}
+
+@media (max-width: 349px) {
+  .sk-patchbay {
+    column-gap: 20px;
+  }
+
+  .sk-plug,
+  .sk-socket {
+    padding: 7px 7px 7px 9px;
   }
 }
 

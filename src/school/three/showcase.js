@@ -30,9 +30,11 @@ export class Showcase {
   // pixels, or null when the card is not beside the scene (phones).
   constructor(host, { steps, stepsEn, language, dark, narrow, frame, onFade, painted }) {
     this.plan = buildPlan(steps, stepsEn);
-    this.world = new SchoolWorld(host, { plan: this.plan, steps, language, dark, narrow, painted, exteriorOnly: true });
+    this.world = new SchoolWorld(host, { plan: this.plan, language, dark, narrow, painted, exteriorOnly: true });
     this.engine = this.world.engine;
     this.paint = this.world.paint;
+    // The crew comes and goes past the edges of this wider picture.
+    if (this.world.site) this.world.site.framing = (task) => this.shot(task);
     this.frame = frame;
     this.onFade = onFade;
     this.run = 0;
@@ -196,7 +198,8 @@ export class Showcase {
         } else {
           await this.aim(task, 0);
           this.onFade?.(true);
-          await this.engine.wait(1500);
+          // Nobody starts work before the whole crew is there.
+          await Promise.all([this.engine.wait(1500), task.arrived]);
         }
         if (!alive()) return;
         await Promise.all([w.perform(job, undefined, null), this.closer(task, 5200)]);
@@ -208,8 +211,7 @@ export class Showcase {
           await this.engine.wait(2600);
         } else {
           await this.engine.wait(1300);
-          task.leave();
-          await this.engine.wait(700);
+          await Promise.race([task.leave(), this.engine.wait(1250)]);
         }
         if (!alive()) return;
         this.onFade?.(false);

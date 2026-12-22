@@ -39,7 +39,6 @@ import { CopyButtonIcon } from "../../elements/CopyButtonIcon";
 import { animateBorderLoading } from "../../utility/animations";
 import Markdown from "react-markdown";
 import ChakraUIRenderer from "chakra-ui-markdown-renderer";
-import { Prism as SyntaxHighlighter } from "react-syntax-highlighter";
 import { IoMicCircleOutline } from "react-icons/io5";
 import { PiMicrophoneFill, PiMicrophoneLight } from "react-icons/pi";
 import { useEducationGeminiChat } from "../../hooks/useGeminiChat";
@@ -47,12 +46,12 @@ import { LuSend } from "react-icons/lu";
 import { isUnsupportedBrowser } from "../../utility/browser";
 import { useLiteOverlayEffects } from "../../utility/perfProfile";
 import { InstallAppModal } from "../InstallModal/InstallModal";
-import {
-  getThemedCodeBlockStyles,
-  getThemedSyntaxHighlightTheme,
-} from "../../theme";
+import { CodeFence } from "../Code/Code.jsx";
+import { InlineCode } from "../QuestionText/QuestionText.jsx";
 import { pickProgrammingLanguage } from "../../utility/translation";
 import { getObjectsByGroup, steps as allSteps } from "../../utility/content";
+import { classicSteps } from "../../utility/classicContent";
+import { readSchoolPreference } from "../../school/progress.js";
 import {
   isInlineMarkdownCode,
   normalizeLearnMarkdown,
@@ -71,9 +70,10 @@ export const buildLearnPrompt = (step, userLanguage) => {
     : "";
 
   if (step?.isConversationReview) {
+    const activeSteps = readSchoolPreference() ? allSteps : classicSteps;
     const relevantSteps = getObjectsByGroup(
       step?.group,
-      allSteps[userLanguage],
+      activeSteps[userLanguage],
     );
     return `Generate educational material about ${JSON.stringify(
       relevantSteps,
@@ -280,14 +280,7 @@ export const InteractivePreviewCard = ({
         ) : activeTab === "preview" && !showCodeFallback ? (
           <PreviewErrorBoundary
             fallback={
-              <SyntaxHighlighter
-                language="javascript"
-                PreTag="div"
-                style={getThemedSyntaxHighlightTheme(colorMode)}
-                customStyle={getThemedCodeBlockStyles(colorMode)}
-              >
-                {code}
-              </SyntaxHighlighter>
+              <CodeFence code={code} language="jsx" />
             }
           >
             <Box
@@ -337,14 +330,7 @@ export const InteractivePreviewCard = ({
             </Box>
           </PreviewErrorBoundary>
         ) : (
-          <SyntaxHighlighter
-            language="javascript"
-            PreTag="div"
-            style={getThemedSyntaxHighlightTheme(colorMode)}
-            customStyle={getThemedCodeBlockStyles(colorMode)}
-          >
-            {code}
-          </SyntaxHighlighter>
+          <CodeFence code={code} language="jsx" />
         )}
       </Box>
     </Box>
@@ -456,8 +442,7 @@ export const newTheme = (userLanguage = "en", isLoading = false) => {
         />
       );
     },
-    code: ({ node, inline, className, children, ...props }) => {
-      const { colorMode } = useColorMode();
+    code: ({ node, inline, className, children }) => {
       const match = /language-(\w+)/.exec(className || "");
       const lang = (match?.[1] || "").toLowerCase();
       const isInline = isInlineMarkdownCode({
@@ -492,35 +477,10 @@ export const newTheme = (userLanguage = "en", isLoading = false) => {
         );
       }
 
-      return !isInline ? (
-        <SyntaxHighlighter
-          language={lang === "preview" ? "javascript" : lang || "javascript"}
-          PreTag="div"
-          style={getThemedSyntaxHighlightTheme(colorMode)}
-          customStyle={getThemedCodeBlockStyles(colorMode)}
-          {...props}
-        >
-          {rawCode}
-        </SyntaxHighlighter>
+      return isInline ? (
+        <InlineCode>{children}</InlineCode>
       ) : (
-        <Box
-          as="code"
-          backgroundColor="appCodeInlineBg"
-          color="appCodeColor"
-          px={1.5}
-          py={0.5}
-          borderRadius="md"
-          fontSize="0.92em"
-          display="inline"
-          boxDecorationBreak="clone"
-          whiteSpace="pre-wrap"
-          wordBreak="break-word"
-          overflowWrap="anywhere"
-          maxWidth="100%"
-          {...props}
-        >
-          {children}
-        </Box>
+        <CodeFence code={rawCode} language={lang === "preview" ? "jsx" : lang} />
       );
     },
   };

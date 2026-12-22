@@ -4,9 +4,9 @@ import {
   VStack,
   HStack,
   Box,
-  Text,
   useColorModeValue,
 } from "@chakra-ui/react";
+import { AnswerText } from "../Code/Code.jsx";
 
 const MultipleChoiceQuestion = ({
   question,
@@ -78,7 +78,7 @@ const MultipleChoiceQuestion = ({
           <Button
             isDisabled={isDisabled}
             ref={(el) => (optionRefs.current[index] = el)}
-            p={6}
+            p={{ base: 4, md: 5 }}
             height="auto"
             minH="unset"
             variant="unstyled"
@@ -138,28 +138,8 @@ const MultipleChoiceQuestion = ({
                 }
                 transition="all 0.15s ease"
               />
-              <Box flex="1">
-                {String(option || "").includes("\n") ||
-                /^(const |let |var |function|return |import |export |class )|(=>|console\.|eval\(|arr\.)/.test(
-                  String(option || "").trim(),
-                ) ? (
-                  <Text
-                    as="pre"
-                    fontFamily="'Fira Code', 'JetBrains Mono', 'Menlo', 'Consolas', monospace"
-                    fontSize={{ base: "12px", sm: "13px", md: "13.5px" }}
-                    lineHeight="1.6"
-                    whiteSpace="pre-wrap"
-                    wordBreak="break-word"
-                    textAlign="left"
-                    color="appText"
-                  >
-                    {option}
-                  </Text>
-                ) : (
-                  <Text color="appText" fontSize={{ base: "sm", md: "md" }} lineHeight="1.5">
-                    {option}
-                  </Text>
-                )}
+              <Box flex="1" minW={0} color="appText" fontSize={{ base: "15px", md: "16px" }} fontWeight="normal" lineHeight="1.5">
+                <AnswerText text={option} />
               </Box>
             </HStack>
           </Button>

@@ -224,6 +224,10 @@ for (const language of ["en", "es"]) {
       assert.ok(forms.has(spec.form), `${job.index} exhibit form ${spec.form}`);
       const content = spec.lines || spec.items || spec.pairs || [];
       assert.ok(content.length > 0, `${job.index} ${step.title} exhibit has writing`);
+      // Options mark code with backticks for the board. Signs are plain text.
+      if (step.isMultipleChoice || step.isMultipleAnswerChoice || step.isMatchPairs || step.isSelectOrder) {
+        assert.doesNotMatch(JSON.stringify(content), /`/, `${job.index} ${step.title} exhibit has no backticks`);
+      }
       if (step.isConversationReview) assert.equal(job.station, "yourapp");
     });
     // Both languages build the same school.

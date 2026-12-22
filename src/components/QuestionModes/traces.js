@@ -2,10 +2,9 @@
 // Each frame pairs a watch expression with what just changed.
 export function walkthrough(key, es) {
   const rings = es ? "anillos" : "rings";
-  const a = es ? "estudianteA" : "studentA";
-  const b = es ? "estudianteB" : "studentB";
-  const prop = es ? "puntaje" : "score";
-  const click = es ? 4 : 5;
+  const a = es ? "pupitreA" : "deskA";
+  const b = es ? "pupitreB" : "deskB";
+  const prop = es ? "numero" : "number";
   const sequences = {
     add: [
       [1, "sections = 1", "Store the starting value.", "Guarda el valor inicial."],
@@ -115,7 +114,7 @@ export function walkthrough(key, es) {
         "El primer renderizado imprime un mensaje.",
       ],
       [
-        click,
+        5,
         "0 → 1",
         "First click. Queue an update.",
         "Primer clic. Se programa una actualización.",
@@ -127,7 +126,7 @@ export function walkthrough(key, es) {
         "El componente se ejecuta de nuevo.",
       ],
       [
-        click,
+        5,
         "1 → 2",
         "Second click. Queue another update.",
         "Segundo clic. Se programa otra actualización.",
@@ -142,31 +141,31 @@ export function walkthrough(key, es) {
     props: [
       [
         2,
-        "val = 10",
+        es ? "altura = 10" : "height = 10",
         "The parent holds the state.",
         "El padre guarda el estado.",
       ],
       [
-        es ? 3 : 5,
+        5,
         es ? "actual ← 10" : "current ← 10",
         "The child receives a prop.",
         "El hijo recibe una propiedad.",
       ],
       [
-        es ? 6 : 13,
-        es ? "click → onSumar" : "click → onAdd",
+        13,
+        es ? "click → onSubir" : "click → onLift",
         "The child calls the parent’s function.",
         "El hijo llama a la función del padre.",
       ],
       [
-        es ? 3 : 6,
+        6,
         "10 + 5 → 15",
         "The parent updates state and renders again.",
         "El padre actualiza el estado y se vuelve a renderizar.",
       ],
       [
-        es ? 6 : 14,
-        es ? "Total: 15" : "Count: 15",
+        14,
+        es ? "Altura: 15" : "Height: 15",
         "The new prop reaches the button.",
         "La nueva propiedad llega al botón.",
       ],
@@ -179,19 +178,19 @@ export function walkthrough(key, es) {
         "Empieza con tres flores.",
       ],
       [
-        es ? 6 : 8,
+        8,
         "[1, 2, 3] → [1, 3]",
         "Keep only the open flowers.",
         "Conserva solo las flores abiertas.",
       ],
       [
-        es ? 6 : 9,
+        9,
         "length → 2",
         "Count the open flowers.",
         "Cuenta las flores abiertas.",
       ],
       [
-        es ? 7 : 11,
+        11,
         "console → 2",
         "Print the derived count.",
         "Imprime el total calculado.",
@@ -200,37 +199,37 @@ export function walkthrough(key, es) {
     queue: [
       [
         1,
-        "console → 1",
-        "Run the first synchronous statement.",
-        "Ejecuta la primera instrucción síncrona.",
+        es ? "cerrados → 1" : "closed → 1",
+        "The first synchronous call closes panel 1.",
+        "La primera llamada síncrona cierra el panel 1.",
       ],
       [
-        es ? 2 : 3,
+        3,
         "setTimeout → 2",
         "Schedule a timer. Zero delay still waits.",
         "Programa un temporizador. Incluso con cero hay que esperar.",
       ],
       [
-        es ? 3 : 7,
+        7,
         "Promise → 3",
         "Queue the promise callback as a microtask.",
         "Programa la respuesta de la promesa como microtarea.",
       ],
       [
-        es ? 4 : 11,
-        "console → 1, 4",
+        11,
+        es ? "cerrados → 1, 4" : "closed → 1, 4",
         "Finish the synchronous code first.",
         "Termina primero el código síncrono.",
       ],
       [
-        es ? 3 : 8,
-        "console → 1, 4, 3",
+        8,
+        es ? "cerrados → 1, 4, 3" : "closed → 1, 4, 3",
         "Drain the microtask queue before the timer.",
         "Ejecuta las microtareas antes del temporizador.",
       ],
       [
-        es ? 2 : 4,
-        "console → 1, 4, 3, 2",
+        4,
+        es ? "cerrados → 1, 4, 3, 2" : "closed → 1, 4, 3, 2",
         "Now the timer can run.",
         "Ahora se ejecuta el temporizador.",
       ],
@@ -245,7 +244,7 @@ export function walkthrough(key, es) {
       ],
       [6, "t1 === t1 → true", "The owner matches.", "El propietario coincide."],
       [
-        8,
+        9,
         es ? "Edición permitida" : "Edit allowed",
         "All three conditions pass.",
         "Se cumplen las tres condiciones.",

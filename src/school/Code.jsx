@@ -1,46 +1,9 @@
-import React, { useMemo } from "react";
-import { highlight, languages } from "prismjs/components/prism-core";
-import "prismjs/components/prism-clike";
-import "prismjs/components/prism-javascript";
-import "prismjs/components/prism-markup";
-import "prismjs/components/prism-jsx";
-import "prismjs/components/prism-css";
-
-const grammarFor = (code) => {
-  const text = String(code || "");
-  if (/^\s*[.#a-z-]+\s*\{[^}]*:\s*[^}]*\}/im.test(text) && !/function|=>|const |let /.test(text)) {
-    return languages.css;
-  }
-  return languages.jsx || languages.javascript;
-};
+import React from "react";
+import { CodeRows, languageOf, useShapedCode } from "../components/Code/Code.jsx";
 
 // The file name on a question's slab.
 export const slabTitle = (code, type) =>
-  type === "codeTracing" ? "trace.js" : grammarFor(code) === languages.css ? "style.css" : "code.js";
-
-export function highlightLine(line, grammar) {
-  if (!line) return "&nbsp;";
-  grammar = grammar || languages.jsx || languages.javascript;
-  try {
-    return highlight(line, grammar, "jsx");
-  } catch {
-    return line.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]);
-  }
-}
-
-export function useHighlightedLines(code) {
-  return useMemo(() => {
-    const grammar = grammarFor(code);
-    return String(code ?? "")
-      .replace(/\r\n/g, "\n")
-      .split("\n")
-      .map((line) => ({ text: line, html: highlightLine(line, grammar) }));
-  }, [code]);
-}
-
-export function CodeLine({ html, className = "" }) {
-  return <code className={"sk-code-text " + className} dangerouslySetInnerHTML={{ __html: html }} />;
-}
+  type === "codeTracing" ? "trace.js" : languageOf(code) === "css" ? "style.css" : "code.js";
 
 // A holographic code slab. Lines can be tagged, lit in sequence or clicked.
 export default function CodeSlab({
@@ -54,9 +17,9 @@ export default function CodeSlab({
   locked = false,
   label,
 }) {
-  const lines = useHighlightedLines(code);
+  const [lines, ruler] = useShapedCode(code);
   return (
-    <div className={"sk-slab" + (running ? " is-running" : "") + (scanning ? " is-scanning" : "")}>
+    <div className={"sk-slab code-face code-dark" + (running ? " is-running" : "") + (scanning ? " is-scanning" : "") + (onLine ? " has-tags" : "")} style={{ "--digits": String(lines.length).length }}>
       <div className="sk-slab-head">
         <span className="sk-dots" aria-hidden="true">
           <i />
@@ -66,6 +29,10 @@ export default function CodeSlab({
         <span>{title}</span>
       </div>
       <div className="sk-slab-body" role={onLine ? "group" : undefined} aria-label={label}>
+        <div className="sk-line is-ruler" aria-hidden="true">
+          <span className="sk-ln">{lines.length}</span>
+          {ruler}
+        </div>
         {lines.map((line, index) => {
           const number = index + 1;
           const isTagged = tagged.includes(number);
@@ -75,7 +42,7 @@ export default function CodeSlab({
               <span className="sk-ln" aria-hidden="true">
                 {number}
               </span>
-              <CodeLine html={line.html} />
+              <CodeRows rows={line.rows} />
               {isTagged && <span className="sk-tag" aria-hidden="true" />}
             </>
           );
@@ -89,7 +56,7 @@ export default function CodeSlab({
               style={{ "--n": index }}
               onClick={() => !locked && onLine(number)}
               aria-pressed={isTagged}
-              aria-label={`${number}: ${line.text.trim() || "blank"}`}
+              aria-label={`${number}: ${line.text || "blank"}`}
               disabled={locked}
             >
               {content}

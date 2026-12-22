@@ -1,3 +1,5 @@
+import { isCodeOption } from "../../utility/inlineCode.js";
+
 // The course's "Play with example" widgets are written with inline styles in
 // one generic slate palette (#f8fafc cards, #cbd5e1 borders, #10b981 greens,
 // 11px type). themeExample() rewrites those values to the app's own design
@@ -205,6 +207,32 @@ const rewriteValue = (key, value, entries, code) => {
   return value.replace(/#[0-9a-fA-F]{6}\b|(?<=['"])white(?=['"])/g, (color) => colorFor(color, key, { onFill, onCode }) ?? color);
 };
 
+// The words an element holds, given the end of its style object: its text, or
+// the strings its one expression picks from. Nothing when it holds elements.
+const wordsAfter = (code, styleEnd) => {
+  let i = styleEnd + 2;
+  for (; i < code.length && code[i] !== ">"; i++) {
+    if (code[i] === "{") i = scanTo(code, i + 1, "}");
+    else if (code[i] === "'" || code[i] === '"') i = skipString(code, i, code[i]);
+  }
+  if (code[i - 1] === "/") return [];
+  const start = i + 1;
+  let expressions = 0;
+  let text = "";
+  for (i = start; i < code.length && code[i] !== "<"; i++) {
+    if (code[i] === "{") {
+      i = scanTo(code, i + 1, "}");
+      expressions++;
+      text += "0";
+    } else text += code[i];
+  }
+  if (!code.startsWith("</", i)) return [];
+  if (expressions === 1 && text.trim() === "0") {
+    return [...code.slice(start, i).matchAll(/(['"])((?:\\.|(?!\1)[^\\])*)\1/g)].map((match) => match[2]);
+  }
+  return [text.trim().replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&")];
+};
+
 /**
  * Rewrite an example's inline styles to the app's design tokens.
  * Colors in style={{ }} objects are mapped by the property they set; colors
@@ -236,6 +264,9 @@ export function themeExample(source) {
     // scrolling sideways out of a narrow card behind a hidden scrollbar.
     const valueOf = (key) => entries.filter((entry) => entry.key === key).map((entry) => code.slice(entry.from, entry.to)).join();
     const isCodeLine = /monospace/.test(valueOf("fontFamily")) || /auto|scroll/.test(valueOf("overflowX"));
+    // An element that holds only code, such as a `.push()` button.
+    const words = entries.some((entry) => entry.key === "fontFamily") ? [] : wordsAfter(code, to);
+    if (words.length && words.every(isCodeOption)) edits.push([from, from, " fontFamily: 'var(--ex-mono)',"]);
     for (const entry of entries) {
       const value = code.slice(entry.from, entry.to);
       const next =

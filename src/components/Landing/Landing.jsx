@@ -203,7 +203,9 @@ export function Landing({
   const strings = translation[userLanguage] || translation.en;
   const dark = colorMode === "dark";
   const themeLabel = dark ? copy.light : copy.dark;
-  const signIn = () => onViewChange("signIn");
+  // The page stays up while an account is being created; hold what would
+  // change it until that finishes.
+  const signIn = () => !account.busy && onViewChange("signIn");
   // Every "start" on the page leads back to the user name field.
   const start = () => {
     if (view !== "buttons") onViewChange("buttons");
@@ -245,7 +247,7 @@ export function Landing({
 
   return (
     <div className="lp-school" lang={language}>
-      <header className={`lp-header${scrolled ? " is-scrolled" : ""}`}>
+      <header className={`lp-header${scrolled ? " is-scrolled" : ""}${showStart ? " has-actions" : ""}`}>
         <div className="lp-nav">
           <a className="lp-brand" href="#welcome" aria-label={brand}>
             <SproutMark size={48} theme={dark ? "dark" : "light"} />
@@ -257,40 +259,51 @@ export function Landing({
               ))}
             </span>
           </a>
-          <nav aria-label={copy.nav}>
-            <a href="#how-to-play">{copy.howToPlay}</a>
-            <a href="#course-map">{copy.map}</a>
-            <a href="#faq">{copy.faq}</a>
-          </nav>
           <div className="lp-controls">
-            <button
-              className="lp-button lp-language"
-              type="button"
-              title={copy.changeLanguage}
-              aria-label={copy.changeLanguage}
-              onClick={onLanguageChange}
-            >
-              <MdTranslate />
-              {language.toUpperCase()}
-            </button>
-            <button
-              className="lp-button lp-theme"
-              type="button"
-              aria-label={themeLabel}
-              title={themeLabel}
-              onClick={onToggleTheme}
-            >
-              {dark ? <FiSun /> : <FiMoon />}
-            </button>
-            {showStart && (
-              <button className="lp-button lp-primary" type="button" onClick={start}>
-                {strings["landing.button.telemetry"]}
-              </button>
+            {showStart ? (
+              <>
+                <button
+                  className="lp-button lp-primary"
+                  type="button"
+                  onClick={() => !account.busy && account.onCreateAccount("")}
+                  disabled={account.busy}
+                >
+                  {strings["landing.button.telemetry"]}
+                </button>
+                <button
+                  className="lp-button lp-login"
+                  type="button"
+                  onClick={signIn}
+                  disabled={account.busy}
+                >
+                  <FiKey aria-hidden="true" />
+                  {copy.login}
+                </button>
+              </>
+            ) : (
+              <>
+                <button
+                  className="lp-button lp-language"
+                  type="button"
+                  title={copy.changeLanguage}
+                  aria-label={copy.changeLanguage}
+                  onClick={onLanguageChange}
+                  disabled={account.busy}
+                >
+                  <MdTranslate />
+                  {language.toUpperCase()}
+                </button>
+                <button
+                  className="lp-button lp-theme"
+                  type="button"
+                  aria-label={themeLabel}
+                  title={themeLabel}
+                  onClick={onToggleTheme}
+                >
+                  {dark ? <FiSun /> : <FiMoon />}
+                </button>
+              </>
             )}
-            <button className="lp-button lp-login" type="button" onClick={signIn}>
-              <FiKey aria-hidden="true" />
-              {copy.login}
-            </button>
           </div>
         </div>
       </header>
@@ -335,6 +348,12 @@ export function Landing({
           questionCountUnavailable={questionCountUnavailable}
           onStart={start}
           onSignIn={signIn}
+          userName={account.userName}
+          setUserName={account.setUserName}
+          onCreateAccount={account.onCreateAccount}
+          isCreatingAccount={account.busy}
+          loadingMessage={account.loadingMessage}
+          errorMessage={view === "buttons" ? account.errorMessage : ""}
         />
       </main>
     </div>

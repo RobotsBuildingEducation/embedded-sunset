@@ -214,27 +214,12 @@ const Crane = memo(function Crane({ hookX = 1000, hookY = 420 }) {
   );
 });
 
-const Part = memo(function Part({ part, order, state, language, onPick, picked }) {
+const Part = memo(function Part({ part, order, state, language }) {
   const drawOn = state.includes("is-installing");
   const els = useMemo(() => drawPart(part, language, drawOn), [part, language, drawOn]);
-  const pad = 10;
   return (
-    <g
-      className={"sk-piece " + state + (picked ? " is-picked" : "")}
-      data-index={part.index}
-      style={{ "--i": order }}
-      onClick={onPick ? () => onPick(part.index) : undefined}
-    >
+    <g className={"sk-piece " + state} data-index={part.index} style={{ "--i": order }}>
       {els}
-      {onPick && (
-        <rect
-          className="sk-hit"
-          x={part.box.x - pad}
-          y={part.box.y - pad}
-          width={part.box.w + pad * 2}
-          height={part.box.h + pad * 2}
-        />
-      )}
     </g>
   );
 });
@@ -248,27 +233,23 @@ export default function Campus({
   language = "en",
   camera = { x: 0, y: 0, k: 1 },
   dark = false,
-  mode = "job",
-  onPick,
-  picked = null,
   smooth = true,
 }) {
   const job = campus.jobs[stepIndex];
   const target = job?.box;
   const hookX = target ? target.x + target.w / 2 : 1000;
   const hookY = target ? Math.max(260, Math.min(target.y - 30, 520)) : 420;
-  const isMap = mode === "map";
 
   return (
     <div
-      className={"sk-world" + (smooth ? " is-smooth" : "") + (isMap ? " is-map" : "")}
+      className={"sk-world" + (smooth ? " is-smooth" : "")}
       style={{
         width: WORLD.width,
         height: WORLD.height,
         transform: `translate3d(${camera.x}px, ${camera.y}px, 0) scale(${camera.k})`,
       }}
     >
-      <svg viewBox={`0 0 ${WORLD.width} ${WORLD.height}`} width={WORLD.width} height={WORLD.height} aria-hidden={!isMap}>
+      <svg viewBox={`0 0 ${WORLD.width} ${WORLD.height}`} width={WORLD.width} height={WORLD.height} aria-hidden="true">
         <Scenery dark={dark} />
         <Crane hookX={hookX} hookY={hookY} />
         {campus.parts.map((part, order) => {
@@ -285,8 +266,6 @@ export default function Campus({
               order={order}
               state={state}
               language={language}
-              onPick={isMap ? onPick : undefined}
-              picked={picked === part.index}
             />
           );
         })}
