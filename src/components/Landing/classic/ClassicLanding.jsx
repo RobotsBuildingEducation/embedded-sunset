@@ -21,8 +21,12 @@ import { FaMoon, FaSun } from "react-icons/fa";
 import VoiceOrbNext from "../../VoiceOrbNext/VoiceOrbNext.jsx";
 import VoiceOrbLoader from "../../VoiceOrbNext/VoiceOrbLoader.jsx";
 import { translation } from "../../../utility/translation.jsx";
+import { useSignupInviteCode } from "../../../hooks/useInviteCodeField.js";
+import { INVITE_PASSES_ENABLED } from "../../../utils/invitePassConfig.js";
 import { isNsecSecretKey } from "../../../utils/nostrKeyInput.js";
+import SignupInviteCode from "../../GuestPasses/SignupInviteCode.jsx";
 import ClassicLandingSections from "./ClassicLandingSections.jsx";
+import ClassicSignupModal from "./ClassicSignupModal.jsx";
 
 const hexToRgba = (hex, alpha = 1) => {
   if (!hex) return "";
@@ -525,6 +529,9 @@ export function ClassicLanding({
   errorMessage,
 }) {
   const landingHeroRef = useRef(null);
+  const inviteCode = useSignupInviteCode();
+  const isSigningUp = view === "createAccount";
+  const isPageShown = view === "buttons" || isSigningUp;
   const [isLandingHeaderScrolled, setIsLandingHeaderScrolled] = useState(false);
   const [showLandingHeaderActions, setShowLandingHeaderActions] =
     useState(false);
@@ -536,7 +543,7 @@ export function ClassicLanding({
   const landingTranslationMap = translation[userLanguage] || translation.en;
 
   useEffect(() => {
-    if (view !== "buttons") {
+    if (!isPageShown) {
       setIsLandingHeaderScrolled(false);
       setShowLandingHeaderActions(false);
       return undefined;
@@ -569,14 +576,19 @@ export function ClassicLanding({
       window.removeEventListener("scroll", scheduleLandingHeaderUpdate);
       window.removeEventListener("resize", scheduleLandingHeaderUpdate);
     };
-  }, [view]);
+  }, [isPageShown]);
 
   const handleHeroCreate = () => onCreateAccount(userName);
-  const handleHeaderCreate = () => onCreateAccount("");
+  // Friends with an invite code need somewhere to enter it. Until invites are
+  // on, the header still creates the account in one click.
+  const handleHeaderCreate = () => {
+    if (INVITE_PASSES_ENABLED) onViewChange("createAccount");
+    else onCreateAccount("");
+  };
 
   return (
     <div className="classic-landing">
-      {view === "buttons" ? (
+      {isPageShown ? (
         <LandingHeader
           brand={brand}
           colorMode={colorMode}
@@ -598,7 +610,7 @@ export function ClassicLanding({
         />
       )}
 
-      {view === "buttons" && (
+      {isPageShown && (
         <>
           <Box
             as="section"
@@ -736,11 +748,16 @@ export function ClassicLanding({
                     {translation[userLanguage]["landing.button.signIn"]}
                   </Button>
 
-                  {errorMessage ? (
+                  {errorMessage && !isSigningUp ? (
                     <Text color="red.500" fontSize="sm" maxWidth="320px">
                       {errorMessage}
                     </Text>
                   ) : null}
+
+                  <SignupInviteCode
+                    invite={inviteCode}
+                    userLanguage={userLanguage}
+                  />
 
                   <FormControl
                     display="flex"
@@ -780,8 +797,27 @@ export function ClassicLanding({
             onCreateAccount={handleHeroCreate}
             onSignIn={() => onViewChange("signIn")}
             isCreatingAccount={isCreatingAccount}
-            errorMessage={errorMessage}
+            errorMessage={isSigningUp ? "" : errorMessage}
+            inviteCode={inviteCode}
           />
+          {isSigningUp && (
+            <ClassicSignupModal
+              onClose={() => onViewChange("buttons")}
+              userLanguage={userLanguage}
+              colorScheme={themeColor}
+              userName={userName}
+              setUserName={setUserName}
+              onCreateAccount={onCreateAccount}
+              isCreatingAccount={isCreatingAccount}
+              secretKeyWarning={
+                secretKeyDetected ? (
+                  <SecretKeyDetectedMessage userLanguage={userLanguage} />
+                ) : null
+              }
+              errorMessage={errorMessage}
+              inviteCode={inviteCode}
+            />
+          )}
         </>
       )}
 

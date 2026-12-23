@@ -4,8 +4,11 @@ import { MdTranslate } from "react-icons/md";
 import { useSchoolFont } from "../../school/shared.jsx";
 import VoiceOrbNext from "../VoiceOrbNext/VoiceOrbNext.jsx";
 import { translation } from "../../utility/translation.jsx";
+import { useSignupInviteCode } from "../../hooks/useInviteCodeField.js";
+import { INVITE_PASSES_ENABLED } from "../../utils/invitePassConfig.js";
 import { isNsecSecretKey } from "../../utils/nostrKeyInput.js";
 import { landingCopy } from "./landingCopy.js";
+import LandingInviteCode from "./LandingInviteCode.jsx";
 import LandingSections from "./LandingSections.jsx";
 import "./welcome.css";
 
@@ -40,13 +43,14 @@ function SproutMark({ size = 48, theme }) {
   );
 }
 
-function WelcomeDialog({ label, close, closeLabel, busy, children }) {
+function WelcomeDialog({ label, close, closeLabel, busy, focusField = true, children }) {
   const ref = useRef(null);
   useLayoutEffect(() => {
     const dialog = ref.current;
     dialog.showModal();
-    (dialog.querySelector("input") ?? dialog).focus();
+    ((focusField && dialog.querySelector("input")) || dialog).focus();
     return () => dialog.close();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only when it opens
   }, []);
   return (
     <dialog
@@ -123,47 +127,97 @@ function SignInForm({
   );
 }
 
+function CreateAccountForm({ id, label, nameRef, nameOptional = false, isCurrent, userLanguage, copy, account }) {
+  const strings = translation[userLanguage] || translation.en;
+  const { userName, setUserName, onCreateAccount, busy, loadingMessage } = account;
+  const name = userName.trim();
+  const keyWarning = isNsecSecretKey(userName);
+  const nameReady = name.length >= 2 || (nameOptional && !name);
+  const disabled = busy || keyWarning || !nameReady;
+  return (
+    <form
+      onSubmit={(event) => {
+        event.preventDefault();
+        if (!disabled) onCreateAccount(name);
+      }}
+    >
+      <label htmlFor={id}>{label}</label>
+      <input
+        id={id}
+        ref={nameRef}
+        type="text"
+        autoComplete="nickname"
+        placeholder={strings["createAccount.input.placeholder"]}
+        value={userName}
+        disabled={busy}
+        onChange={(event) => setUserName(event.target.value)}
+        aria-invalid={keyWarning}
+        aria-describedby={keyWarning ? `${id}-key-warning` : undefined}
+      />
+      {keyWarning && (
+        <p id={`${id}-key-warning`} className="lp-form-error" role="alert">
+          {copy.secretWarning}
+        </p>
+      )}
+      <button type="submit" className="lp-button lp-primary" disabled={disabled}>
+        {busy && isCurrent ? <span role="status">{loadingMessage}</span> : strings["landing.button.telemetry"]}
+      </button>
+    </form>
+  );
+}
+
+// Opened from the header once the sign-in card has scrolled away. The name can
+// be left empty, so joining from here stays quick.
+function CreateAccountDialog({ onClose, focusField, userLanguage, copy, account, inviteCode }) {
+  return (
+    <WelcomeDialog
+      label={copy.startTitle}
+      closeLabel={copy.close}
+      close={onClose}
+      busy={account.busy}
+      focusField={focusField}
+    >
+      <SproutMark />
+      <h2>{copy.startTitle}</h2>
+      <CreateAccountForm
+        id="lp-dialog-username"
+        label={copy.usernameOptional}
+        nameOptional
+        isCurrent
+        userLanguage={userLanguage}
+        copy={copy}
+        account={account}
+      />
+      {account.errorMessage && (
+        <p className="lp-form-error" role="alert">
+          {account.errorMessage}
+        </p>
+      )}
+      <LandingInviteCode invite={inviteCode} userLanguage={userLanguage} busy={account.busy} />
+    </WelcomeDialog>
+  );
+}
+
 // The sign-in flow from the classic landing page: a user name and Create
 // Account, or Sign In With Key, and the language switch.
-function JoinCard({ cardRef, nameRef, userLanguage, view, copy, account, onSignIn }) {
+function JoinCard({ cardRef, nameRef, userLanguage, view, copy, account, inviteCode, onSignIn }) {
   const strings = translation[userLanguage] || translation.en;
-  const { userName, setUserName, onCreateAccount, busy, loadingMessage, errorMessage } = account;
-  const keyWarning = isNsecSecretKey(userName);
-  const disabled = busy || userName.trim().length < 2 || keyWarning;
+  const { busy, errorMessage } = account;
   return (
     <div className="lp-join" ref={cardRef}>
       <h1 id="lp-title">
         {strings["landing.hero.title"]} <span>{strings["landing.hero.titleAccent"]}</span>
       </h1>
       <p className="lp-join-intro">{strings["landing.hero.subtitle"]}</p>
-      <form
-        onSubmit={(event) => {
-          event.preventDefault();
-          if (!disabled) onCreateAccount(userName.trim());
-        }}
-      >
-        <label htmlFor="lp-username">{strings["createAccount.instructions"]}</label>
-        <input
-          id="lp-username"
-          ref={nameRef}
-          type="text"
-          autoComplete="nickname"
-          placeholder={strings["createAccount.input.placeholder"]}
-          value={userName}
-          disabled={busy}
-          onChange={(event) => setUserName(event.target.value)}
-          aria-invalid={keyWarning}
-          aria-describedby={keyWarning ? "lp-key-warning" : undefined}
-        />
-        {keyWarning && (
-          <p id="lp-key-warning" className="lp-form-error" role="alert">
-            {copy.secretWarning}
-          </p>
-        )}
-        <button type="submit" className="lp-button lp-primary" disabled={disabled}>
-          {busy && view === "buttons" ? <span role="status">{loadingMessage}</span> : strings["landing.button.telemetry"]}
-        </button>
-      </form>
+      <CreateAccountForm
+        id="lp-username"
+        label={strings["createAccount.instructions"]}
+        nameRef={nameRef}
+        isCurrent={view === "buttons"}
+        userLanguage={userLanguage}
+        copy={copy}
+        account={account}
+      />
       <p className="lp-or">{strings.or}</p>
       <button type="button" className="lp-button lp-signin" onClick={onSignIn} disabled={busy}>
         <FiKey aria-hidden="true" />
@@ -174,6 +228,7 @@ function JoinCard({ cardRef, nameRef, userLanguage, view, copy, account, onSignI
           {errorMessage}
         </p>
       )}
+      <LandingInviteCode invite={inviteCode} userLanguage={userLanguage} busy={busy} />
     </div>
   );
 }
@@ -198,6 +253,7 @@ export function Landing({
   const cardRef = useRef(null);
   const nameRef = useRef(null);
   const narrow = useNarrow();
+  const inviteCode = useSignupInviteCode();
   const language = userLanguage === "es" ? "es" : "en";
   const copy = landingCopy(language);
   const strings = translation[userLanguage] || translation.en;
@@ -206,6 +262,13 @@ export function Landing({
   // The page stays up while an account is being created; hold what would
   // change it until that finishes.
   const signIn = () => !account.busy && onViewChange("signIn");
+  // Friends with an invite code need somewhere to enter it. Until invites are
+  // on, the header still creates the account in one click.
+  const createFromHeader = () => {
+    if (account.busy) return;
+    if (INVITE_PASSES_ENABLED) onViewChange("createAccount");
+    else account.onCreateAccount("");
+  };
   // Every "start" on the page leads back to the user name field.
   const start = () => {
     if (view !== "buttons") onViewChange("buttons");
@@ -265,7 +328,7 @@ export function Landing({
                 <button
                   className="lp-button lp-primary"
                   type="button"
-                  onClick={() => !account.busy && account.onCreateAccount("")}
+                  onClick={createFromHeader}
                   disabled={account.busy}
                 >
                   {strings["landing.button.telemetry"]}
@@ -322,9 +385,22 @@ export function Landing({
             view={view}
             copy={copy}
             account={account}
+            inviteCode={inviteCode}
             onSignIn={signIn}
           />
         </section>
+
+        {view === "createAccount" && (
+          <CreateAccountDialog
+            onClose={() => onViewChange("buttons")}
+            // On a phone the keyboard would hide half of the form.
+            focusField={!narrow}
+            userLanguage={userLanguage}
+            copy={copy}
+            account={account}
+            inviteCode={inviteCode}
+          />
+        )}
 
         {view === "signIn" && (
           <SignInForm
@@ -354,6 +430,7 @@ export function Landing({
           isCreatingAccount={account.busy}
           loadingMessage={account.loadingMessage}
           errorMessage={view === "buttons" ? account.errorMessage : ""}
+          inviteCode={inviteCode}
         />
       </main>
     </div>

@@ -21,6 +21,8 @@ export default function SubscriptionGate({
   onPatreonCheckout,
   isPatreonAwaiting = false,
   isLegacyPasscodeMigration = false,
+  // Guest Pass card and invite code form, below the membership.
+  inviteOptions = null,
 }) {
   const lang = appLanguage === "es" ? "es" : "en";
   const copy = patreonCopyFor(SUBSCRIPTION_COPY, lang);
@@ -219,6 +221,7 @@ export default function SubscriptionGate({
               </Box>
             </Box>
           </SimpleGrid>
+          {inviteOptions}
           {patreonFeedback && (
             <Box pt={4} borderTopWidth="1px" borderColor="appBorder">
               <Text role="alert" color={errorColor} fontSize="xs" textAlign="center">{patreonFeedback}</Text>

@@ -37,6 +37,7 @@ export default function PatreonAuthDevGate({
   userLanguage = "en",
   currentStep = 10,
   onAuthorized,
+  inviteOptions = null,
 }) {
   const navigate = useNavigate();
   const npub = String(localStorage.getItem("local_npub") || "").trim();
@@ -197,6 +198,7 @@ export default function PatreonAuthDevGate({
       onPatreonCheckout={() => window.location.assign(checkoutUrl)}
       isPatreonAwaiting={awaiting}
       isLegacyPasscodeMigration={showLegacyMigration}
+      inviteOptions={inviteOptions}
     />
   );
 }

@@ -94,6 +94,7 @@ const SettingsMenu = ({
   soundEnabled,
   setSoundEnabled,
   onPatreonAuthorized,
+  passes,
   allowPosts,
   setAllowPosts,
   schoolOn = true,
@@ -1180,6 +1181,7 @@ const SettingsMenu = ({
           appLanguage={userLanguage}
           onAuthorized={onPatreonAuthorized}
           returnResult={patreonReturnResult}
+          passes={passes}
         />
       ) : null}
 

@@ -7,6 +7,7 @@
     "start": "vite",
     "dev": "node scripts/startLocalDev.mjs",
     "dev:ui": "vite",
+    "dev:passes": "node scripts/startLocalPasses.mjs",
     "build": "vite build",
     "test": "node --test",
     "validate:curriculum": "node scripts/validateCurriculum.mjs",

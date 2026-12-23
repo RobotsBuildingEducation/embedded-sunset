@@ -73,6 +73,7 @@ const start = (pathname, overrides = {}) => {
     tutorialEndIndex: 19,
     setPatreonAuthorizedNpub: noop,
     resolveSubscriptionAccess: () => ({ authorized: true }),
+    hasActivePass: async () => false,
     userLanguage: "en",
     ...overrides,
   };
@@ -104,6 +105,46 @@ test("startup still restores saved question progress from the home route", async
   assert.deepEqual(run.errors, []);
   assert.deepEqual(run.navigations, [["/q/3"]]);
   run.cleanup();
+});
+
+test("a running free pass opens the course for someone saved at the paywall", async () => {
+  const visit = (hasPass) => {
+    const run = start("/", {
+      getUserStep: async () => "subscription",
+      hasActivePass: async () => hasPass,
+      tutorialEndIndex: 9,
+    });
+    return run.done.then(() => {
+      run.cleanup();
+      assert.deepEqual(run.errors, []);
+      return run.navigations;
+    });
+  };
+  assert.deepEqual(await visit(true), [["/q/10"]]);
+  assert.deepEqual(await visit(false), [["/subscription"]]);
+});
+
+test("a running free pass keeps a learner at their question", async () => {
+  const passAnswers = [];
+  const visit = (hasPass) => {
+    const run = start("/", {
+      getUserStep: async () => 14,
+      getOnboardingStep: async () => "done",
+      hasActivePass: async () => hasPass,
+      resolveSubscriptionAccess: ({ passAuthorized }) => {
+        passAnswers.push(passAuthorized);
+        return { authorized: passAuthorized };
+      },
+      tutorialEndIndex: 9,
+    });
+    return run.done.then(() => {
+      run.cleanup();
+      return run.navigations;
+    });
+  };
+  assert.deepEqual(await visit(true), [["/q/14"]]);
+  assert.deepEqual(await visit(false), [["/subscription"]]);
+  assert.deepEqual(passAnswers, [true, false]);
 });
 
 test("a delayed progress response cannot replace a newly opened notifications screen", async () => {

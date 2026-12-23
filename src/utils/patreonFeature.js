@@ -14,9 +14,12 @@ export function resolveSubscriptionAccess({
   patreonAuthorized = false,
   legacyPasscodeVerified = false,
   creatorAuthorized = false,
+  passAuthorized = false,
 } = {}) {
   const authorized =
     Boolean(creatorAuthorized) ||
+    // A running free pass (see useInvitePasses.js).
+    Boolean(passAuthorized) ||
     (patreonEnabled
       ? Boolean(patreonAuthorized)
       : Boolean(legacyPasscodeVerified));
@@ -25,6 +28,7 @@ export function resolveSubscriptionAccess({
     authorized,
     requiresPatreonMigration: Boolean(
       !creatorAuthorized &&
+      !passAuthorized &&
       patreonEnabled &&
       legacyPasscodeVerified &&
       !patreonAuthorized,

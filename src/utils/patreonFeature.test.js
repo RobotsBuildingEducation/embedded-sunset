@@ -69,3 +69,17 @@ test("preserves legacy access when the feature is rolled back", () => {
     true,
   );
 });
+
+test("a free pass unlocks the course without asking to move to Patreon", () => {
+  assert.deepEqual(
+    resolveSubscriptionAccess({
+      patreonEnabled: true,
+      legacyPasscodeVerified: true,
+      passAuthorized: true,
+    }),
+    {
+      authorized: true,
+      requiresPatreonMigration: false,
+    },
+  );
+});

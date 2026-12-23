@@ -12,7 +12,11 @@ export function canSilentlySignPatreonProof() {
   return storedNsec().startsWith("nsec1");
 }
 
-async function signEventTemplate(eventTemplate, { allowExtension }) {
+// Signs any challenge from our own backend with the learner's key.
+export async function signNostrProof(
+  eventTemplate,
+  { allowExtension = true } = {},
+) {
   const nsec = storedNsec();
   if (nsec.startsWith("nsec1")) {
     const decoded = nip19.decode(nsec);
@@ -69,7 +73,7 @@ export async function createPatreonNostrProof({
     throw new Error("The Patreon backend returned an invalid link challenge");
   }
 
-  const signedEvent = await signEventTemplate(payload.eventTemplate, {
+  const signedEvent = await signNostrProof(payload.eventTemplate, {
     allowExtension,
   });
   return { challengeId: payload.challengeId, signedEvent };

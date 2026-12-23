@@ -2,11 +2,16 @@ import React, { Suspense, lazy } from "react";
 import ReactDOM from "react-dom/client";
 import "./index.css";
 import { initAppUpdateCoordinator } from "./pwa/appUpdateCoordinator.js";
+import { INVITE_PASSES_ENABLED } from "./utils/invitePassConfig.js";
+import { captureInviteCodeFromLocation } from "./utils/pendingInviteCode.js";
 
 initAppUpdateCoordinator().catch((error) => {
   console.warn("[PWA Update] Initialization failed:", error);
 });
 // localStorage.clear();
+
+// Before any redirect can drop it from the address.
+if (INVITE_PASSES_ENABLED) captureInviteCodeFromLocation();
 
 const AppWrapper = lazy(() =>
   import("./App.jsx").then((module) => ({ default: module.AppWrapper })),
@@ -65,10 +70,21 @@ const SchoolPreview = import.meta.env.DEV
 const isSchoolPreviewRoute =
   Boolean(SchoolPreview) && /^\/school\/?$/.test(window.location.pathname);
 
+// Development-only preview of every Guest Pass card with sample codes.
+const GuestPassPreview = import.meta.env.DEV
+  ? lazy(() => import("./components/GuestPasses/GuestPassPreview.jsx"))
+  : null;
+const isGuestPassPreviewRoute =
+  Boolean(GuestPassPreview) && /^\/passes\/?$/.test(window.location.pathname);
+
 ReactDOM.createRoot(document.getElementById("root")).render(
   isSchoolPreviewRoute ? (
     <Suspense fallback={<BootFallback />}>
       <SchoolPreview />
+    </Suspense>
+  ) : isGuestPassPreviewRoute ? (
+    <Suspense fallback={<BootFallback />}>
+      <GuestPassPreview />
     </Suspense>
   ) : isInvestingRoute ? (
     <Suspense fallback={<BootFallback />}>

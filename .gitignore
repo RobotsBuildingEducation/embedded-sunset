@@ -13,6 +13,7 @@ dist-ssr
 *.local
 DATA
 .firebase-emulator-data/
+.firebase-passes-data/
 
 # Editor directories and files
 .vscode/*

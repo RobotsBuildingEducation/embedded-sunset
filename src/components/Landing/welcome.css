@@ -304,6 +304,100 @@ html[data-theme-mode="dark"] .lp-scene-sky:has(.is-painted) {
   text-align: left;
   margin-top: 0;
 }
+/* A friend's invite code, folded away under every sign-up form. */
+.lp-school .lp-invite-line {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 44px;
+  margin-top: 12px;
+  border-radius: 14px;
+  font-size: 15px;
+  font-weight: 650 !important;
+}
+.lp-school .lp-start-form .lp-invite-line {
+  justify-content: flex-start;
+  margin-top: 4px;
+}
+.lp-invite-line svg {
+  flex: none;
+  width: 1.15em;
+  height: 1.15em;
+}
+.lp-invite-line svg:last-child:not(:first-child) {
+  transition: transform 0.2s;
+}
+.lp-invite-line[aria-expanded="true"] svg:last-child {
+  transform: rotate(180deg);
+}
+.lp-school .lp-invite form {
+  display: grid;
+  gap: 10px;
+  margin-top: 4px;
+  scroll-margin-bottom: 36px;
+}
+.lp-school .lp-invite label {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 650;
+}
+.lp-school .lp-invite input {
+  width: 100%;
+  min-height: 48px;
+  margin: 0;
+  padding: 0 14px;
+  border-radius: 14px;
+  background: var(--lp-paper);
+  border: var(--lp-edge);
+  color: var(--lp-text);
+  font-size: 16px;
+}
+.lp-school .lp-invite input::placeholder {
+  color: var(--lp-muted);
+  opacity: 0.8;
+}
+.lp-school .lp-invite form .lp-button {
+  width: 100%;
+  min-height: 50px;
+  margin: 0;
+}
+.lp-invite .lp-form-error {
+  margin-top: 0;
+  text-align: left;
+}
+/* The code went through: a green box, so nobody wonders if it worked. */
+.lp-school .lp-invite-added {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 50px;
+  margin-top: 14px;
+  padding: 8px 14px;
+  border: var(--lp-edge);
+  border-radius: 14px;
+  background: color-mix(in srgb, #2fbf71 34%, var(--lp-surface));
+  color: var(--lp-text);
+  font-size: 16px;
+  font-weight: 700;
+}
+.lp-invite-added svg {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  padding: 4px;
+  border-radius: 50%;
+  background: #1b7f4d;
+  color: #fff;
+  stroke-width: 4;
+}
+html[data-theme-mode="dark"] .lp-invite-added svg {
+  background: #5fe09b;
+  color: #0e2140;
+}
 .lp-switch {
   display: inline-flex;
   margin-top: 18px;

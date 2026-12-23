@@ -38,6 +38,7 @@ import {
   FiBookOpen,
 } from "react-icons/fi";
 import { isNsecSecretKey } from "../../../utils/nostrKeyInput.js";
+import SignupInviteCode from "../../GuestPasses/SignupInviteCode.jsx";
 import { landingCopy } from "./classicLandingCopy.js";
 import BitcoinScholarshipGraphic from "../BitcoinScholarshipGraphic.jsx";
 import WhyLearnSection from "./ClassicWhyLearnSection.jsx";
@@ -636,6 +637,7 @@ export default function LandingSections({
   onSignIn,
   isCreatingAccount,
   errorMessage,
+  inviteCode,
 }) {
   const copy = landingCopy(userLanguage);
   const chapters = allChapters.filter(
@@ -864,6 +866,7 @@ export default function LandingSections({
                 <FiArrowUpRight aria-hidden="true" />
               </button>
             </p>
+            <SignupInviteCode invite={inviteCode} userLanguage={userLanguage} />
           </div>
         </div>
       </section>

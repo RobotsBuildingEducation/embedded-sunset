@@ -285,6 +285,9 @@ import { PasscodeModal } from "./components/PasscodeModal/PasscodeModal";
 import PatreonAuthDevGate from "./components/PatreonAuthDevGate";
 import PatreonOAuthDrawerReturn from "./components/PatreonOAuthDrawerReturn";
 import { hasPatreonOAuthReturn } from "./utils/patreonOAuthReturn.js";
+import { hasActivePass } from "./utils/activePass.js";
+import useInvitePasses from "./hooks/useInvitePasses.js";
+import usePassRewards from "./hooks/usePassRewards.js";
 import { getPatreonStatus, restorePatreonSession } from "./utils/patreonApi.js";
 import { canSilentlySignPatreonProof } from "./utils/patreonNostrProof.js";
 import {
@@ -385,6 +388,14 @@ import CloudTransition from "./elements/CloudTransition";
 import { createQuestionTransitionCadence } from "./utility/questionTransitionCadence.js";
 import { TbWorld } from "react-icons/tb";
 const SoundExperiment = lazy(() => import("./experiments/SoundExperiment"));
+const GuestPassCards = lazy(
+  () => import("./components/GuestPasses/GuestPassCards.jsx"),
+);
+const InvitePaywallOptions = lazy(() =>
+  import("./components/GuestPasses/GuestPassesPanel.jsx").then((m) => ({
+    default: m.InvitePaywallOptions,
+  })),
+);
 import { useSurfaceModalStore } from "./useSurfaceModalStore";
 import {
   getInstantSurfacePressProps,
@@ -2083,6 +2094,7 @@ const Step = ({
   allowPosts,
   setAllowPosts,
   subscriptionAuthorized,
+  onTutorialFinished,
   setCurrentStep,
   navigateWithTransition,
   isNextTransitionDue,
@@ -4199,6 +4211,7 @@ In addition to the grading fields already requested, return updatedLearningSumma
 
     const nextStep = currentStep + 1;
     const npub = localStorage.getItem("local_npub");
+    if (currentStep === tutorialEndIndex) onTutorialFinished?.();
     const shouldGoToSubscription =
       currentStep === tutorialEndIndex && !subscriptionAuthorized;
     const isFinalStep = currentStep >= steps[userLanguage].length - 1;
@@ -7392,13 +7405,28 @@ function App({ isShutDown }) {
     }
     setDevSubscriptionSkipped(true);
   }, []);
+  const membership = {
+    patreonEnabled: PATREON_AUTH_ENABLED,
+    patreonAuthorized,
+    legacyPasscodeVerified,
+    creatorAuthorized,
+  };
+  const passNpub = isSignedIn ? activePatreonNpub : "";
+  const passes = useInvitePasses(passNpub);
+  const passRewards = usePassRewards({
+    npub: passNpub,
+    passes,
+    tutorialEndIndex,
+    isMember: resolveSubscriptionAccess(membership).authorized,
+    onMember: handlePatreonAuthorized,
+    // Someone coming back from Patreon finishes that first.
+    isPaused: hasPatreonOAuthReturn(location.search),
+  });
   const subscriptionAuthorized =
     (isLocalhostDev() && devSubscriptionSkipped) ||
     resolveSubscriptionAccess({
-      patreonEnabled: PATREON_AUTH_ENABLED,
-      patreonAuthorized,
-      legacyPasscodeVerified,
-      creatorAuthorized,
+      ...membership,
+      passAuthorized: passes.verified,
     }).authorized;
 
   const [allowPosts, setAllowPosts] = useState(true);
@@ -7686,6 +7714,13 @@ function App({ isShutDown }) {
               step = await getUserStep(npub); // Fetch the current step
             }
 
+            // Beyond the tutorial, a running free pass opens the course too.
+            // It is looked up while the account loads.
+            const startupPass =
+              step === "subscription" || step > tutorialEndIndex
+                ? hasActivePass(npub)
+                : Promise.resolve(false);
+
             // if (step == 0) {
             //   localStorage.clear();
             //   navigate("/");
@@ -7847,6 +7882,7 @@ function App({ isShutDown }) {
                   patreonAuthorized: startupPatreonAuthorized,
                   legacyPasscodeVerified: startupLegacyPasscodeVerified,
                   creatorAuthorized: startupCreatorAuthorized,
+                  passAuthorized: await startupPass,
                 }).authorized;
 
               if (preservePatreonReturnRoute) {
@@ -7925,7 +7961,7 @@ function App({ isShutDown }) {
             } else {
               //step is probably onboarding?
               if (step === "subscription") {
-                if (startupCreatorAuthorized) {
+                if (startupCreatorAuthorized || (await startupPass)) {
                   const firstChapterStep = tutorialEndIndex + 1;
                   setCurrentStep(firstChapterStep);
                   restoreStartupRoute(`/q/${firstChapterStep}`);
@@ -8133,6 +8169,7 @@ function App({ isShutDown }) {
           soundEnabled={soundEnabled}
           setSoundEnabled={setSoundEnabled}
           onPatreonAuthorized={handlePatreonAuthorized}
+          passes={passes}
           allowPosts={allowPosts}
           setAllowPosts={setAllowPosts}
           schoolOn={schoolOn}
@@ -8194,7 +8231,13 @@ function App({ isShutDown }) {
               path="/subscription"
               element={
                 subscriptionAuthorized ? (
-                  <Navigate to={`/q/${tutorialEndIndex + 1}`} replace />
+                  <Navigate
+                    to={`/q/${Math.max(tutorialEndIndex + 1, Number(currentStep) || 0)}`}
+                    replace
+                  />
+                ) : passRewards.isCollecting ? (
+                  // A pass is on its way: no paywall flashing in between.
+                  <AppLoadingScreen label={translation[userLanguage]?.loading} />
                 ) : (
                   <>
                     {PATREON_AUTH_ENABLED ? (
@@ -8203,6 +8246,16 @@ function App({ isShutDown }) {
                         currentStep={currentStep}
                         legacyPasscodeVerified={legacyPasscodeVerified}
                         onAuthorized={handlePatreonAuthorized}
+                        inviteOptions={
+                          passes.enabled ? (
+                            <Suspense fallback={null}>
+                              <InvitePaywallOptions
+                                userLanguage={userLanguage}
+                                passes={passes}
+                              />
+                            </Suspense>
+                          ) : null
+                        }
                       />
                     ) : (
                       <PasscodePage
@@ -8255,6 +8308,7 @@ function App({ isShutDown }) {
                       postNostrContent={postNostrContent}
                       emailStep={clonedStep}
                       subscriptionAuthorized={subscriptionAuthorized}
+                      onTutorialFinished={passRewards.finishTutorial}
                       setCurrentStep={setCurrentStep}
                       navigateWithTransition={navigateWithTransition}
                       isNextTransitionDue={isNextTransitionDue}
@@ -8292,6 +8346,17 @@ function App({ isShutDown }) {
           </Routes>
         </Suspense>
       </Box>
+      {passes.enabled && (
+        <Suspense fallback={null}>
+          <GuestPassCards
+            npub={passNpub}
+            passes={passes}
+            rewards={passRewards}
+            userLanguage={userLanguage}
+            isBusy={showClouds}
+          />
+        </Suspense>
+      )}
     </Box>
   );
 }

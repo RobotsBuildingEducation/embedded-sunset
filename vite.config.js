@@ -74,6 +74,11 @@ export default defineConfig(({ mode, command }) => {
           changeOrigin: true,
           rewrite: (path) => `/${projectId}/us-central1/patreonAuth${path}`,
         },
+        "/api/passes": {
+          target: env.PASSES_PROXY_TARGET || "http://127.0.0.1:5001",
+          changeOrigin: true,
+          rewrite: (path) => `/${projectId}/us-central1/invitePasses${path}`,
+        },
       },
     },
     define: {

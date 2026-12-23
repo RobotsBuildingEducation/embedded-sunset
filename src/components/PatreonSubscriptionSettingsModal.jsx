@@ -1,6 +1,7 @@
 /* eslint-disable react/prop-types */
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Modal, ModalBody, ModalCloseButton, ModalContent, ModalHeader, ModalOverlay, useToken } from "@chakra-ui/react";
+import GuestPassesPanel, { ActiveGuestPass } from "./GuestPasses/GuestPassesPanel.jsx";
 import PatreonKeyReplacementGate from "./PatreonKeyReplacementGate.jsx";
 import SubscriptionSettingsPanel from "./SubscriptionSettingsPanel.jsx";
 import { cancelPatreonReplacement, disconnectPatreon, getPatreonStatus, replacePatreonLink, restorePatreonSession, startPatreonLink } from "../utils/patreonApi.js";
@@ -21,6 +22,7 @@ export default function PatreonSubscriptionSettingsModal({
   appLanguage = "en",
   onAuthorized,
   returnResult = "",
+  passes,
 }) {
   const npub = String(localStorage.getItem("local_npub") || "").trim();
   const themeColor = useThemeStore((state) => state.themeColor);
@@ -93,6 +95,8 @@ export default function PatreonSubscriptionSettingsModal({
     setResolved(false);
   }, [npub]);
   useEffect(() => { if (isOpen) void load(); }, [isOpen, load]);
+  const loadPasses = passes?.loadPasses;
+  useEffect(() => { if (isOpen) void loadPasses?.(); }, [isOpen, loadPasses]);
   useEffect(() => {
     if (!isOpen) return undefined;
     const shouldRecheck = createPatreonRecheckGate();
@@ -185,7 +189,15 @@ export default function PatreonSubscriptionSettingsModal({
           {showReplacement ? (
             <PatreonKeyReplacementGate appLanguage={appLanguage} onConfirm={replace} onCancel={cancelReplacement} isChecking={busy} statusError={actionError} embedded />
           ) : (
-            <SubscriptionSettingsPanel appLanguage={appLanguage} statusPayload={status || {}} statusError={actionError} isResolved={resolved} isBusy={busy} onReconnect={reconnect} onCheckout={() => window.location.assign(checkoutUrl)} onDisconnect={disconnect} />
+            <>
+              {passes?.enabled && resolved ? (
+                <>
+                  <ActiveGuestPass userLanguage={appLanguage} passes={passes} />
+                  <GuestPassesPanel userLanguage={appLanguage} passes={passes} />
+                </>
+              ) : null}
+              <SubscriptionSettingsPanel appLanguage={appLanguage} statusPayload={status || {}} statusError={actionError} isResolved={resolved} isBusy={busy} onReconnect={reconnect} onCheckout={() => window.location.assign(checkoutUrl)} onDisconnect={disconnect} />
+            </>
           )}
         </ModalBody>
       </ModalContent>

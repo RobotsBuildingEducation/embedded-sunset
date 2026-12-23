@@ -32,6 +32,7 @@ import {
 import { isNsecSecretKey } from "../../utils/nostrKeyInput.js";
 import { WINGS, lang } from "../../school/story.js";
 import { landingCopy } from "./landingCopy.js";
+import LandingInviteCode from "./LandingInviteCode.jsx";
 import BitcoinScholarshipGraphic from "./BitcoinScholarshipGraphic.jsx";
 import WhyLearnSection from "./WhyLearnSection.jsx";
 import { LandingArt, WING_CREW, WingRobot } from "./LandingArt.jsx";
@@ -562,6 +563,7 @@ export default function LandingSections({
   isCreatingAccount = false,
   loadingMessage = "",
   errorMessage = "",
+  inviteCode,
 }) {
   const copy = landingCopy(userLanguage);
   const secretKeyDetected = isNsecSecretKey(userName);
@@ -813,6 +815,11 @@ export default function LandingSections({
                 <FiArrowUpRight aria-hidden="true" />
               </button>
             </p>
+            <LandingInviteCode
+              invite={inviteCode}
+              userLanguage={userLanguage}
+              busy={isCreatingAccount}
+            />
           </div>
         </div>
       </section>
