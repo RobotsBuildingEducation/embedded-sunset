@@ -7,13 +7,13 @@ import GuestPassAppsRow from "./GuestPassAppsRow.jsx";
 import GuestPassInfoRow from "./GuestPassInfoRow.jsx";
 import GuestPassModal, { PrimaryButton } from "./GuestPassModal.jsx";
 
-// What a friend's gift leads to.
+// What an invite leads to.
 const ROWS = [
   { key: "friendBonus", icon: LuHeart, color: "#0284c7" },
   { key: "friendPasses", icon: LuTicket, color: "purple.500" },
 ];
 
-// The first thing an invited friend sees after creating the account.
+// The first thing an invited learner sees after creating the account.
 export default function GuestPassWelcomeCard({
   onClose,
   userLanguage,

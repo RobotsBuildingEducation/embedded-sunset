@@ -59,7 +59,7 @@ test("every reward is 15 days until the server says otherwise", () => {
   const t = guestPassCopy("en", emptyPassStatus());
   assert.equal(t("starterTitle"), "15 days of full access unlocked!");
   assert.equal(t("welcomeTitle"), "15 days of full access unlocked!");
-  assert.equal(t("friendBonusTitle"), "+15 days for your friend");
+  assert.equal(t("friendBonusTitle"), "+15 days for the person who invited you");
   const longer = guestPassCopy("en", { ...emptyPassStatus(), starterDays: 20 });
   assert.match(longer("starterTitle"), /20 days/);
 });

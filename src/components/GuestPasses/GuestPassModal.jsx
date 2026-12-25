@@ -42,6 +42,7 @@ export default function GuestPassModal({
   subtitle,
   art,
   footer,
+  footerBottom = 4,
   children,
 }) {
   const dialogRef = useRef(null);
@@ -123,7 +124,7 @@ export default function GuestPassModal({
           </VStack>
         </ModalBody>
         {/* Always in reach, however long the text above gets. */}
-        <ModalFooter flexShrink={0} px={6} pt={2} pb={4}>
+        <ModalFooter flexShrink={0} px={6} pt={2} pb={footerBottom}>
           {footer}
         </ModalFooter>
       </ModalContent>

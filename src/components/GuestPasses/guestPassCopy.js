@@ -4,12 +4,12 @@
 
 export const GUEST_PASS_COPY = {
   en: {
-    friendBonusTitle: "+{bonusDays} for your friend",
+    friendBonusTitle: "+{bonusDays} for the person who invited you",
     friendBonusBody:
       "A thank-you for inviting you. They get it once you finish the tutorial.",
     friendPassesTitle: "+{guestPasses} guest passes",
     friendPassesBody:
-      "Get them after completing the tutorial. Each friend gets {inviteDays} free, and you get +{bonusDays} when they finish it too.",
+      "Get them after completing the tutorial. Each friend or family member gets {inviteDays} free, and you get +{bonusDays} when they finish it too.",
     bothAppsTitle: "Works on 2 apps",
     bothAppsBody:
       "Your free days also work on Piyali, our app for learning languages. Just log in using the same secret key.",
@@ -20,17 +20,16 @@ export const GUEST_PASS_COPY = {
     starterTitle: "{starterDays} of full access unlocked!",
     activatedTitle: "{guestPasses} Guest Passes unlocked!",
     rewardBody:
-      "Give a friend {inviteDays} free. When they finish the tutorial, you get {bonusDays} more.",
+      "Give friends or family {inviteDays} free. When they finish the tutorial, you get {bonusDays} more.",
     subscriberTitle: "A gift for being a subscriber!",
     subscriberBody:
-      "Thank you for your support! Each pass gives a friend {inviteDays} of full access.",
+      "Thank you for your support! Each pass gives a friend or family member {inviteDays} of full access.",
     subscriberBodyBoth:
-      "Thank you for your support! Each pass gives a friend {inviteDays} of full access to Robots Building Education and Piyali.",
+      "Thank you for your support! Each pass gives a friend or family member {inviteDays} of full access to Robots Building Education and Piyali.",
     savedTitle: "{days} saved for you",
     savedWhen: "They start if your subscription ever ends.",
     savedMore:
-      "You get {bonusDays} more for each friend who finishes the tutorial.",
-    passesHeading: "{guestPasses} Guest Passes, one for each friend",
+      "You get {bonusDays} more for each friend or family member who finishes the tutorial.",
     passesNote: "Your passes are saved in Settings, under Subscription.",
     sharePass: "Share a Guest Pass",
     continueLabel: "Continue",
@@ -48,6 +47,8 @@ export const GUEST_PASS_COPY = {
     share: "Share",
     copyLink: "Copy link",
     copyCode: "Copy code",
+    copyLinkShort: "Link",
+    copyCodeShort: "Code",
     linkCopied: "Link copied",
     codeCopied: "Code copied",
     copyFailed: "Couldn’t copy. Try again.",
@@ -58,9 +59,9 @@ export const GUEST_PASS_COPY = {
     codeAdd: "Add",
     codeAdded: "Invite code added",
     errorInvalid: "That code doesn’t look right. Check it and try again.",
-    errorUsed: "That code was already used. Ask your friend for another one.",
-    errorExpired: "That code has expired. Ask your friend for a new one.",
-    errorOwn: "That’s your own code. Send it to a friend.",
+    errorUsed: "That code was already used. Ask the person who invited you for another one.",
+    errorExpired: "That code has expired. Ask the person who invited you for a new one.",
+    errorOwn: "That’s your own code. Send it to friends or family.",
     errorNotEligible:
       "Invite codes are for new accounts, and this one already had a free pass.",
     errorWrongApp:
@@ -75,15 +76,15 @@ export const GUEST_PASS_COPY = {
       "It also works on Piyali, our language app, with the same secret key.",
     paywallPassesTitle: "Guest Passes left: {count}",
     paywallPassesBody:
-      "Invite a friend. When they finish the tutorial, you get {bonusDays} more.",
+      "Invite friends or family. When they finish the tutorial, you get {bonusDays} more.",
   },
   es: {
-    friendBonusTitle: "+{bonusDays} para tu amigo",
+    friendBonusTitle: "+{bonusDays} para quien te invitó",
     friendBonusBody:
       "Un agradecimiento por invitarte. Los recibe cuando termines el tutorial.",
     friendPassesTitle: "+{guestPasses} pases de invitado",
     friendPassesBody:
-      "Los recibes al completar el tutorial. Cada amigo recibe {inviteDays} gratis y tú recibes +{bonusDays} cuando también lo termine.",
+      "Los recibes al completar el tutorial. Cada amigo o familiar recibe {inviteDays} gratis y tú recibes +{bonusDays} cuando también lo termine.",
     bothAppsTitle: "Funciona en 2 apps",
     bothAppsBody:
       "Tus días gratis también sirven en Piyali, nuestra app para aprender idiomas. Solo inicia sesión con la misma clave secreta.",
@@ -94,17 +95,16 @@ export const GUEST_PASS_COPY = {
     starterTitle: "¡Desbloqueaste {starterDays} de acceso completo!",
     activatedTitle: "¡Desbloqueaste {guestPasses} pases de invitado!",
     rewardBody:
-      "Regálale a un amigo {inviteDays} gratis. Cuando termine el tutorial, tú recibes {bonusDays} más.",
+      "Regálale a un amigo o familiar {inviteDays} gratis. Cuando termine el tutorial, tú recibes {bonusDays} más.",
     subscriberTitle: "¡Un regalo por tu suscripción!",
     subscriberBody:
-      "¡Gracias por tu apoyo! Cada pase le da a un amigo {inviteDays} de acceso completo.",
+      "¡Gracias por tu apoyo! Cada pase le da a un amigo o familiar {inviteDays} de acceso completo.",
     subscriberBodyBoth:
-      "¡Gracias por tu apoyo! Cada pase le da a un amigo {inviteDays} de acceso completo a Robots Building Education y Piyali.",
+      "¡Gracias por tu apoyo! Cada pase le da a un amigo o familiar {inviteDays} de acceso completo a Robots Building Education y Piyali.",
     savedTitle: "Guardamos {days} para ti",
     savedWhen: "Empiezan si algún día termina tu suscripción.",
     savedMore:
-      "Recibes {bonusDays} más por cada amigo que termine el tutorial.",
-    passesHeading: "{guestPasses} pases de invitado, uno para cada amigo",
+      "Recibes {bonusDays} más por cada amigo o familiar que termine el tutorial.",
     passesNote: "Tus pases se guardan en Configuraciones, en Suscripción.",
     sharePass: "Compartir un pase",
     continueLabel: "Continuar",
@@ -122,6 +122,8 @@ export const GUEST_PASS_COPY = {
     share: "Compartir",
     copyLink: "Copiar enlace",
     copyCode: "Copiar código",
+    copyLinkShort: "Enlace",
+    copyCodeShort: "Código",
     linkCopied: "Enlace copiado",
     codeCopied: "Código copiado",
     copyFailed: "No se pudo copiar. Inténtalo de nuevo.",
@@ -133,9 +135,9 @@ export const GUEST_PASS_COPY = {
     codeAdded: "Código de invitación agregado",
     errorInvalid:
       "Ese código no parece correcto. Revísalo e inténtalo de nuevo.",
-    errorUsed: "Ese código ya se usó. Pídele otro a tu amigo.",
-    errorExpired: "Ese código venció. Pídele uno nuevo a tu amigo.",
-    errorOwn: "Ese código es tuyo. Envíaselo a un amigo.",
+    errorUsed: "Ese código ya se usó. Pídele otro a quien te invitó.",
+    errorExpired: "Ese código venció. Pídele uno nuevo a quien te invitó.",
+    errorOwn: "Ese código es tuyo. Envíaselo a un amigo o familiar.",
     errorNotEligible:
       "Los códigos son para cuentas nuevas y esta ya tuvo un pase gratis.",
     errorWrongApp:
@@ -150,7 +152,7 @@ export const GUEST_PASS_COPY = {
       "También funciona en Piyali, nuestra app de idiomas, con la misma clave secreta.",
     paywallPassesTitle: "Pases de invitado disponibles: {count}",
     paywallPassesBody:
-      "Invita a un amigo. Cuando termine el tutorial, recibes {bonusDays} más.",
+      "Invita a un amigo o familiar. Cuando termine el tutorial, recibes {bonusDays} más.",
   },
 };
 

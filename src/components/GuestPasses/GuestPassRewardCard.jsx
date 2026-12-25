@@ -46,10 +46,6 @@ export default function GuestPassRewardCard({
     : Array.from({ length: status.guestPasses }, () => "");
   // Someone whose subscription ended may have given some away already.
   const hasPasses = codes.length > 0;
-  const passesHeading =
-    codes.length < status.guestPasses
-      ? t("paywallPassesTitle", { count: codes.length })
-      : t("passesHeading");
 
   let subtitle = t("rewardBody");
   if (isGift) {
@@ -83,6 +79,7 @@ export default function GuestPassRewardCard({
           </Button>
         </VStack>
       }
+      footerBottom={1}
       art={art}
     >
       {/* Short screens show the passes first, so they are never out of sight. */}
@@ -93,17 +90,6 @@ export default function GuestPassRewardCard({
         {isGift ? <GuestPassSavedRow status={status} t={t} /> : null}
         {kind === "starter" && showBothApps ? <GuestPassAppsRow t={t} /> : null}
       </Box>
-      {hasPasses ? (
-        <Text
-          fontSize="sm"
-          fontWeight="bold"
-          lineHeight="1.3"
-          textAlign="center"
-          color="appTextMuted"
-        >
-          {passesHeading}
-        </Text>
-      ) : null}
       <Stack spacing={2.5} _empty={{ display: "none" }}>
         {codes.map((code, index) => (
           <GuestPassShareRow
