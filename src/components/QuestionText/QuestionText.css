@@ -1,0 +1,22 @@
+/* Code inside a question's or an answer's sentence. Takes its colour from the
+   text around it, so it reads on the light and dark boards and in the classic
+   view, and its size too, down to 13px. */
+.q-inline-code {
+  padding: 0.08em 0.34em 0.1em;
+  border-radius: 0.36em;
+  background: color-mix(in srgb, currentColor 9%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 16%, transparent);
+  font-family: var(--code-font) !important;
+  font-size: max(0.88em, 13px);
+  font-weight: 500;
+  font-variant-ligatures: none;
+  letter-spacing: 0;
+  overflow-wrap: anywhere;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+/* A name or a call stays in one piece; the words around it wrap instead. */
+.q-inline-code.is-short {
+  white-space: nowrap;
+}

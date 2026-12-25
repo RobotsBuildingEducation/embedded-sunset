@@ -25,7 +25,7 @@ export const TUTORIAL_REWARD_COPY = {
     selectOrder:
       "You arranged initialization, mutation, and output in the order JavaScript executes them.",
     relevantLine:
-      "You located the exact statement that changes `total` from 1 to 3.",
+      "You located the exact statement that changes `roofSheets` from 1 to 3.",
     codeTracing:
       "You followed a variable update and correctly predicted the program’s final output.",
     fillCodeBlanks:
@@ -39,15 +39,15 @@ export const TUTORIAL_REWARD_COPY = {
     openResponse:
       "You explained how variables let programs name, store, and reuse information.",
     codeWriting:
-      "You translated a simple requirement into an executable `age` variable declaration.",
+      "You translated a simple requirement into an executable `tools` variable declaration.",
     terminal:
-      "You used `cd` to enter `new_folder`, building your first command-line navigation habit.",
+      "You used `cd` to enter `workshop`, building your first command-line navigation habit.",
     bestImplementation:
       "You chose `forEach` so every array item is handled even when the list changes size.",
     fixBug:
-      "You diagnosed a reassignment bug and changed `const` to `let` so the score can update.",
+      "You diagnosed a reassignment bug and changed `const` to `let` so the crate count can update.",
     refactoring:
-      "You replaced repeated log statements with a loop while preserving the program’s output.",
+      "You replaced repeated rung placements with a loop while keeping the same climb.",
     conversationReview:
       "You chose a small app idea and turned it into the first project milestone of your course.",
   },
@@ -61,7 +61,7 @@ export const TUTORIAL_REWARD_COPY = {
     selectOrder:
       "Ordenaste la inicialización, actualización y salida según el orden en que JavaScript las ejecuta.",
     relevantLine:
-      "Ubicaste la instrucción exacta que cambia `total` de 1 a 3 durante la ejecución.",
+      "Ubicaste la instrucción exacta que cambia `roofSheets` de 1 a 3 durante la ejecución.",
     codeTracing:
       "Seguiste la actualización de una variable y predijiste correctamente el resultado final.",
     fillCodeBlanks:
@@ -75,17 +75,46 @@ export const TUTORIAL_REWARD_COPY = {
     openResponse:
       "Explicaste cómo las variables permiten nombrar, guardar y reutilizar información.",
     codeWriting:
+      "Convertiste un requisito sencillo en una declaración ejecutable de la variable `tools`.",
+    terminal:
+      "Usaste `cd` para entrar en `workshop` y comenzaste a navegar desde la terminal.",
+    bestImplementation:
+      "Elegiste `forEach` para procesar todos los elementos aunque cambie el tamaño del arreglo.",
+    fixBug:
+      "Diagnosticaste un error de reasignación y cambiaste `const` por `let` para actualizar el conteo de cajas.",
+    refactoring:
+      "Reemplazaste colocaciones repetidas de peldaños con un ciclo sin cambiar el resultado.",
+    conversationReview:
+      "Elegiste una pequeña idea de aplicación y la convertiste en el primer avance del proyecto.",
+  },
+};
+
+export const CLASSIC_TUTORIAL_REWARD_COPY = {
+  en: {
+    ...TUTORIAL_REWARD_COPY.en,
+    relevantLine:
+      "You located the exact statement that changes `total` from 1 to 3.",
+    codeWriting:
+      "You translated a simple requirement into an executable `age` variable declaration.",
+    terminal:
+      "You used `cd` to enter `new_folder`, building your first command-line navigation habit.",
+    fixBug:
+      "You diagnosed a reassignment bug and changed `const` to `let` so the score can update.",
+    refactoring:
+      "You replaced repeated log statements with a loop while preserving the program’s output.",
+  },
+  es: {
+    ...TUTORIAL_REWARD_COPY.es,
+    relevantLine:
+      "Ubicaste la instrucción exacta que cambia `total` de 1 a 3 durante la ejecución.",
+    codeWriting:
       "Convertiste un requisito sencillo en una declaración ejecutable de la variable `age`.",
     terminal:
       "Usaste `cd` para entrar en `new_folder` y comenzaste a navegar desde la terminal.",
-    bestImplementation:
-      "Elegiste `forEach` para procesar todos los elementos aunque cambie el tamaño del arreglo.",
     fixBug:
       "Diagnosticaste un error de reasignación y cambiaste `const` por `let` para actualizar el puntaje.",
     refactoring:
       "Reemplazaste instrucciones repetidas de log con un ciclo sin cambiar el resultado.",
-    conversationReview:
-      "Elegiste una pequeña idea de aplicación y la convertiste en el primer avance del proyecto.",
   },
 };
 
@@ -199,8 +228,11 @@ const getSalary = (step, index, groupIndexes) => {
   return roundSalary(band[0] + (band[1] - band[0]) * progress, group);
 };
 
-const getLocalizedDetail = (locale, step, type) => {
+const getLocalizedDetail = (locale, step, type, tutorialCopy = TUTORIAL_REWARD_COPY) => {
   const group = String(step?.group ?? "");
+  if (group === "tutorial" && !step?.isStudyGuide && tutorialCopy?.[locale]?.[type]) {
+    return tutorialCopy[locale][type];
+  }
   const copyKey = step?.isStudyGuide
     ? "studyGuide"
     : group === "tutorial"
@@ -210,7 +242,7 @@ const getLocalizedDetail = (locale, step, type) => {
   return formatter({ title: step?.title || "Untitled", group, type });
 };
 
-export const buildCourseLoot = (courseMap) => {
+export const buildCourseLoot = (courseMap, { tutorialCopy = TUTORIAL_REWARD_COPY } = {}) => {
   const english = courseMap?.en || [];
   const spanish = courseMap?.es || [];
 
@@ -250,8 +282,8 @@ export const buildCourseLoot = (courseMap) => {
       enTitle: englishStep?.title || "",
       esTitle: spanishStep?.title || "",
       monetaryValue: getSalary(englishStep, stepIndex, groupIndexes),
-      en: getLocalizedDetail("en", englishStep, questionType),
-      es: getLocalizedDetail("es", spanishStep, questionType),
+      en: getLocalizedDetail("en", englishStep, questionType, tutorialCopy),
+      es: getLocalizedDetail("es", spanishStep, questionType, tutorialCopy),
     };
   });
 };

@@ -1,53 +1,81 @@
-/* src/components/editor-scroll-fix.css */
-
+/* The editor's frame. The page grows with the code, and a line that is typed
+   past the edge wraps, so there is never a second scroll bar in here and
+   nothing is out of sight. */
 .code-editor-shell {
+  /* 16px keeps iPhones from zooming in on the text when it is tapped. */
+  --code: 16px;
+  --editor-pad: 14px;
   position: relative;
   width: 100%;
-  overflow-x: auto;
-  overflow-y: auto;
-  box-shadow: 0.5px 0.5px 1px 0px rgba(0, 0, 0, 0.75);
-  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid var(--chakra-colors-appBorderStrong);
+  border-radius: 12px;
+  background: #ffffff;
+  color: #201b16;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
-/* Force the Editor’s root <div> to be at least as wide as its container, but expand to fit longer lines */
-.editor-container {
-  width: max-content;
-  min-width: 100%;
+html[data-theme-mode="dark"] .code-editor-shell {
+  background: #0b1426;
+  color: #ecf2ff;
 }
 
-/* 1) No wrapping in both the visible <pre> and the hidden <textarea> */
+.code-editor-shell:focus-within {
+  border-color: #ec4899;
+  box-shadow: 0 0 0 3px rgba(236, 72, 153, 0.22);
+}
+
+@media (hover: hover) and (pointer: fine) and (min-width: 480px) {
+  .code-editor-shell {
+    --code: 15px;
+  }
+}
+
+@media (max-width: 479px) {
+  .code-editor-shell {
+    --editor-pad: 10px;
+  }
+}
+
+/* The caret lives in a see-through textarea on top of the coloured <pre>, so
+   both must lay out with identical metrics. Page-level type rules (e.g. the
+   school's `.sk-stage ... span { font-family }`) reach one and not the other,
+   which pushes the visible text out from under the caret. Pinned here so
+   nothing outside can. */
 .code-editor-shell pre,
 .code-editor-shell textarea {
-  white-space: pre !important;
-  word-wrap: normal !important;
-  overflow-wrap: normal !important;
-  font-family: Menlo, monospace;
-  font-size: 16px;
-  line-height: 1.5;
+  margin: 0 !important;
+  white-space: pre-wrap !important;
+  word-break: normal !important;
+  overflow-wrap: anywhere !important;
+  font-family: var(--code-font) !important;
+  font-size: var(--code) !important;
+  font-weight: 400 !important;
+  line-height: 1.6 !important;
+  letter-spacing: 0 !important;
+  word-spacing: normal !important;
+  font-variant-ligatures: none !important;
+  font-feature-settings: normal !important;
+  text-transform: none !important;
+  tab-size: 2;
 }
 
-/* 2) Let the <pre> grow to the width of its longest line */
-.code-editor-shell pre {
-  margin: 0;
-  padding: 16px; /* match Editor’s padding={16} */
-  box-sizing: border-box;
-  display: inline-block; /* width = width of longest line */
+.code-editor-shell pre * {
+  font-family: inherit !important;
+  font-size: inherit !important;
+  font-weight: inherit !important;
+  font-style: normal !important;
+  line-height: inherit !important;
+  letter-spacing: inherit !important;
+  word-spacing: inherit !important;
+  font-variant-ligatures: inherit !important;
+  font-feature-settings: inherit !important;
+  text-transform: inherit !important;
 }
 
-/* 3) Position the textarea on top, transparent except the caret */
 .code-editor-shell textarea {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  padding: 16px; /* match Editor’s padding */
-  box-sizing: border-box;
   overflow: hidden;
-  resize: none;
-  border: none;
   outline: none;
   background: transparent;
-  color: transparent; /* only the caret shows */
-  caret-color: var(--chakra-colors-appText);
+  caret-color: currentColor;
 }

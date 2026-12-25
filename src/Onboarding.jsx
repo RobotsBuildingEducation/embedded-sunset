@@ -71,7 +71,7 @@ export const Onboarding = ({
   setCurrentStep,
 }) => {
   const { step } = useParams();
-  const [interval, setInterval] = useState(2880);
+  const [interval, setInterval] = useState(1440);
   const navigate = useNavigate();
   const toast = useToast();
   const [notificationsEnabled, setNotificationsEnabled] = useState(false);

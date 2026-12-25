@@ -1,0 +1,75 @@
+.course-trace {
+  width: 100%;
+  background: #191934;
+  color: #efeffa;
+  border-radius: 18px;
+  overflow: hidden;
+}
+.course-trace section {
+  padding: 14px 18px;
+  position: relative;
+}
+.course-trace strong,
+.course-trace .trace-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.course-trace strong {
+  flex-wrap: wrap;
+}
+.course-trace strong span {
+  color: #ffce65;
+  font-size: 13px;
+}
+.course-trace strong code {
+  color: #67eedf;
+  font: 600 15px/1.5 var(--code-font);
+  overflow-wrap: anywhere;
+}
+.course-trace p {
+  font-size: 15px;
+  margin: 4px 0 12px;
+  text-align: left;
+  color: #e2e2f7;
+}
+.course-trace button {
+  border-radius: 12px;
+  background: #343458;
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  justify-content: center;
+  min-width: 34px;
+  height: 38px;
+  font-size: 14px;
+  cursor: pointer;
+}
+.course-trace button:first-child {
+  background: #ffce65;
+  font-weight: 700 !important;
+  color: #131326;
+  padding: 0 12px;
+}
+.course-trace button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.course-trace button:focus-visible {
+  outline: 3px solid #67eedf;
+}
+.course-trace input {
+  accent-color: #67eedf;
+  min-width: 22px;
+  flex: 1;
+}
+.course-trace .trace-controls span {
+  font: 13px var(--code-font);
+}
+
+/* The window and its steps are one piece: the player is the frame. */
+.course-trace .code-window {
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}

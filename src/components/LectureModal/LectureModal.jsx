@@ -14,7 +14,6 @@ import {
   Link,
   useToast,
   Heading,
-  Code,
   UnorderedList,
   VStack,
   HStack,
@@ -23,7 +22,9 @@ import {
   CloseButton,
   DarkMode,
 } from "@chakra-ui/react";
-import { steps } from "../../utility/content";
+import { steps as defaultSteps } from "../../utility/content";
+import { classicSteps } from "../../utility/classicContent";
+import { readSchoolPreference } from "../../school/progress.js";
 import { videoTranscript } from "../../utility/transcript";
 import { useSharedNostr } from "../../hooks/useNOSTR";
 import { doc, getDoc, runTransaction } from "firebase/firestore";
@@ -32,6 +33,8 @@ import { translation } from "../../utility/translation";
 import Markdown from "react-markdown";
 import ChakraUIRenderer from "chakra-ui-markdown-renderer";
 import { isInlineMarkdownCode } from "../../utility/markdownCode";
+import { CodeFence } from "../Code/Code.jsx";
+import { InlineCode } from "../QuestionText/QuestionText.jsx";
 import { PracticeModule } from "../PracticeModule/PracticeModule";
 import { CheckCircleIcon, TimeIcon } from "@chakra-ui/icons";
 import CloudTransition from "../../elements/CloudTransition";
@@ -64,53 +67,12 @@ const newTheme = {
   text: (props) => <Text as="span" color="inherit" {...props} />,
   strong: (props) => <Box as="strong" color="inherit" {...props} />,
   a: (props) => <Link color="#90CDF4" textDecoration="underline" {...props} />,
-  code: ({ node, inline, className, children, ...props }) => {
-    const content = Array.isArray(children)
-      ? children.join("")
-      : String(children);
-    const isInline = isInlineMarkdownCode({
-      inline,
-      className,
-      children,
-      node,
-    });
-
-    if (isInline) {
-      return (
-        <Code
-          p={1}
-          borderRadius={8}
-          display="inline"
-          fontFamily={"Fira code, Fira Mono, monospace"}
-          fontSize="xs"
-          {...props}
-        >
-          {children}
-        </Code>
-      );
-    }
-
-    return (
-      <Box
-        as="pre"
-        fontFamily={"Fira code, Fira Mono, monospace"}
-        fontSize="xs"
-        p={3}
-        borderRadius={8}
-        {...props}
-      >
-        <Code
-          p={6}
-          display="block"
-          wordBreak="break-word"
-          fontSize="sm"
-          overflowX="scroll"
-        >
-          {children}
-        </Code>
-      </Box>
-    );
-  },
+  code: ({ node, inline, className, children }) =>
+    isInlineMarkdownCode({ inline, className, children, node }) ? (
+      <InlineCode>{children}</InlineCode>
+    ) : (
+      <CodeFence code={children} language={/language-(\w+)/.exec(className || "")?.[1]} />
+    ),
 };
 
 const REVIEW_TEXT_COLOR = "#F7FAFC";
@@ -217,7 +179,10 @@ const LectureModal = ({
   currentStep,
   userLanguage,
   handleNextClick,
+  steps: stepsProp,
 }) => {
+  const steps =
+    stepsProp || (readSchoolPreference() ? defaultSteps : classicSteps);
   const [isAdvancing, setIsAdvancing] = useState(false);
   const advanceReview = async () => {
     if (isAdvancing) return;

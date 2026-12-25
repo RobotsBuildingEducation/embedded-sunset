@@ -1,12 +1,6 @@
 import React, { lazy, Suspense, useEffect, useState } from "react";
-import {
-  Box,
-  Button,
-  Input,
-  Text,
-  VStack,
-  HStack,
-} from "@chakra-ui/react";
+import { Box, Text, VStack } from "@chakra-ui/react";
+import "./ConversationReview.css";
 import Markdown from "react-markdown";
 import ChakraUIRenderer from "chakra-ui-markdown-renderer";
 import {
@@ -21,12 +15,14 @@ import { useConversationReviewGeminiChat } from "../../hooks/useGeminiChat";
 import { translation } from "../../utility/translation";
 const LiveReactEditorModal = lazy(() => import("../LiveCodeEditor/LiveCodeEditor"));
 import VoiceOrbLoader from "../VoiceOrbNext/VoiceOrbLoader.jsx";
+import { InlineCode } from "../QuestionText/QuestionText.jsx";
 import { soundManager } from "../../utility/soundManager";
 import {
   GENERATED_REACT_RUNTIME_REQUIREMENTS,
   normalizeGeneratedReactCode,
 } from "../../utility/generatedReactCode";
 import { buildAppPrompt } from "../../utility/buildAppPrompt";
+import { ideaVoice } from "../QuestionModes/lineVoice";
 import {
   useConversationReviewStore,
   calculateConversationReviewState,
@@ -126,7 +122,7 @@ const LiveEditorContext = React.createContext({
   loadingLabel: "Loading",
 });
 
-const CodeBlock = ({ inline, className, children, ...props }) => {
+const CodeBlock = ({ inline, className, children }) => {
   const { hideRunButton, autoRun, loadingLabel } = React.useContext(LiveEditorContext);
   const match = /language-(\w+)/.exec(className || "");
   return !inline && match ? (
@@ -139,17 +135,7 @@ const CodeBlock = ({ inline, className, children, ...props }) => {
       />
     </Suspense>
   ) : (
-    <Box
-      as="code"
-      backgroundColor="appCodeInlineBg"
-      color="appCodeColor"
-      p={1}
-      borderRadius="md"
-      fontSize="sm"
-      {...props}
-    >
-      {children}
-    </Box>
+    <InlineCode>{children}</InlineCode>
   );
 };
 
@@ -158,8 +144,14 @@ const newTheme = {
   code: CodeBlock,
 };
 
-const PreConversation = ({ steps, step, userLanguage, onSubmit, onBuildReady }) => {
+const PreConversation = ({ steps, step, userLanguage, onSubmit, onBuildReady, renderTypedInput }) => {
+  const es = userLanguage?.startsWith("es");
   const [idea, setIdea] = useState("");
+  const edited = React.useRef(false);
+  const editIdea = (value) => {
+    edited.current = true;
+    setIdea(value);
+  };
   const [savedIdea, setSavedIdea] = useState("");
   const [code, setCode] = useState("");
   const [isLoading, setIsLoading] = useState(false);
@@ -234,7 +226,7 @@ const PreConversation = ({ steps, step, userLanguage, onSubmit, onBuildReady }) 
 
         loadedCode = normalizeGeneratedReactCode(loadedCode);
 
-        setIdea(loadedIdea);
+        if (!edited.current) setIdea(loadedIdea);
         setSavedIdea(loadedIdea);
         if (loadedCode) {
           setCode(loadedCode);
@@ -408,6 +400,29 @@ const PreConversation = ({ steps, step, userLanguage, onSubmit, onBuildReady }) 
     };
   }, []);
 
+  const ideaField = (
+    <label className="build-idea">
+      <span>{es ? "Tu idea de app" : "Your app idea"}</span>
+      <input
+        type="text"
+        placeholder={
+          es
+            ? "Ponle nombre y di qué hace"
+            : "Name it and say what it does"
+        }
+        value={idea}
+        disabled={isLoading}
+        enterKeyHint="go"
+        onChange={(e) => editIdea(e.target.value)}
+        onKeyDown={(e) => {
+          if (e.key === "Enter" && idea.trim().length > 0 && !isLoading) {
+            handleSaveIdeaAndGenerate();
+          }
+        }}
+      />
+    </label>
+  );
+
   return (
     <VStack
       spacing={4}
@@ -415,27 +430,15 @@ const PreConversation = ({ steps, step, userLanguage, onSubmit, onBuildReady }) 
       maxWidth="600px"
       mt="20px"
     >
-      <Text fontSize="sm" fontWeight={"bold"} mb="12px">
-        {userLanguage?.includes("es")
-          ? "¡Ingresa una idea de aplicación y constrúyela a medida que avanzas!"
-          : "Enter an app idea and build it as you make progress!"}
-      </Text>
-
-      <Input
-        placeholder={translation[userLanguage]["buildYourApp.input.label"]}
-        value={idea}
-        onChange={(e) => setIdea(e.target.value)}
-        onKeyDown={(e) => {
-          if (e.key === "Enter" && idea.trim().length > 0 && !isLoading) {
-            handleSaveIdeaAndGenerate();
-          }
-        }}
-        backgroundColor="appSurface"
-        boxShadow="0.5px 0.5px 1px 0px rgba(0,0,0,0.75)"
-        marginTop="-20px"
-        width="75%"
-      />
-
+      {renderTypedInput
+        ? renderTypedInput({
+            kind: "line",
+            value: idea,
+            onChange: editIdea,
+            input: ideaField,
+            voice: ideaVoice,
+          })
+        : ideaField}
       {isLoading && (
         <VoiceOrbLoader
           label={

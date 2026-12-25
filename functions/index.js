@@ -15,6 +15,7 @@ const {
   createPatreonHandler,
   getPatreonConfig,
 } = require("./patreon");
+const { createPassesHandler, getPassesConfig } = require("./passes");
 
 dotenv.config();
 
@@ -26,6 +27,8 @@ const PATREON_TOKEN_ENCRYPTION_KEY = defineSecret(
   "PATREON_TOKEN_ENCRYPTION_KEY"
 );
 const PATREON_WEBHOOK_SECRET = defineSecret("PATREON_WEBHOOK_SECRET");
+const PASS_ISSUER_NSEC = defineSecret("PASS_ISSUER_NSEC");
+const PASS_HASH_SALT = defineSecret("PASS_HASH_SALT");
 
 const app = express();
 app.use(cors());
@@ -738,6 +741,30 @@ exports.patreonAuth = onRequest(
         PATREON_WEBHOOK_SECRET:
           PATREON_WEBHOOK_SECRET.value() ||
           process.env.PATREON_WEBHOOK_SECRET,
+      }),
+  })
+);
+
+// Guest Passes and referral rewards (/api/passes/**), shared with Piyali.
+// See passes.env.example.
+exports.invitePasses = onRequest(
+  {
+    region: "us-central1",
+    timeoutSeconds: 30,
+    memory: "256MiB",
+    secrets: [PASS_ISSUER_NSEC, PASS_HASH_SALT],
+  },
+  createPassesHandler({
+    db: admin.firestore(),
+    logger: functions.logger,
+    getConfig: () =>
+      getPassesConfig({
+        PASS_APP_ID: "rbe",
+        PASS_CODE_PREFIX: "RBE",
+        ...process.env,
+        PASS_ISSUER_NSEC:
+          PASS_ISSUER_NSEC.value() || process.env.PASS_ISSUER_NSEC,
+        PASS_HASH_SALT: PASS_HASH_SALT.value() || process.env.PASS_HASH_SALT,
       }),
   })
 );

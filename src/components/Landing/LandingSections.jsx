@@ -1,20 +1,12 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import Prism from "prismjs/components/prism-core";
-import "prismjs/components/prism-markup";
-import "prismjs/components/prism-css";
-import "prismjs/components/prism-clike";
-import "prismjs/components/prism-javascript";
-import "prismjs/components/prism-jsx";
+import { shuffleChoices } from "../../utility/questionTypes.js";
+import { useCodeLines } from "../QuestionModes/useCodeLines.jsx";
 import { LinksPageLink, PrivacyPolicyLink } from "../PrivacyPolicy.jsx";
 import MultipleChoiceQuestion from "../MultipleChoice/MultipleChoice.jsx";
-import LiveReactEditorModal from "../LiveCodeEditor/LiveCodeEditor.jsx";
+import { PlayExample } from "../QuestionModes/PlayExample.jsx";
 import { steps as courseSteps } from "../../utility/content.jsx";
 import BottomActionBar from "../BottomActionBar/BottomActionBar.jsx";
-import { useGeminiGradingChatCompletion } from "../../hooks/useGeminiChat.jsx";
-import {
-  buildObjectiveGradingPrompt,
-  parseObjectiveGrade,
-} from "../../utility/objectiveGrading.js";
+import { checkAnswer } from "../../school/devices.js";
 import { translation } from "../../utility/translation.jsx";
 import { soundManager } from "../../utility/soundManager.js";
 import { triggerHaptic } from "tactus";
@@ -38,9 +30,12 @@ import {
   FiBookOpen,
 } from "react-icons/fi";
 import { isNsecSecretKey } from "../../utils/nostrKeyInput.js";
+import { WINGS, lang } from "../../school/story.js";
 import { landingCopy } from "./landingCopy.js";
+import LandingInviteCode from "./LandingInviteCode.jsx";
 import BitcoinScholarshipGraphic from "./BitcoinScholarshipGraphic.jsx";
 import WhyLearnSection from "./WhyLearnSection.jsx";
+import { LandingArt, WING_CREW, WingRobot } from "./LandingArt.jsx";
 import {
   doc,
   getDocFromServer,
@@ -63,7 +58,6 @@ const EMPTY_DEMO_GRADE = {
   isCorrect: null,
   feedback: "",
   grade: "",
-  isSending: false,
 };
 const PROJECT_CODE = [
   '<section class="reading-list">\n  <h1>My reading list</h1>\n  <ul>\n    <li>A book to read</li>\n    <li>An article for later</li>\n  </ul>\n</section>',
@@ -72,50 +66,7 @@ const PROJECT_CODE = [
 ];
 
 function CodeSample({ code, language = "javascript" }) {
-  const lines = useMemo(() => {
-    const grammar = Prism.languages[language];
-    const environment = {
-      code,
-      grammar,
-      language,
-      tokens: Prism.tokenize(code, grammar),
-    };
-    Prism.hooks.run("after-tokenize", environment);
-    const highlightedLines = [[]];
-    // Split token contents after parsing so multiline JSX keeps its syntax colors.
-    const appendTokens = (tokens, classes = []) => {
-      for (const token of Array.isArray(tokens) ? tokens : [tokens]) {
-        if (typeof token !== "string") {
-          appendTokens(token.content, [
-            ...classes,
-            token.type,
-            ...(token.alias ? [token.alias].flat() : []),
-          ]);
-          continue;
-        }
-        token.split("\n").forEach((part, index) => {
-          if (index > 0) highlightedLines.push([]);
-          const line = highlightedLines[highlightedLines.length - 1];
-          if (part) {
-            line.push(
-              classes.length ? (
-                <span
-                  className={`lp-syntax ${classes.join(" ")}`}
-                  key={line.length}
-                >
-                  {part}
-                </span>
-              ) : (
-                part
-              ),
-            );
-          }
-        });
-      }
-    };
-    appendTokens(environment.tokens);
-    return highlightedLines;
-  }, [code, language]);
+  const lines = useCodeLines(code, language);
   return (
     <pre className="lp-code">
       <code>
@@ -143,12 +94,7 @@ function ExerciseDemo({ copy, userLanguage }) {
   const [lockoutExpiresAt, setLockoutExpiresAt] = useState(null);
   const [completed, setCompleted] = useState({ trace: false, debug: false });
   const [streak, setStreak] = useState(0);
-  const requestRef = useRef({ version: 0, pending: false });
   const nextPressRef = useRef({});
-  const {
-    submitPrompt: submitGradingPrompt,
-    resetMessages: resetGradingMessages,
-  } = useGeminiGradingChatCompletion();
   const openLearnModal = useSurfaceModalStore((state) => state.openLearnModal);
   const isTrace = mode === "trace";
   const courseStep = useMemo(
@@ -161,13 +107,19 @@ function ExerciseDemo({ copy, userLanguage }) {
     [mode, userLanguage],
   );
   const ageVariable = userLanguage === "es" ? "edad" : "age";
-  const options = isTrace
-    ? courseStep.question.options
-    : [
-        `${ageVariable} > 21`,
-        `${ageVariable} >= 21`,
-        `${ageVariable} === 21`,
-      ];
+  const options = useMemo(
+    () =>
+      shuffleChoices(
+        isTrace
+          ? courseStep.question.options
+          : [
+              `${ageVariable} > 21`,
+              `${ageVariable} >= 21`,
+              `${ageVariable} === 21`,
+            ],
+      ),
+    [ageVariable, courseStep, isTrace],
+  );
   const demoStep = {
     group: "1",
     title: isTrace ? copy.trace : copy.debug,
@@ -181,64 +133,33 @@ function ExerciseDemo({ copy, userLanguage }) {
       answer: isTrace ? courseStep.question.answer : `${ageVariable} >= 21`,
     },
   };
-  useEffect(() => {
-    setAnswer(null);
-    setResult(EMPTY_DEMO_GRADE);
-    return () => {
-      requestRef.current.version += 1;
-      requestRef.current.pending = false;
-      resetGradingMessages();
-    };
-  }, [userLanguage, resetGradingMessages]);
-
   const changeMode = (next) => {
-    requestRef.current.version += 1;
-    requestRef.current.pending = false;
-    resetGradingMessages();
     setMode(next);
     setAnswer(null);
     setResult(EMPTY_DEMO_GRADE);
   };
-  const handleSubmit = async () => {
-    if (
-      answer === null ||
-      requestRef.current.pending ||
-      result.isCorrect ||
-      lockoutExpiresAt
-    )
-      return;
-    const version = ++requestRef.current.version;
-    requestRef.current.pending = true;
-    resetGradingMessages();
-    setResult({ ...EMPTY_DEMO_GRADE, isSending: true });
-    try {
-      const content = await submitGradingPrompt([
-        {
-          role: "user",
-          content: buildObjectiveGradingPrompt(demoStep, answer, userLanguage),
-        },
-      ]);
-      if (version !== requestRef.current.version) return;
-      const grade = parseObjectiveGrade(content);
-      setResult({ ...grade, isSending: false });
-      soundManager.play(grade.isCorrect ? "correct" : "incorrect");
-      if (grade.isCorrect) {
-        setCompleted((previous) => ({ ...previous, [mode]: true }));
-        setIncorrectAttempts(0);
-        setStreak((previous) => previous + 1);
-      } else {
-        setStreak(0);
-        const attempts = incorrectAttempts + 1;
-        setIncorrectAttempts(attempts);
-        if (attempts >= 5) setLockoutExpiresAt(Date.now() + 15 * 60 * 1000);
-      }
-    } catch (error) {
-      if (version !== requestRef.current.version) return;
-      console.error("Unable to grade the sample question", error);
-      setResult({ ...EMPTY_DEMO_GRADE, feedback: copy.gradingError });
-    } finally {
-      if (version === requestRef.current.version)
-        requestRef.current.pending = false;
+
+  // Both samples have fixed choices. Check them with the same local rules as
+  // the school, so a visitor can play before the tutor service is available.
+  const handleSubmit = () => {
+    if (answer === null || result.isCorrect || lockoutExpiresAt) return;
+    const isCorrect = checkAnswer(demoStep, answer);
+    const feedback = isTrace ? copy.traceFeedback : copy.debugFeedback;
+    setResult({
+      isCorrect,
+      feedback: isCorrect ? feedback.success : feedback.hint,
+      grade: isCorrect ? "100" : "0",
+    });
+    soundManager.play(isCorrect ? "correct" : "incorrect");
+    if (isCorrect) {
+      setCompleted((previous) => ({ ...previous, [mode]: true }));
+      setIncorrectAttempts(0);
+      setStreak((previous) => previous + 1);
+    } else {
+      setStreak(0);
+      const attempts = incorrectAttempts + 1;
+      setIncorrectAttempts(attempts);
+      if (attempts >= 5) setLockoutExpiresAt(Date.now() + 15 * 60 * 1000);
     }
   };
   const nextPress = getInstantSurfacePressProps(
@@ -276,16 +197,15 @@ function ExerciseDemo({ copy, userLanguage }) {
       </div>
       <div className="lp-exercise-body">
         <p className="lp-question">{demoStep.question.questionText}</p>
-        <div className="lp-demo-preview">
-          <LiveReactEditorModal
-            key={`${mode}-${userLanguage}`}
-            code={demoStep.question.previewCode}
-            mode="preview"
-            autoRun={true}
-            hideRunButton={true}
-            previewHeight="auto"
-          />
-        </div>
+        {result.isCorrect && (
+          <div className="lp-demo-preview">
+            <PlayExample
+              key={`${mode}-${userLanguage}`}
+              es={userLanguage === "es"}
+              code={demoStep.question.previewCode}
+            />
+          </div>
+        )}
         <CodeSample code={demoStep.question.code} />
         <div
           className="lp-answers"
@@ -297,11 +217,7 @@ function ExerciseDemo({ copy, userLanguage }) {
             question={demoStep.question}
             selectedOption={answer}
             setSelectedOption={setAnswer}
-            isDisabled={
-              result.isSending ||
-              result.isCorrect === true ||
-              Boolean(lockoutExpiresAt)
-            }
+            isDisabled={result.isCorrect === true || Boolean(lockoutExpiresAt)}
           />
         </div>
       </div>
@@ -316,7 +232,6 @@ function ExerciseDemo({ copy, userLanguage }) {
           isCorrect={result.isCorrect}
           feedback={result.feedback}
           grade={result.grade}
-          isSending={result.isSending}
           submitDisabled={answer === null}
           incorrectAttempts={incorrectAttempts}
           lockoutExpiresAt={lockoutExpiresAt}
@@ -354,13 +269,16 @@ function ExerciseDemo({ copy, userLanguage }) {
   );
 }
 
-function CourseOutline({ chapters, copy }) {
+function CourseOutline({ chapters, copy, language }) {
   const [expandedLists, setExpandedLists] = useState({});
   return (
     <Accordion allowToggle defaultIndex={1} className="lp-curriculum">
       {chapters.map((chapter) => {
         const group = chapter.normalizedGroup;
         const isTutorial = group === "tutorial" || group === "0";
+        const wingKey = isTutorial ? "tutorial" : group;
+        const wing = WINGS[wingKey];
+        const crew = WING_CREW[wingKey];
         const expanded = expandedLists[chapter.id];
         const questions = expanded
           ? chapter.questions
@@ -373,17 +291,21 @@ function CourseOutline({ chapters, copy }) {
                 _hover={{ bg: "transparent" }}
               >
                 <span className="lp-chapter-number" aria-hidden="true">
-                  {isTutorial ? "00" : String(group).padStart(2, "0")}
+                  {crew ? <WingRobot wing={wingKey} /> : group}
                 </span>
                 <span className="lp-chapter-heading">
                   <span className="lp-chapter-label">
                     {isTutorial ? copy.tutorial : `${copy.chapter} ${group}`}
+                    {wing && ` · ${wing.name[language]}`}
                   </span>
                   <span className="lp-chapter-title">
                     {copy.chapterNames[group] || chapter.chapterLabel}
                   </span>
                 </span>
-                <span className="lp-chapter-count">
+                <span
+                  className="lp-chapter-count"
+                  aria-label={`${chapter.questions.length} ${copy.questions}`}
+                >
                   {chapter.questions.length}
                   <span> {copy.questions}</span>
                 </span>
@@ -391,7 +313,10 @@ function CourseOutline({ chapters, copy }) {
               </AccordionButton>
             </h3>
             <AccordionPanel className="lp-chapter-content">
-              <p>{copy.chapterDescriptions[group]}</p>
+              <p>
+                {crew && <strong>{crew.name} · </strong>}
+                {copy.chapterDescriptions[group]}
+              </p>
               <ul>
                 {questions.map((question) => (
                   <li key={question.id}>
@@ -630,14 +555,20 @@ export default function LandingSections({
   chapters: allChapters,
   questionsAnswered,
   questionCountUnavailable,
-  userName,
+  onStart,
+  onSignIn,
+  userName = "",
   setUserName,
   onCreateAccount,
-  onSignIn,
-  isCreatingAccount,
-  errorMessage,
+  isCreatingAccount = false,
+  loadingMessage = "",
+  errorMessage = "",
+  inviteCode,
 }) {
   const copy = landingCopy(userLanguage);
+  const secretKeyDetected = isNsecSecretKey(userName);
+  const footerCreateDisabled =
+    isCreatingAccount || userName.trim().length < 2 || secretKeyDetected;
   const chapters = allChapters.filter(
     (chapter) =>
       chapter.normalizedGroup === "tutorial" ||
@@ -647,7 +578,6 @@ export default function LandingSections({
     new Intl.NumberFormat(userLanguage === "es" ? "es-MX" : "en-US").format(
       value,
     );
-  const secretKeyDetected = isNsecSecretKey(userName);
   const goal = 7500;
   const hasQuestionCount =
     Number.isSafeInteger(questionsAnswered) && questionsAnswered >= 0;
@@ -657,25 +587,35 @@ export default function LandingSections({
   return (
     <div className="landing-story">
       <section
-        className="lp-container lp-practice lp-section"
-        aria-labelledby="landing-practice-title"
+        className="lp-how"
+        id="how-to-play"
+        aria-labelledby="landing-how-title"
       >
-        <div className="lp-practice-copy">
-          <h2 id="landing-practice-title">{copy.practiceTitle}</h2>
-          <p className="lp-intro">{copy.practiceIntro}</p>
-          <ol className="lp-practice-steps">
-            {copy.practiceSteps.map(([title, description], index) => (
+        <div className="lp-container">
+          <h2 id="landing-how-title">{copy.howToPlay}</h2>
+          <ol>
+            {copy.playSteps.map(([title, detail], index) => (
               <li key={title}>
-                <span className="lp-step-number">
-                  {String(index + 1).padStart(2, "0")}
-                </span>
+                <LandingArt set="play" index={index} />
                 <div>
                   <h3>{title}</h3>
-                  <p>{description}</p>
+                  <p>{detail}</p>
                 </div>
               </li>
             ))}
           </ol>
+        </div>
+      </section>
+
+      <section
+        className="lp-container lp-practice lp-section"
+        aria-labelledby="landing-practice-title"
+      >
+        <div className="lp-practice-copy">
+          <div>
+            <h2 id="landing-practice-title">{copy.practiceTitle}</h2>
+            <p className="lp-intro">{copy.practiceIntro}</p>
+          </div>
         </div>
         <div>
           <ExerciseDemo
@@ -688,6 +628,7 @@ export default function LandingSections({
 
       <section
         className="lp-course-section"
+        id="course-map"
         aria-labelledby="landing-course-title"
       >
         <div className="lp-container lp-course lp-section">
@@ -695,7 +636,11 @@ export default function LandingSections({
             <h2 id="landing-course-title">{copy.courseTitle}</h2>
             <p className="lp-intro">{copy.courseIntro}</p>
           </div>
-          <CourseOutline chapters={chapters} copy={copy} />
+          <CourseOutline
+            chapters={chapters}
+            copy={copy}
+            language={lang(userLanguage)}
+          />
         </div>
       </section>
 
@@ -717,7 +662,7 @@ export default function LandingSections({
         </div>
       </section>
 
-      <WhyLearnSection copy={copy} userLanguage={userLanguage} />
+      <WhyLearnSection copy={copy} />
 
       <section
         className="lp-container lp-community lp-section"
@@ -726,7 +671,7 @@ export default function LandingSections({
         <div>
           <h2 id="landing-community-title">{copy.communityTitle}</h2>
           <p className="lp-intro">{copy.communityIntro}</p>
-          <p className="lp-community-team">{copy.communityTeam}</p>
+          <p className="lp-community-team">{copy.walletNote}</p>
         </div>
         <div className="lp-community-stats">
           <BitcoinScholarshipGraphic label={copy.bitcoinGraphicLabel} />
@@ -773,6 +718,7 @@ export default function LandingSections({
 
       <section
         className="lp-container lp-faq lp-section"
+        id="faq"
         aria-labelledby="landing-faq-title"
       >
         <div>
@@ -808,12 +754,9 @@ export default function LandingSections({
             <form
               onSubmit={(event) => {
                 event.preventDefault();
-                if (
-                  userName.trim().length >= 2 &&
-                  !secretKeyDetected &&
-                  !isCreatingAccount
-                )
-                  onCreateAccount();
+                if (!footerCreateDisabled) {
+                  onCreateAccount?.(userName.trim());
+                }
               }}
             >
               <label htmlFor="landing-footer-username">{copy.username}</label>
@@ -824,22 +767,26 @@ export default function LandingSections({
                   autoComplete="nickname"
                   placeholder={copy.placeholder}
                   value={userName}
-                  onChange={(event) => setUserName(event.target.value)}
+                  disabled={isCreatingAccount}
+                  onChange={(event) => setUserName?.(event.target.value)}
+                  aria-invalid={secretKeyDetected}
                   aria-describedby={
                     secretKeyDetected ? "landing-footer-key-warning" : undefined
                   }
                 />
                 <button
                   type="submit"
-                  className="lp-primary-button"
-                  disabled={
-                    userName.trim().length < 2 ||
-                    secretKeyDetected ||
-                    isCreatingAccount
-                  }
+                  className="lp-button lp-primary"
+                  disabled={footerCreateDisabled}
                 >
-                  {copy.create}
-                  <FiArrowRight aria-hidden="true" />
+                  {isCreatingAccount ? (
+                    <span role="status">{loadingMessage || copy.create}</span>
+                  ) : (
+                    <>
+                      {copy.create}
+                      <FiArrowRight aria-hidden="true" />
+                    </>
+                  )}
                 </button>
               </div>
               {secretKeyDetected && (
@@ -859,11 +806,20 @@ export default function LandingSections({
             </form>
             <p className="lp-returning">
               {copy.returning}{" "}
-              <button type="button" onClick={onSignIn}>
+              <button
+                type="button"
+                onClick={onSignIn}
+                disabled={isCreatingAccount}
+              >
                 {copy.signIn}
                 <FiArrowUpRight aria-hidden="true" />
               </button>
             </p>
+            <LandingInviteCode
+              invite={inviteCode}
+              userLanguage={userLanguage}
+              busy={isCreatingAccount}
+            />
           </div>
         </div>
       </section>

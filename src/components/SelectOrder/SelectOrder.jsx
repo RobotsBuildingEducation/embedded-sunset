@@ -1,9 +1,9 @@
-import React, { useEffect, useRef, useState } from "react";
-import { VStack, Button, Text, Box, useColorModeValue } from "@chakra-ui/react";
+import React, { useState } from "react";
+import { HStack, VStack, Text, Box, useColorModeValue } from "@chakra-ui/react";
 import { DragDropContext, Droppable, Draggable } from "react-beautiful-dnd";
+import { AnswerText } from "../Code/Code.jsx";
 
-const SelectOrderQuestion = ({ step, items, setItems }) => {
-  const [borderSwitches, setBorderSwitches] = useState({});
+const SelectOrderQuestion = ({ items, setItems }) => {
   const [focusedIndex, setFocusedIndex] = useState(null);
   const [selectedIndex, setSelectedIndex] = useState(null);
   const [draggedIndex, setDraggedIndex] = useState(null);
@@ -23,15 +23,6 @@ const SelectOrderQuestion = ({ step, items, setItems }) => {
     "0 0 0 3px rgba(236, 72, 153, 0.22)",
     "0 0 0 3px rgba(244, 114, 182, 0.3)",
   );
-
-  const indexMatcher = (newItems) => {
-    let answerSet = step.question.answer;
-    let switches = {};
-    for (let i = 0; i < answerSet.length; i++) {
-      switches[i] = newItems[i] === answerSet[i];
-    }
-    setBorderSwitches(switches);
-  };
 
   const handleDragEnd = (result) => {
     if (!result.destination) return;
@@ -92,10 +83,6 @@ const SelectOrderQuestion = ({ step, items, setItems }) => {
     }
   };
 
-  useEffect(() => {
-    indexMatcher(items);
-  }, [items]);
-
   // Attach the keydown event listener directly to the component's wrapper
   return (
     <VStack
@@ -128,13 +115,11 @@ const SelectOrderQuestion = ({ step, items, setItems }) => {
                       onFocus={() => setFocusedIndex(index)}
                       aria-pressed={draggedIndex === index}
                       mb={2}
-                      px={6}
-                      py={5}
+                      px={{ base: 4, md: 5 }}
+                      py={{ base: 3.5, md: 4 }}
                       borderRadius="2xl"
-                      borderWidth={borderSwitches[index] ? "2px" : "1px"}
-                      borderColor={
-                        borderSwitches[index] ? "green.300" : "appBorder"
-                      }
+                      borderWidth="1px"
+                      borderColor="appBorder"
                       bg={
                         draggedIndex === index
                           ? "appSurfaceStrong"
@@ -160,9 +145,7 @@ const SelectOrderQuestion = ({ step, items, setItems }) => {
                           draggedIndex === index
                             ? "appSurfaceStrong"
                             : "appSurfaceMuted",
-                        borderColor: borderSwitches[index]
-                          ? "green.300"
-                          : "appBorderStrong",
+                        borderColor: "appBorderStrong",
                         boxShadow: interactiveCardShadow,
                       }}
                       style={{
@@ -171,7 +154,14 @@ const SelectOrderQuestion = ({ step, items, setItems }) => {
                         WebkitTouchCallout: "none",
                       }}
                     >
-                      {index + 1 + ". " + item}
+                      <HStack align="baseline" spacing={3} fontSize={{ base: "15px", md: "16px" }} lineHeight="1.5">
+                        <Box as="span" flexShrink={0} color="appTextMuted">
+                          {index + 1}.
+                        </Box>
+                        <Box flex="1" minW={0}>
+                          <AnswerText text={item} />
+                        </Box>
+                      </HStack>
                       {draggedIndex === index && (
                         <Text mt={2} fontSize="sm" color="appTextMuted">
                           (Picked up)

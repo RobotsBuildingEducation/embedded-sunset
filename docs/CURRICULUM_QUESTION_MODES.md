@@ -1,9 +1,8 @@
 # Curriculum question modes
 
-The 149-question course intentionally mixes recognition, reading, construction,
-production, diagnosis, evaluation, improvement, and application. Its authored
-question modes are the same modes learners receive; validation must never
-rewrite the curriculum before counting or checking it.
+The course has 149 playable questions in English and Spanish. The question
+type defines the learning task and answer format. Each task has a game
+interface. The study guide at index 0 introduces the course.
 
 ## Tutorial contract
 
@@ -44,14 +43,14 @@ Current English chapter distribution:
 | ------------------------------ | ----: |
 | Multiple choice                |     8 |
 | Multiple answer                |     8 |
-| Select order                   |     9 |
+| Select order                   |     8 |
 | Code completion                |     8 |
 | Code writing                   |     8 |
 | Terminal practice              |     8 |
 | Short answer                   |     8 |
 | Open response                  |     8 |
 | Code tracing                   |    10 |
-| Fill in the code blanks        |    10 |
+| Fill in the code blanks        |    11 |
 | Parsons problem                |     9 |
 | Match the pairs                |     9 |
 | Find the relevant line         |     9 |
@@ -68,7 +67,7 @@ English/Spanish order and mode parity.
 ## Content contracts
 
 Each question keeps the standard `group`, `title`, `description`, and
-`question.questionText` fields. A single `is...` flag selects its interface.
+`question.questionText` fields. The `is...` flag selects the answer format.
 
 - Exact-response modes store `question.answer`.
 - Parsons problems store `question.lines` and an ordered answer array.
@@ -81,8 +80,9 @@ Each question keeps the standard `group`, `title`, `description`, and
 - Build Your App conversations are frictionless project-progress moments, not
   capstone assessments.
 
-Exact modes compare against a defined answer. Refactoring and project work use
-their success checks as a grading rubric.
+Fixed game pieces have exact checks. The classic editors retain rubric grading
+for independently written solutions. The app builder keeps its existing
+generation and chapter completion flow.
 
 ## Loot alignment
 
@@ -112,3 +112,26 @@ refactoring—instead of repeating a generic interaction-format message.
 Curriculum validation requires one aligned loot entry for all 150 authored
 steps, matching English/Spanish titles and modes, a zero-value study guide,
 visible increases after every question, and the exact chapter endpoints above.
+
+
+## Playing the curriculum
+
+Lessons play in the school by default; **Classic view** shows the plain
+question page. Both use the same course indices, scoring and progress
+handlers. Multiple choice, multiple answer, code completion, relevant line,
+best implementation and code tracing are graded on the device by
+`src/components/CourseActivity/activity.js`; the other modes go to the tutor.
+There is no timer or automatic advance.
+
+The six **Build Your App** checkpoints ask for an app idea and use the app
+builder's **Create app**, **Update app** and **Complete chapter** actions.
+
+Run `npm run validate:curriculum` to check coverage of all 149 levels in
+both languages and `npm test` for the grading and progress regression tests.
+
+All ten authored tracing questions carry a `traceKey`. The classic player shows
+a bilingual walkthrough after the learner predicts an output. Frames in
+`src/components/QuestionModes/traces.js` refer to one-based source lines. Check
+both translations when editing a snippet, especially when JSX spans different
+numbers of lines. The validator checks frame locations, mission order and the
+answer mapping for every graded mission.

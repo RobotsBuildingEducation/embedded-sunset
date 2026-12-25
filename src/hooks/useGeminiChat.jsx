@@ -189,6 +189,7 @@ const useStreamingGeminiChat = (geminiModel) => {
               ...message.meta,
               loading: false,
               chunks,
+              done: true,
             },
           };
         });

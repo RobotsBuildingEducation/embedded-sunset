@@ -19,6 +19,13 @@
         }
       },
       {
+        "source": "/api/passes/**",
+        "function": {
+          "region": "us-central1",
+          "functionId": "invitePasses"
+        }
+      },
+      {
         "source": "**",
         "destination": "/index.html"
       }

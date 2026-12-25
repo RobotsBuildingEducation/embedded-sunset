@@ -1,0 +1,321 @@
+/* Code, everywhere a question shows it. One typeface, one set of colours, and
+   a size that never drops below 13px. When space is short the layout gives
+   way, not the letters: lines are reshaped for the width they have
+   (utility/shapeCode.js) and the page gets longer. */
+
+:root {
+  --code-font: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Monaco, "Cascadia Mono", "Roboto Mono", Consolas, "DejaVu Sans Mono", monospace;
+  --code: 14px;
+  --code-line: 1.6;
+
+  /* On paper, in light mode. */
+  --tk-comment: #5f6b7c;
+  --tk-keyword: #a8186b;
+  --tk-string: #1f7031;
+  --tk-number: #935208;
+  --tk-function: #1261a0;
+  --tk-tag: #b03a14;
+  --tk-attr: #6a45b8;
+  --tk-mark: #566072;
+}
+
+/* In dark mode, and in the code windows, which are dark in both. */
+html[data-theme-mode="dark"],
+.sk-stage.is-dark,
+.code-dark {
+  --tk-comment: #93a1bd;
+  --tk-keyword: #9db0ff;
+  --tk-string: #86efc5;
+  --tk-number: #f8c27a;
+  --tk-function: #7dd3fc;
+  --tk-tag: #ff9f8c;
+  --tk-attr: #c4b5fd;
+  --tk-mark: #a9b8d8;
+}
+
+@media (min-width: 768px) {
+  :root {
+    --code: 15px;
+  }
+}
+
+@media (max-width: 349px) {
+  :root {
+    --code: 13px;
+  }
+}
+
+/* The app sets a font on every p, button, header and div, and the school sets
+   its own. Code keeps its typeface through all of them. No ligatures: a
+   learner has to see the characters to type. */
+.code-face,
+.code-face * {
+  font-family: var(--code-font) !important;
+  font-variant-ligatures: none;
+  font-feature-settings: normal;
+  letter-spacing: 0;
+}
+
+.code-face {
+  font-size: var(--code);
+  font-weight: 400;
+  line-height: var(--code-line);
+  text-align: left;
+  -webkit-text-size-adjust: 100%;
+}
+
+.code-face button {
+  font-weight: inherit !important;
+}
+
+/* The page's Prism themes paint boxes behind operators and colours of their
+   own; these win over them. */
+.code-face.code-face .token.token {
+  background: none;
+  color: inherit;
+  text-shadow: none;
+}
+
+.code-face.code-face .token.token:is(.comment, .prolog, .doctype, .cdata) { color: var(--tk-comment); }
+.code-face.code-face .token.token:is(.keyword, .boolean, .null, .atrule, .important) { color: var(--tk-keyword); }
+.code-face.code-face .token.token:is(.string, .template-string, .regex, .char, .url) { color: var(--tk-string); }
+.code-face.code-face .token.token.attr-value:not(.script) { color: var(--tk-string); }
+.code-face.code-face .token.token:is(.number, .unit, .hexcode) { color: var(--tk-number); }
+.code-face.code-face .token.token:is(.function, .class-name, .maybe-class-name) { color: var(--tk-function); }
+/* `display` in a style sheet, not a key in an object. */
+.code-face.code-face .token.token.property:not(.literal-property) { color: var(--tk-function); }
+.code-face.code-face .token.token.tag { color: var(--tk-tag); }
+.code-face.code-face .token.token.tag :is(.class-name, .maybe-class-name) { color: var(--tk-tag); }
+.code-face.code-face .token.token:is(.attr-name, .selector) { color: var(--tk-attr); }
+.code-face.code-face .token.token:is(.punctuation, .operator, .interpolation-punctuation) { color: var(--tk-mark); }
+/* `{value}` in a tag is code again, and a page's own words are words. */
+.code-face.code-face .token.token:is(.script, .interpolation, .plain-text) { color: var(--tk-text, currentColor); }
+
+/* ------------------------------------------------------------- the rows */
+
+/* Lines arrive already shaped for this width, so a row only wraps here when a
+   single word is wider than the screen. */
+.code-text {
+  display: block;
+  flex: 1 1 0;
+  min-width: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  tab-size: 2;
+}
+
+.code-row {
+  display: block;
+}
+
+.code-ruler {
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+}
+
+.code-ruler i {
+  display: inline-block;
+  font-style: normal;
+  white-space: nowrap;
+}
+
+.code-block {
+  display: block;
+  min-width: 0;
+}
+
+/* ----------------------------------------------------------- the window */
+
+.code-window {
+  --tk-text: #edf2fb;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 16px;
+  background: #161d2e;
+  color: var(--tk-text);
+  box-shadow: 0 10px 26px rgba(15, 23, 42, 0.16);
+}
+
+.code-window-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 14px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+  background: #1e2739;
+  color: #a9b8d8;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.code-window-dots {
+  display: inline-flex;
+  gap: 6px;
+}
+
+.code-window-dots i {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #ff6b6b;
+}
+
+.code-window-dots i:nth-child(2) {
+  background: #ffce65;
+}
+
+.code-window-dots i:nth-child(3) {
+  background: #4ade80;
+}
+
+.code-window-body {
+  padding: 12px 0;
+}
+
+.code-line {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  width: 100%;
+  padding: 0 16px 0 14px;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  transition: background-color 0.15s ease;
+}
+
+.code-line.is-ruler {
+  height: 0;
+  overflow: hidden;
+}
+
+.code-number {
+  flex: none;
+  width: calc(var(--digits, 2) * 1ch);
+  color: #7383a3;
+  text-align: right;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+button.code-line {
+  align-items: center;
+  min-height: 44px;
+  padding-top: 6px;
+  padding-bottom: 6px;
+  cursor: pointer;
+}
+
+button.code-line + button.code-line {
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+button.code-line:hover {
+  background: rgba(255, 255, 255, 0.07);
+}
+
+button.code-line:focus-visible {
+  outline: 2px solid #f687b3;
+  outline-offset: -2px;
+}
+
+.code-line.is-chosen,
+button.code-line.is-chosen:hover {
+  background: rgba(236, 72, 153, 0.26);
+  box-shadow: inset 4px 0 0 #f472b6;
+}
+
+.code-line.is-active {
+  background: rgba(255, 206, 101, 0.18);
+  box-shadow: inset 4px 0 0 #ffce65;
+}
+
+.code-line:is(.is-chosen, .is-active) .code-number {
+  color: #ffe3a3;
+}
+
+@media (max-width: 479px) {
+  .code-line {
+    gap: 10px;
+    padding: 0 10px;
+  }
+
+  .code-window-head {
+    padding: 8px 10px;
+  }
+}
+
+/* ----------------------------------------------------------- the blanks */
+
+/* A row with an input is taller, so the box never touches the lines around it. */
+.code-row:has(.code-blank) {
+  padding: 3px 0;
+}
+
+.code-blank {
+  box-sizing: content-box;
+  max-width: calc(100% - 20px);
+  margin: 0 2px;
+  padding: 2px 7px;
+  border: 1.5px solid #ffce65;
+  border-radius: 7px;
+  background: rgba(255, 206, 101, 0.1);
+  color: #ffe9b5;
+  font-weight: 600;
+  line-height: 1.35;
+  text-align: center;
+  vertical-align: baseline;
+  outline: none;
+}
+
+.code-blank::placeholder {
+  color: rgba(255, 233, 181, 0.55);
+}
+
+.code-blank:focus {
+  background: rgba(255, 206, 101, 0.2);
+  box-shadow: 0 0 0 3px rgba(255, 206, 101, 0.35);
+}
+
+/* The app keeps inputs at 16px so iPhones don't zoom in on them. With a mouse
+   there is no such zoom, and the blank matches the code around it. */
+@media (hover: hover) and (pointer: fine) {
+  .code-face input.code-blank,
+  .code-face input.sk-socket-input,
+  .mock-terminal input {
+    font-size: var(--code) !important;
+  }
+}
+
+/* --------------------------------------- code in notes and conversations */
+
+.code-fence {
+  margin: 12px 0;
+  padding: 14px 16px;
+  border: 1px solid var(--chakra-colors-appBorder);
+  border-radius: 14px;
+  background: var(--chakra-colors-appCodeBg);
+  color: var(--chakra-colors-appCodeColor);
+}
+
+@media (max-width: 479px) {
+  .code-fence {
+    padding: 12px;
+  }
+}
+
+/* ----------------------------------------------------------- the terminal */
+
+.mock-terminal .ReactBash > div > div {
+  margin-bottom: 4px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* A command typed in the app's own text box. */
+.code-input.code-input {
+  font-family: var(--code-font);
+  font-size: 16px;
+  font-variant-ligatures: none;
+}

@@ -147,7 +147,6 @@ export const useSharedNostr = (initialNpub, initialNsec) => {
 
   const connectToNostr = useCallback(
     async (npubRef = null, nsecRef = null) => {
-      const defaultNsec = import.meta.env.VITE_GLOBAL_NOSTR_NSEC;
       const defaultNpub =
         "npub1mgt5c7qh6dm9rg57mrp89rqtzn64958nj5w9g2d2h9dng27hmp0sww7u2v";
 
@@ -158,7 +157,7 @@ export const useSharedNostr = (initialNpub, initialNsec) => {
         nsecRef ||
         (storedNsec !== "nip07" ? storedNsec : null) ||
         nostrPrivKey ||
-        defaultNsec;
+        null;
       const npub =
         npubRef ||
         localStorage.getItem("local_npub") ||

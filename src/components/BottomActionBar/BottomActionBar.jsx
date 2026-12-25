@@ -33,6 +33,8 @@ import { useSurfaceModalStore } from "../../useSurfaceModalStore";
 import { subscribeToTeamInvites } from "../../utility/nosql";
 import { useConversationReviewStore } from "../../useConversationReviewStore";
 import ChapterProgressBar from "../ChapterProgressBar";
+import ProgressRecord from "./ProgressRecord";
+import QuestionText from "../QuestionText/QuestionText.jsx";
 
 const AnimatedEllipsis = () => (
   <Box as="span" display="inline-flex" alignItems="center" ml={1}>
@@ -134,6 +136,7 @@ export const BottomActionBar = ({
   handleModalCheck,
   openSurfaceModal,
   onOpenSettings,
+  onSeeSchool,
   showLearnSparkles = false,
   learnSparkleFloat,
   learnHaloDrift,
@@ -142,7 +145,6 @@ export const BottomActionBar = ({
   soundManager,
   interval = 0,
   handleSelfPacedSettingsSaved,
-  isPostingWithNostr = false,
   isActionBarTourActive = false,
   renderActionBarTour = (child) => child,
   primaryAction = null,
@@ -151,7 +153,10 @@ export const BottomActionBar = ({
   embedded = false,
   showMenu = true,
   submitDisabled = false,
+  answerLabel,
+  compactFeedback = false,
   lockoutExpiresAt,
+  record = null,
 }) => {
   const achievement = useAchievementUnlock();
   const unlock = embedded ? null : achievement.unlock;
@@ -225,7 +230,7 @@ export const BottomActionBar = ({
   const targetFeedbackHeight = unlock ? feedbackHeight || 112 : isSending
     ? feedbackHeight || 54
     : isCorrect
-      ? feedbackHeight || 250
+      ? feedbackHeight || (compactFeedback ? 80 : 250)
       : isFeedbackActive
         ? feedbackHeight || 110
         : 0;
@@ -489,6 +494,8 @@ export const BottomActionBar = ({
         position="relative"
         width={embedded ? "100%" : { base: "100%", sm: "460px", md: "500px" }}
         data-embedded-action-bar={embedded ? "true" : undefined}
+        data-action-bar="true"
+        data-state={unlock ? "unlock" : isSending ? "sending" : isCorrect ? "correct" : isFeedbackActive ? "incorrect" : "idle"}
         data-theme={effectiveColorMode}
         className={isDark ? "chakra-ui-dark" : "chakra-ui-light"}
         bg={currentBg}
@@ -499,23 +506,14 @@ export const BottomActionBar = ({
         boxShadow={currentShadow}
         backdropFilter={isDark ? "blur(16px)" : undefined}
         WebkitBackdropFilter={isDark ? "blur(16px)" : undefined}
-        pl={
+        px={
           isSending
             ? { base: 4, sm: 5 }
             : isCorrect
               ? { base: 4, sm: 5, md: 6 }
               : isFeedbackActive
                 ? { base: 4, sm: 5 }
-                : { base: 3.5, sm: 4.5 }
-        }
-        pr={
-          isSending
-            ? { base: 5, sm: 6.5 }
-            : isCorrect
-              ? { base: 5.5, sm: 7, md: 7.5 }
-              : isFeedbackActive
-                ? { base: 5, sm: 6.5 }
-                : { base: 5.5, sm: 7 }
+                : { base: 3, sm: 3.5 }
         }
         py={
           isSending
@@ -546,6 +544,7 @@ export const BottomActionBar = ({
           onOpenSelfPaced={handleOpenSelfPaced}
           onOpenHelper={handleOpenHelper}
           onOpenPatreon={handleOpenPatreon}
+          onSeeSchool={onSeeSchool}
           userLanguage={userLanguage}
           translation={translation}
           colorMode={effectiveColorMode}
@@ -615,6 +614,7 @@ export const BottomActionBar = ({
                       style={{ width: "100%" }}
                     >
                       <Box pt={1} width="100%">
+              {!compactFeedback && <>
               {/* Row 1: Chapter Badges matching top header */}
               <HStack
                 spacing={2}
@@ -635,6 +635,7 @@ export const BottomActionBar = ({
                     bg={resolveColor("white", "rgba(255, 255, 255, 0.08)")}
                     border="1px solid rgba(102, 133, 255, 0.45)"
                     boxShadow="0 1px 3px rgba(0,0,0,0.04)"
+                    data-bar="badge"
                     tabIndex={0}
                     cursor="help"
                     aria-label={`${tooltips.chapter}: ${chapterMetricLabel || "Tutorial"}`}
@@ -661,6 +662,7 @@ export const BottomActionBar = ({
                       bg={resolveColor("white", "rgba(255, 255, 255, 0.08)")}
                       border="1px solid rgba(246, 173, 85, 0.45)"
                       boxShadow="0 1px 3px rgba(0,0,0,0.04)"
+                      data-bar="badge"
                       tabIndex={0}
                       cursor="help"
                       aria-label={`${tooltips.progress}: ${displayProgress}%`}
@@ -686,6 +688,7 @@ export const BottomActionBar = ({
                       bg={resolveColor("white", "rgba(255, 255, 255, 0.08)")}
                       border="1px solid rgba(252, 129, 129, 0.45)"
                       boxShadow="0 1px 3px rgba(0,0,0,0.04)"
+                      data-bar="badge"
                       tabIndex={0}
                       cursor="help"
                       aria-label={`${tooltips.streak}: ${Math.max(1, streak || 0)}`}
@@ -711,6 +714,7 @@ export const BottomActionBar = ({
                       bg={resolveColor("white", "rgba(255, 255, 255, 0.08)")}
                       border="1px solid rgba(183, 148, 244, 0.5)"
                       boxShadow="0 1px 3px rgba(0,0,0,0.04)"
+                      data-bar="badge"
                       tabIndex={0}
                       cursor="help"
                       aria-label={`${tooltips.goals}: ${String(goalCount) || "0"}`}
@@ -729,15 +733,22 @@ export const BottomActionBar = ({
                 </HStack>
               </HStack>
 
-              {/* Row 2: Chapter Progress Bar - Golden Bar Style */}
-              <Box width="100%" px={{ base: 1, sm: 2 }} mb={3}>
+              </>}
+              {/* Row 2: Chapter Progress Bar - Golden Bar Style. A host that
+                  passes a record shows the transition's bars below instead. */}
+              {!record && <Box width="100%" px={{ base: 1, sm: 2 }} mb={3}>
                 <ChapterProgressBar
                   value={displayProgress}
                   label={tooltips.progress}
                 />
-              </Box>
+              </Box>}
 
-              {/* Row 3: Proactive learning style speech bubble and voice orb */}
+              {compactFeedback ? (
+                <Text color={successText} fontWeight="bold" fontSize="sm" px={2} lineHeight="1.35">
+                  ✓ <QuestionText text={feedback} />
+                </Text>
+              ) : (
+              <>
               <Box width="100%" px={{ base: 1, sm: 2 }} mb={2}>
                 <Box
                   px={{ base: 3.5, sm: 4 }}
@@ -747,6 +758,7 @@ export const BottomActionBar = ({
                   background="appSurface"
                   border="1px solid var(--chakra-colors-appBorderStrong)"
                   boxShadow="0 1px 3px rgba(0, 0, 0, 0.05)"
+                  data-bar="bubble"
                   textAlign="left"
                   width="100%"
                 >
@@ -757,10 +769,9 @@ export const BottomActionBar = ({
                     lineHeight="1.4"
                     wordBreak="break-word"
                   >
-                    {feedback ||
-                      (userLanguage?.startsWith("es")
-                        ? "¡Correcto!"
-                        : "Correct!")}
+                    <QuestionText
+                      text={feedback || (userLanguage?.startsWith("es") ? "¡Correcto!" : "Correct!")}
+                    />
                   </Text>
                 </Box>
                 <Box mt="4px" pl={1} display="flex" justifyContent="flex-start">
@@ -773,6 +784,10 @@ export const BottomActionBar = ({
                   />
                 </Box>
               </Box>
+              {record && (
+                <ProgressRecord record={record} userLanguage={userLanguage} translation={translation} />
+              )}
+              </>)}
               </Box>
             </motion.div>
           ) : isFeedbackActive && !isCorrect ? (
@@ -806,7 +821,9 @@ export const BottomActionBar = ({
                     textAlign="center"
                     wordBreak="break-word"
                   >
-                    {feedback || (userLanguage?.startsWith("es") ? "Intenta de nuevo" : "Try again")}
+                    <QuestionText
+                      text={feedback || (userLanguage?.startsWith("es") ? "Intenta de nuevo" : "Try again")}
+                    />
                   </Text>
                 </VStack>
 
@@ -844,6 +861,7 @@ export const BottomActionBar = ({
           {/* 9-Dot Menu Button applying theme */}
           {showMenu && <IconButton
             aria-label="Open menu"
+            data-bar="icon"
             icon={<NineDotIcon />}
             variant="ghost"
             boxSize={{ base: "44px", sm: "48px" }}
@@ -863,6 +881,7 @@ export const BottomActionBar = ({
           {unlock ? (
             <Button
               key="achievement-continue"
+              data-bar="next"
               flex="1"
               height={{ base: "44px", sm: "48px" }}
               borderRadius="12px"
@@ -878,6 +897,7 @@ export const BottomActionBar = ({
             </Button>
           ) : primaryAction ? (
             <Button
+              data-bar="primary"
               flex="1"
               height={{ base: "44px", sm: "48px" }}
               borderRadius="12px"
@@ -900,6 +920,7 @@ export const BottomActionBar = ({
             </Button>
           ) : isCorrect ? (
             <Button
+              data-bar="next"
               flex="1"
               height={{ base: "44px", sm: "48px" }}
               borderRadius="12px"
@@ -928,7 +949,7 @@ export const BottomActionBar = ({
                   soundManager?.play?.("next");
                 })
               }
-              disabled={isPostingWithNostr || isActionBarTourActive}
+              disabled={isActionBarTourActive}
             >
               {translation[userLanguage]?.["app.button.nextQuestion"] || "Next question"} →
             </Button>
@@ -978,6 +999,7 @@ export const BottomActionBar = ({
                   aria-label={
                     translation[userLanguage]?.["app.button.learn"] || "Learn"
                   }
+                  data-bar="icon"
                   icon={<IoChatbubblesOutline fontSize="22px" />}
                   variant="ghost"
                   boxSize={{ base: "44px", sm: "48px" }}
@@ -999,6 +1021,7 @@ export const BottomActionBar = ({
               {/* Primary Button: Answer / Next (for Question 0) / Chapter Review actions */}
               {isQuestionZero ? (
                 <Button
+                  data-bar="next"
                   flex="1"
                   height={{ base: "44px", sm: "48px" }}
                   borderRadius="12px"
@@ -1015,12 +1038,13 @@ export const BottomActionBar = ({
                   }}
                   onPointerDown={handleNextQuestionButtonPress}
                   onClick={handleNextQuestionButtonPress}
-                  disabled={isPostingWithNostr || isActionBarTourActive}
+                  disabled={isActionBarTourActive}
                 >
                   {translation[userLanguage]?.["app.button.nextQuestion"] || "Next question"} →
                 </Button>
               ) : step?.isConversationReview ? (
                 <Button
+                  data-bar="primary"
                   flex="1"
                   height={{ base: "44px", sm: "48px" }}
                   borderRadius="12px"
@@ -1039,7 +1063,6 @@ export const BottomActionBar = ({
                   isDisabled={
                     isConversationReviewDisabled ||
                     isLockout ||
-                    isPostingWithNostr ||
                     isActionBarTourActive
                   }
                   onClick={() => {
@@ -1077,6 +1100,7 @@ export const BottomActionBar = ({
                 </Button>
               ) : (
                 <Button
+                  data-bar="primary"
                   flex="1"
                   height={{ base: "44px", sm: "48px" }}
                   borderRadius="12px"
@@ -1092,7 +1116,7 @@ export const BottomActionBar = ({
                     boxShadow: primaryButtonActiveShadow,
                   }}
                   isLoading={isSending}
-                  isDisabled={submitDisabled || isLockout || isPostingWithNostr || isActionBarTourActive}
+                  isDisabled={submitDisabled || isLockout || isActionBarTourActive}
                   onClick={() => {
                     triggerHaptic();
                     soundManager?.resume?.();
@@ -1100,7 +1124,7 @@ export const BottomActionBar = ({
                     handleAnswerClick?.();
                   }}
                 >
-                  {translation[userLanguage]?.["app.button.answer"] || "Answer"}
+                  {answerLabel || translation[userLanguage]?.["app.button.answer"] || "Answer"}
                 </Button>
               )}
             </>

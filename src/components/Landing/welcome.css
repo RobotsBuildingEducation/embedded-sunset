@@ -1,0 +1,625 @@
+/* Match the school's inked controls without locking the page like a lesson. */
+.lp-school {
+  --lp-font: "Rubik", system-ui, sans-serif;
+  --lp-ink: #24213d;
+  --lp-text: var(--lp-ink);
+  --lp-muted: #494864;
+  --lp-line: #2d2943;
+  --lp-shadow: #2d2943;
+  --lp-paper: #fffbef;
+  --lp-surface: #fffef9;
+  --lp-blue: #e3f6fe;
+  --lp-accent: #3b52ba;
+  --lp-yellow: #ffda4e;
+  --lp-grid: #6584bf17;
+  --lp-sky: #71d0fc;
+  --lp-edge: 2px solid var(--lp-line);
+  --lp-lift: 4px 5px 0 var(--lp-shadow);
+  background-color: var(--lp-paper);
+  color: var(--lp-text);
+  text-align: left;
+  font: 400 16px/1.55 var(--lp-font);
+}
+html[data-theme-mode="dark"] .lp-school {
+  --lp-text: #fcf9ff;
+  --lp-muted: #c7d7f3;
+  --lp-line: #567099;
+  --lp-shadow: #061129;
+  --lp-paper: #0e2140;
+  --lp-surface: #162f56;
+  --lp-blue: #10294d;
+  --lp-accent: #94d9ff;
+  --lp-grid: #87bbef12;
+  --lp-sky: #080931;
+}
+.lp-school :is(div, p, button, a, header, input, h1, h2, h3) {
+  font-family: inherit;
+}
+.lp-school :is(button, a, input):focus-visible {
+  outline: 3px solid var(--lp-accent);
+  outline-offset: 4px;
+}
+.lp-school :is(button, a) {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+.lp-school section[id] {
+  scroll-margin-top: 72px;
+}
+.lp-school .lp-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 0 18px;
+  min-height: 44px;
+  line-height: 1.2;
+  font-weight: 650 !important;
+  font-size: 16px;
+  border: 2px solid var(--lp-ink);
+  background: #fffdf4;
+  color: var(--lp-ink);
+  box-shadow:
+    inset 0 -3px #eadfca,
+    0 3px var(--lp-ink);
+  border-radius: 15px;
+  transition:
+    transform 140ms,
+    filter 140ms;
+  cursor: pointer;
+}
+.lp-school .lp-primary {
+  background: var(--lp-yellow);
+  box-shadow:
+    inset 0 -5px #efa828,
+    inset 0 3px #ffe987,
+    0 3px var(--lp-ink);
+}
+.lp-button svg {
+  flex: none;
+  width: 1.15em;
+  height: 1.15em;
+  stroke-width: 2.5;
+}
+.lp-language svg,
+.lp-button svg[fill="currentColor"] {
+  stroke: none;
+  stroke-width: 0;
+}
+.lp-school .lp-button:hover:not(:disabled) {
+  transform: translateY(-2px);
+  filter: brightness(1.04);
+}
+.lp-school .lp-button:active:not(:disabled) {
+  transform: translateY(3px);
+  box-shadow: inset 0 -2px #0002;
+}
+.lp-school .lp-button:disabled {
+  cursor: not-allowed;
+  filter: grayscale(0.65);
+  opacity: 0.64;
+}
+
+/* Navigation floats in the clear sky and becomes a toolbar when scrolling. */
+.lp-header {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 100;
+  border-bottom: 2px solid transparent;
+  transition:
+    background-color 0.2s,
+    border-color 0.2s;
+}
+.lp-header.is-scrolled {
+  background: var(--lp-surface);
+  border-color: var(--lp-line);
+}
+.lp-nav,
+.lp-brand,
+.lp-controls,
+.lp-actions {
+  display: flex;
+  align-items: center;
+}
+.lp-nav {
+  justify-content: space-between;
+  gap: 16px;
+  width: 90%;
+  margin: auto;
+  min-height: clamp(84px, 7.3vw, 96px);
+  padding-top: max(12px, env(safe-area-inset-top));
+  padding-bottom: 12px;
+}
+.lp-brand {
+  color: inherit;
+  gap: 11px;
+  padding: 6px 14px 6px 8px;
+  border: 2px solid transparent;
+  border-radius: 16px;
+  font-size: clamp(18px, 1.45vw, 24px);
+  font-weight: 820;
+  line-height: 1.03;
+  letter-spacing: -0.045em;
+}
+.lp-brand-name {
+  display: flex;
+  flex-direction: column;
+}
+.lp-brand-name > span {
+  white-space: nowrap;
+}
+.lp-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  pointer-events: none;
+}
+.lp-controls {
+  gap: 10px;
+}
+.lp-controls .lp-button {
+  white-space: nowrap;
+  flex-shrink: 0;
+  min-height: 42px;
+  padding: 8px 15px;
+  font-size: 15px;
+}
+.lp-controls .lp-language {
+  gap: 6px;
+  padding-inline: 12px;
+}
+.lp-controls .lp-theme {
+  width: 42px;
+  padding: 0;
+}
+.lp-login svg {
+  transform: rotate(-10deg);
+}
+
+
+/* The hero is the school itself: the crew builds it live behind the
+   classic sign-in card. The sky matches the scene's, so the brief fade
+   between jobs reads as a cut, not a flash. */
+.lp-school {
+  --lp-scene: #ade8fa;
+}
+html[data-theme-mode="dark"] .lp-school {
+  --lp-scene: #18294f;
+}
+.lp-hero {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  min-height: clamp(640px, 100svh, 1000px);
+  padding: clamp(96px, 9vw, 124px) 0 48px;
+  overflow: hidden;
+  border-bottom: 3px solid var(--lp-ink);
+}
+/* Over the live scene the brand sits on a paper chip, like the
+   school's own HUD; once scrolled the header becomes a toolbar. */
+.lp-header:not(.is-scrolled) .lp-brand {
+  background: var(--lp-surface);
+  border-color: var(--lp-line);
+  box-shadow: 0 3px var(--lp-ink);
+}
+.lp-scene-sky {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--lp-scene);
+}
+/* Fade through the underpainting between jobs. */
+.lp-scene-sky:has(.is-painted) {
+  background: linear-gradient(#494480, #744669 48%, #bc7046);
+}
+html[data-theme-mode="dark"] .lp-scene-sky:has(.is-painted) {
+  background: linear-gradient(#141839, #24214d 48%, #442447);
+}
+.lp-scene {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 420ms ease;
+  pointer-events: none;
+}
+.lp-scene.is-on {
+  opacity: 1;
+}
+.lp-scene canvas {
+  display: block;
+}
+.lp-join {
+  width: min(468px, 42vw);
+  margin-left: max(5vw, 24px);
+  padding: 30px clamp(22px, 2.4vw, 34px) 24px;
+  text-align: center;
+  background: var(--lp-surface);
+  border: var(--lp-edge);
+  border-radius: 28px;
+  box-shadow: var(--lp-lift);
+}
+.lp-join h1 {
+  font-size: clamp(2.3rem, 3.9vw, 3.6rem);
+  font-weight: 820;
+  line-height: 1.05;
+  letter-spacing: -0.04em;
+}
+.lp-join h1 span {
+  display: block;
+  color: var(--lp-yellow);
+  -webkit-text-stroke: 0.075em var(--lp-ink);
+  paint-order: stroke fill;
+  text-shadow: 0 0.07em var(--lp-ink);
+}
+.lp-school:lang(es) .lp-join h1 {
+  font-size: clamp(2rem, 3.3vw, 3.1rem);
+}
+.lp-join-intro {
+  margin: 14px auto 0;
+  max-width: 38ch;
+  color: var(--lp-muted);
+  font-size: 16px;
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+.lp-join form {
+  display: grid;
+  gap: 10px;
+  margin-top: 22px;
+}
+.lp-join label {
+  font-weight: 650;
+  font-size: 15px;
+}
+.lp-join input {
+  width: 100%;
+  min-height: 48px;
+  padding: 0 14px;
+  border-radius: 14px;
+  background: var(--lp-paper);
+  border: var(--lp-edge);
+  color: var(--lp-text);
+  font-size: 16px;
+  text-align: center;
+}
+.lp-join input::placeholder {
+  color: var(--lp-muted);
+  opacity: 0.8;
+}
+.lp-join .lp-button {
+  width: 100%;
+  min-height: 50px;
+}
+.lp-or {
+  margin: 10px 0;
+  font-size: 13px;
+  color: var(--lp-muted);
+}
+.lp-join .lp-signin svg {
+  transform: rotate(-10deg);
+}
+.lp-join .lp-form-error {
+  text-align: left;
+  margin-top: 0;
+}
+/* A friend's invite code, folded away under every sign-up form. */
+.lp-school .lp-invite-line {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 44px;
+  margin-top: 12px;
+  border-radius: 14px;
+  font-size: 15px;
+  font-weight: 650 !important;
+}
+.lp-school .lp-start-form .lp-invite-line {
+  justify-content: flex-start;
+  margin-top: 4px;
+}
+.lp-invite-line svg {
+  flex: none;
+  width: 1.15em;
+  height: 1.15em;
+}
+.lp-invite-line svg:last-child:not(:first-child) {
+  transition: transform 0.2s;
+}
+.lp-invite-line[aria-expanded="true"] svg:last-child {
+  transform: rotate(180deg);
+}
+.lp-school .lp-invite form {
+  display: grid;
+  gap: 10px;
+  margin-top: 4px;
+  scroll-margin-bottom: 36px;
+}
+.lp-school .lp-invite label {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 650;
+}
+.lp-school .lp-invite input {
+  width: 100%;
+  min-height: 48px;
+  margin: 0;
+  padding: 0 14px;
+  border-radius: 14px;
+  background: var(--lp-paper);
+  border: var(--lp-edge);
+  color: var(--lp-text);
+  font-size: 16px;
+}
+.lp-school .lp-invite input::placeholder {
+  color: var(--lp-muted);
+  opacity: 0.8;
+}
+.lp-school .lp-invite form .lp-button {
+  width: 100%;
+  min-height: 50px;
+  margin: 0;
+}
+.lp-invite .lp-form-error {
+  margin-top: 0;
+  text-align: left;
+}
+/* The code went through: a green box, so nobody wonders if it worked. */
+.lp-school .lp-invite-added {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 50px;
+  margin-top: 14px;
+  padding: 8px 14px;
+  border: var(--lp-edge);
+  border-radius: 14px;
+  background: color-mix(in srgb, #2fbf71 34%, var(--lp-surface));
+  color: var(--lp-text);
+  font-size: 16px;
+  font-weight: 700;
+}
+.lp-invite-added svg {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  padding: 4px;
+  border-radius: 50%;
+  background: #1b7f4d;
+  color: #fff;
+  stroke-width: 4;
+}
+html[data-theme-mode="dark"] .lp-invite-added svg {
+  background: #5fe09b;
+  color: #0e2140;
+}
+.lp-switch {
+  display: inline-flex;
+  margin-top: 18px;
+  padding: 3px;
+  gap: 3px;
+  border: var(--lp-edge);
+  border-radius: 13px;
+  background: var(--lp-paper);
+}
+.lp-switch button {
+  background: none;
+  border: 0;
+  min-height: 34px;
+  padding: 0 14px;
+  border-radius: 9px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--lp-muted);
+  cursor: pointer;
+}
+.lp-switch button[aria-pressed="true"] {
+  background: var(--lp-ink);
+  color: var(--lp-paper);
+  cursor: default;
+}
+html[data-theme-mode="dark"] .lp-switch button[aria-pressed="true"] {
+  background: var(--lp-accent);
+  color: #0e2140;
+}
+
+/* Native dialogs keep the rest of the page inert and restore focus on exit. */
+html:has(.lp-dialog:modal) {
+  overflow: hidden;
+}
+.lp-dialog {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  border: 0;
+  padding: 0;
+  color: var(--lp-text);
+  background: var(--lp-surface);
+  font: 400 16px/1.5 var(--lp-font);
+}
+.lp-dialog::backdrop {
+  background: #17163380;
+  backdrop-filter: blur(4px);
+}
+.lp-dialog {
+  text-align: center;
+  width: min(430px, calc(100% - 32px));
+  max-height: calc(100dvh - 36px);
+  padding: 28px clamp(18px, 5vw, 36px) 34px;
+  border: var(--lp-edge);
+  border-radius: 28px;
+  box-shadow: var(--lp-lift);
+}
+.lp-school .lp-close {
+  position: absolute;
+  top: 13px;
+  right: 13px;
+  padding: 0;
+  min-height: 37px;
+  width: 38px;
+  border-radius: 13px;
+  z-index: 12;
+}
+.lp-dialog .lp-mark {
+  width: 80px;
+  margin: auto;
+}
+.lp-dialog h2 {
+  font-size: 30px;
+  font-weight: 750;
+  margin: 8px 0;
+  letter-spacing: -0.035em;
+}
+.lp-dialog form {
+  margin: 22px 0 0;
+  text-align: left;
+}
+.lp-dialog label {
+  font-size: 15px;
+  font-weight: 600;
+}
+.lp-dialog input {
+  width: 100%;
+  padding: 13px;
+  border-radius: 14px;
+  margin-top: 6px;
+  background: var(--lp-paper);
+  border: var(--lp-edge);
+  color: var(--lp-text);
+}
+.lp-dialog .lp-button:not(.lp-close) {
+  margin-top: 20px;
+  width: 100%;
+  min-height: 52px;
+}
+.lp-dialog .lp-returning {
+  margin-top: 24px;
+  font-size: 14px;
+}
+.lp-dialog .lp-returning button {
+  color: var(--lp-accent);
+  font-weight: 600 !important;
+  text-decoration: underline;
+}
+.lp-form-error {
+  color: var(--chakra-colors-red-600);
+  font-size: 14px;
+  margin-top: 10px;
+  overflow-wrap: anywhere;
+}
+html[data-theme-mode="dark"] .lp-form-error {
+  color: #ffadbd;
+}
+
+@media (max-width: 1100px) {
+  .lp-nav {
+    width: 93%;
+  }
+  .lp-controls {
+    gap: 8px;
+  }
+}
+/* Phones and tablets: the scene is a window at the top, the card below. */
+@media (max-width: 899px) {
+  .lp-hero {
+    display: block;
+    min-height: 0;
+    padding: 0 0 28px;
+    background: var(--lp-paper);
+  }
+  .lp-scene-sky {
+    position: relative;
+    inset: auto;
+    z-index: 0;
+    height: min(60svh, 520px);
+  }
+  .lp-join {
+    position: relative;
+    width: auto;
+    max-width: 520px;
+    margin: -64px auto 0;
+    margin-inline: max(12px, calc((100% - 520px) / 2));
+  }
+}
+@media (max-width: 760px) {
+  .lp-nav,
+  .is-scrolled .lp-nav {
+    min-height: 64px;
+    padding-top: max(10px, env(safe-area-inset-top));
+    padding-bottom: 10px;
+  }
+  .lp-brand {
+    padding: 5px 10px 5px 6px;
+  }
+  .lp-controls {
+    gap: 6px;
+  }
+  .lp-controls .lp-button {
+    min-height: 36px;
+    padding: 6px 11px;
+    font-size: 13px;
+    border-radius: 12px;
+    gap: 5px;
+  }
+  .lp-controls .lp-theme {
+    width: 36px;
+    padding: 0;
+  }
+  .lp-controls .lp-login svg {
+    display: none;
+  }
+}
+@media (max-width: 540px) {
+  .lp-nav {
+    width: calc(100% - 24px);
+    gap: 6px;
+  }
+  .lp-brand {
+    font-size: clamp(13px, 3.6vw, 17px);
+    gap: 6px;
+  }
+  .lp-brand .lp-mark {
+    width: 36px;
+  }
+  .lp-controls {
+    gap: 5px;
+  }
+  .lp-controls .lp-button {
+    font-size: 12px;
+    min-height: 34px;
+    padding: 5px 10px;
+    border-radius: 11px;
+  }
+  .lp-controls .lp-language {
+    padding-inline: 8px;
+    gap: 4px;
+  }
+  .lp-controls .lp-theme {
+    width: 34px;
+    padding: 0;
+  }
+  .lp-join {
+    padding: 24px 18px 20px;
+  }
+}
+@media (max-width: 400px) {
+  .lp-controls .lp-button {
+    font-size: 11.5px;
+    padding: 5px 8px;
+  }
+  .lp-controls .lp-language svg {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lp-school .lp-button,
+  .lp-header,
+  .lp-scene {
+    transition: none;
+  }
+}

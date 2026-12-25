@@ -1,3 +1,6 @@
+import { activityKind, checkActivity, ready, matchChoices } from "../src/components/CourseActivity/activity.js";
+import { walkthrough } from "../src/components/QuestionModes/traces.js";
+import { codeWidth, shapeCode } from "../src/utility/shapeCode.js";
 import fs from "node:fs";
 import parser from "@babel/parser";
 import {
@@ -63,10 +66,10 @@ const EXPECTED_TYPE_COUNTS = {
   multipleChoice: 8,
   multipleAnswer: 8,
   matchPairs: 9,
-  selectOrder: 9,
+  selectOrder: 8,
   relevantLine: 9,
   codeTracing: 10,
-  fillCodeBlanks: 10,
+  fillCodeBlanks: 11,
   codeCompletion: 8,
   parsons: 9,
   shortAnswer: 8,
@@ -102,12 +105,16 @@ const validateQuestion = (step, index, locale) => {
   if (["multipleChoice", "codeCompletion", "bestImplementation"].includes(type)) {
     assert(isStringArray(question.options, 3), `${label}: needs at least 3 options`);
     assert(question.options.includes(question.answer), `${label}: answer must exactly match an option`);
+    // The code on the board may show several options, but never the answer alone.
+    const shown = question.options.filter((option) => String(question.code ?? "").includes(option));
+    assert(!(shown.length === 1 && shown[0] === question.answer), `${label}: the code already shows the answer`);
   } else if (type === "multipleAnswer") {
     assert(isStringArray(question.options, 3), `${label}: needs at least 3 options`);
     assert(isStringArray(question.answer), `${label}: needs answer options`);
     assert(question.answer.every((answer) => question.options.includes(answer)), `${label}: every answer must match an option`);
   } else if (type === "selectOrder") {
     assert(isStringArray(question.options, 2), `${label}: needs order options`);
+    assert(!question.options.some(item => /^\d+\.\s/.test(item)), `${label}: remove position hints`);
     assert(isStringArray(question.answer, 2), `${label}: needs an ordered answer`);
     assert([...question.options].sort().join("\u0000") === [...question.answer].sort().join("\u0000"), `${label}: ordered answer must contain every option exactly once`);
   } else if (type === "shortAnswer") {
@@ -261,7 +268,7 @@ const expectedPreviewTitlesByChapter = {
       "Assembling a Semantic HTML Card",
       "The CSS Box Model Layers",
       "Flexbox Navbar Alignment",
-      "Code Writing: Controlled Search Input",
+      "Code Writing: Controlled Range Input",
       "Ternary Conditional Rendering",
       "Best Implementation: Conditional Tab Switching",
       "Building Flexbox Card Layout",
@@ -286,9 +293,50 @@ const expectedPreviewTitlesByChapter = {
 };
 
 Object.entries(curricula).forEach(([locale, course]) => {
+  const labs = course.filter(activityKind);
+  assert(labs.length === 35, `${locale}: expected 35 interactive activities`);
+  for (const step of course) {
+    const q = step.question;
+    if (step.mission || !(activityKind(step) || step.isMultipleChoice || step.isMultipleAnswerChoice ||
+      step.isCodeCompletion || step.isBestImplementation || step.isCodeTracing || step.isRelevantLine)) continue;
+    const value = step.isRelevantLine ? [q.answer].flat() : q.answer;
+    assert(checkActivity(step, value) && !ready(step, null), `${locale}: bad answer mapping for ${step.title}`);
+    if (step.isSelectOrder || step.isParsonsProblem) {
+      const pool = q.lines || q.options;
+      assert(new Set(pool).size === pool.length && pool.every(item => value.includes(item)) &&
+        !checkActivity(step, [...value].reverse()), `${locale}: invalid sequence pool for ${step.title}`);
+    }
+    if (step.isMatchPairs) {
+      assert(q.pairs.every(({left}) => matchChoices(q).includes(value[left])) &&
+        new Set(Object.values(value)).size === q.pairs.length, `${locale}: unreachable match for ${step.title}`);
+    }
+  }
+  // Code is written in the shape it should be read in: one statement per line,
+  // in lines the lesson board can hold, that still fit once shaped for a phone.
+  course.forEach((step, index) => {
+    const q = step.question || {};
+    const snippets = [q.code, q.starterCode, q.template, ...(q.lines || []), ...(step.isCodeCompletion || step.isBestImplementation ? q.options : [])];
+    snippets.filter(Boolean).forEach(code => {
+      const blanks = code === q.template;
+      const shown = blanks ? code.replace(/\{\{[^}]+\}\}/g, "_______") : code;
+      const label = `${locale}: step ${index} (${step.title})`;
+      assert(codeWidth(shown) <= (code === q.starterCode ? 54 : 64), `${label} has a line of code over ${codeWidth(shown)} characters; break it`);
+      assert(!/\{ [^{}\n]*;[^{}\n]*\}/.test(shown) && !/;[ \t]+[a-z]/.test(shown.replace(/for \([^)]*\)/g, "")), `${label} has two statements on one line`);
+      const rows = shapeCode(code, 34, { blanks }).flat();
+      assert(rows.every(row => row.replace(blanks ? /\{\{[^}]+\}\}/g : /$^/, "_______").length <= 34), `${label} has code that cannot fit a phone`);
+    });
+  });
+  const traces = course.filter(step => step.isCodeTracing);
+  assert(new Set(traces.map(step => step.traceKey)).size === traces.length, `${locale}: duplicate trace key`);
+  for (const step of traces) {
+    const frames = walkthrough(step.traceKey, locale === "es");
+    assert(frames?.length && frames.every(({line, watch, note}) =>
+      step.question.code.split("\n")[line - 1]?.trim() && watch && note
+    ), `${locale}: invalid trace for ${step.title}`);
+  }
   ["tutorial", 1, 2, 3].forEach((chapterNum) => {
     const previews = course.filter(
-      (step) => String(step.group) === String(chapterNum) && step.showPreview,
+      (step) => String(step.group) === String(chapterNum) && (step.showPreview || step.mission || ["add", "counter"].includes(step.traceKey)),
     );
     const actualTitles = previews.map((step) => step.title).sort();
     const expectedTitles = [...expectedPreviewTitlesByChapter[chapterNum][locale]].sort();
@@ -330,6 +378,7 @@ courseLoot.forEach((entry, index) => {
   const spanishStep = curricula.es[index];
   const group = String(englishStep.group);
   const type = getQuestionType(englishStep);
+  assert(englishStep.lab === spanishStep.lab, `locale parity: lab mismatch at step ${index}`);
   const label = `loot entry ${index} (${group}/${type})`;
 
   assert(entry.stepIndex === index, `${label}: stored step index is misaligned`);

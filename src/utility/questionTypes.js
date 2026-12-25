@@ -71,14 +71,21 @@ export const getQuestionType = (step) => {
 export const isNewQuestionType = (step) =>
   NEW_QUESTION_FLAGS.some((flag) => Boolean(step?.[flag]));
 
+// Unlike reorder puzzles, a list of choices may legitimately retain its order.
+export function shuffleChoices(options) {
+  const copy = [...options];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
 export const scrambleArray = (arr) => {
   if (!Array.isArray(arr) || arr.length <= 1) return [...(arr || [])];
-  let shuffled = [...arr];
+  let shuffled;
   for (let attempt = 0; attempt < 10; attempt++) {
-    for (let i = shuffled.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
-    }
+    shuffled = shuffleChoices(arr);
     const isDifferent = shuffled.some((item, idx) => item !== arr[idx]);
     if (isDifferent) return shuffled;
   }

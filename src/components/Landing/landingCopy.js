@@ -1,22 +1,42 @@
 const copy = {
   en: {
-    practiceTitle: "Work through the code.",
-    practiceIntro:
-      "Trace what a program does. Fix what’s broken. Write your own answers. Each question gives you something specific to figure out.",
-    practiceSteps: [
+    nav: "Main navigation",
+    howToPlay: "How to play",
+    map: "Course map",
+    faq: "FAQ",
+    light: "Switch to day",
+    dark: "Switch to night",
+    changeLanguage: "Cambiar a español",
+    login: "Sign in",
+    title: "Learn to code.",
+    titleAccent: "Build a school.",
+    intro:
+      "Join Sprout and the robot crew. Every coding puzzle you solve adds a piece to your school.",
+    start: "Start for free",
+    demo: "Play demo",
+    close: "Close",
+    welcome: "Welcome back!",
+    check: "Check answer",
+    note: "Paver counts tiles by adding one at a time. With numbers, `7 + 1` gives us `8`. But `'7'` is text, so `'7' + 1` gives us `'71'`!",
+    hint: "Look for a number without quotes. Quotes turn it into text.",
+    correct: "You got it! Paver can lay 42 tiles.",
+    playSteps: [
       [
-        "Try it yourself",
-        "Work with code from the start, with exercises that build on each other.",
+        "Solve a coding puzzle",
+        "Read a few lines of JavaScript, fix a bug or write your own code. Ask the tutor for a hint whenever you need one.",
       ],
       [
-        "Get help on the question",
-        "Ask the tutor for an explanation, then use it to work through your answer.",
+        "Put the crew to work",
+        "Each correct answer sends a robot to work. Watch Paver lay tiles and Helo lift beams into place.",
       ],
       [
-        "Keep making progress",
-        "Get feedback, revisit a concept, and move on when you understand it.",
+        "Open your school",
+        "Build the workshop, wire up the classrooms and cut the ribbon for your first class.",
       ],
     ],
+    practiceTitle: "Try a coding puzzle",
+    practiceIntro:
+      "Predict what a loop will print or fix a bug in an age check. These two practice questions won’t affect your course progress.",
     demoLabel: "A QUESTION FROM THE COURSE",
     trace: "Read the code",
     debug: "Fix a bug",
@@ -25,16 +45,25 @@ const copy = {
       "People aged 21 or older should be allowed in. Which condition fixes the bug?",
     learn: "Learn",
     submit: "Submit",
-    gradingError: "We couldn’t check your answer. Please try submitting again.",
+    traceFeedback: {
+      success:
+        "Exactly! The count doubles three times, going from 1 to 2 to 4 to 8.",
+      hint: "Start at 1 and double it once for each value of i. The first pass starts at 0.",
+    },
+    debugFeedback: {
+      success:
+        "That works! The new condition lets people in on their 21st birthday and every day after.",
+      hint: "Test each option with 20, 21 and 22. Which one admits both 21 and 22?",
+    },
     demoMetrics: {
       chapter: "Course preview",
       progress: "Progress through the two sample questions",
       streak: "Correct answers in this preview",
       goals: "Completed both sample questions",
     },
-    courseTitle: "From the basics to building apps.",
+    courseTitle: "Course map",
     courseIntro:
-      "Start with the fundamentals, then put them to work in interfaces, databases, and your own project. Open a chapter to see the exercises.",
+      "Meet the crew for each part of the school. Open a chapter to see what you’ll learn and the questions you’ll answer.",
     questions: "exercises",
     allExercises: "See every exercise",
     fewerExercises: "Show fewer",
@@ -109,25 +138,38 @@ const copy = {
     },
     retrySave: "Try again",
     whyTitle: "Why learn here?",
-    communityTitle: "Create Scholarships With Learning",
+    benefits: [
+      [
+        "Help when you get stuck",
+        "Ask the tutor about the line that’s giving you trouble. Sprout can also leave a note on the board before you try a new puzzle.",
+      ],
+      [
+        "A team to learn with",
+        "Invite friends to a learning team. Follow each other’s progress and share what you’ve built.",
+      ],
+      [
+        "Room for your own ideas",
+        "Pick an app you’d like to make. As you learn new skills, try them in your project and see what changes.",
+      ],
+    ],
+    communityTitle: "Help fund scholarships",
     bitcoinGraphicLabel: "Bitcoin supporting education",
     communityIntro:
       "Robots Building Education connects coding practice with support for education. With an optional funded Bitcoin wallet, answering questions can send small contributions to a recipient you choose.",
-    communityTeam:
-      "You can also form a learning team, follow each other’s progress, and share course updates with the community.",
+    walletNote: "You can finish the entire course without setting up a wallet.",
     answered: "questions answered together",
     countLoading: "Loading count…",
     countUnavailable: "Count currently unavailable",
     scholarships: "scholarships created",
     communityGoal: "Community question goal",
-    faqTitle: "Frequently Asked",
+    faqTitle: "Frequently asked questions",
     faqs: [
       [
         "Do I need to know how to code?",
         "No. The tutorial introduces the tools and exercise formats, and the first chapter starts with programming basics. You can ask for explanations as you go.",
       ],
       [
-        "Why learn this if intelligence can write code?",
+        "Why learn to code if AI can do it?",
         "You still need to understand what the code does, spot mistakes, and decide what to change. The course gives you practice with those decisions, so you can work more effectively with coding agents.",
       ],
       [
@@ -140,16 +182,17 @@ const copy = {
       ],
       [
         "How do I sign back in?",
-        "Your account uses a key instead of a password. Save the secret key provided during setup somewhere private. Use “Sign In With Key” when you come back; your username alone won’t sign you in.",
+        "Your account uses a key instead of a password. Save the secret key provided during setup somewhere private. Use “Sign In With Key” when you come back. Your username alone won’t sign you in.",
       ],
       [
         "Do I need Bitcoin to learn?",
         "No. Bitcoin is an optional, experimental feature. We take care of the wallet and payment details. To try it, deposit about US$0.10 worth of Bitcoin by scanning the QR code with a Lightning-compatible app such as Cash App, where available. As you answer questions and make progress, small amounts from your funded wallet are sent to the recipient you choose. You can learn without making a deposit.",
       ],
     ],
-    startTitle: "Let’s start",
-    startIntro: "All we need to get started is a user name.",
+    startTitle: "Join the crew!",
+    startIntro: "Pick a username to start the free tutorial.",
     username: "Your username",
+    usernameOptional: "Your username (optional)",
     placeholder: "Enter a username",
     create: "Create Account",
     signIn: "Sign In With Key",
@@ -158,23 +201,43 @@ const copy = {
       "That looks like a secret key. Use Sign In With Key instead.",
   },
   es: {
-    practiceTitle: "Resuelve problemas con código.",
-    practiceIntro:
-      "Sigue lo que hace un programa. Corrige lo que falla. Escribe tus propias respuestas. Cada pregunta te da un problema concreto por resolver.",
-    practiceSteps: [
+    nav: "Navegación principal",
+    howToPlay: "Cómo jugar",
+    map: "Mapa del curso",
+    faq: "Preguntas",
+    light: "Cambiar a día",
+    dark: "Cambiar a noche",
+    changeLanguage: "Switch to English",
+    login: "Entrar",
+    title: "Aprende a programar.",
+    titleAccent: "Crea una escuela.",
+    intro:
+      "Únete a Sprout y su equipo de robots. Con cada reto de programación que resuelves, tu escuela crece.",
+    start: "Empieza gratis",
+    demo: "Jugar demo",
+    close: "Cerrar",
+    welcome: "¡Hola de nuevo!",
+    check: "Comprobar",
+    note: "Paver cuenta las baldosas de una en una. Con números, `7 + 1` nos da `8`. Pero `'7'` es texto, así que `'7' + 1` nos da `'71'`.",
+    hint: "Busca un número sin comillas. Las comillas lo convierten en texto.",
+    correct: "¡Bien hecho! Paver puede colocar 42 baldosas.",
+    playSteps: [
       [
-        "Inténtalo por tu cuenta",
-        "Trabaja con código desde el principio, con ejercicios que se apoyan en lo aprendido.",
+        "Resuelve un reto",
+        "Lee unas líneas de JavaScript, corrige un error o escribe tu propio código. Pídele una pista al tutor cuando la necesites.",
       ],
       [
-        "Pide ayuda con la pregunta",
-        "Pídele una explicación al tutor y úsala para trabajar en tu respuesta.",
+        "Pon a trabajar al equipo",
+        "Cada acierto pone a un robot en marcha. Mira cómo Paver coloca baldosas y Helo levanta las vigas.",
       ],
       [
-        "Sigue avanzando",
-        "Recibe comentarios, repasa un concepto y continúa cuando lo entiendas.",
+        "Inaugura tu escuela",
+        "Construye el taller, conecta los cables de las aulas y corta el listón para recibir a tus primeros estudiantes.",
       ],
     ],
+    practiceTitle: "Prueba un reto de programación",
+    practiceIntro:
+      "Predice qué imprimirá un ciclo o corrige un error al comprobar la edad de entrada. Estos dos ejercicios no afectan tu progreso en el curso.",
     demoLabel: "UNA PREGUNTA DEL CURSO",
     trace: "Lee el código",
     debug: "Corrige un error",
@@ -183,16 +246,25 @@ const copy = {
       "Las personas de 21 años o más deben poder entrar. ¿Qué condición corrige el error?",
     learn: "Aprender",
     submit: "Enviar",
-    gradingError: "No pudimos evaluar tu respuesta. Intenta enviarla de nuevo.",
+    traceFeedback: {
+      success:
+        "¡Exacto! El valor se duplica tres veces. Pasa de 1 a 2, luego a 4 y por último a 8.",
+      hint: "Empieza con 1 y duplica el valor una vez por cada valor de i. La primera vuelta empieza en 0.",
+    },
+    debugFeedback: {
+      success:
+        "¡Funciona! La nueva condición permite entrar desde el día en que cumples 21 años.",
+      hint: "Prueba las opciones con 20, 21 y 22. ¿Cuál deja pasar tanto a quienes tienen 21 como a quienes tienen 22?",
+    },
     demoMetrics: {
       chapter: "Vista previa del curso",
       progress: "Progreso en las dos preguntas de ejemplo",
       streak: "Respuestas correctas en esta vista previa",
       goals: "Completaste ambas preguntas de ejemplo",
     },
-    courseTitle: "De los fundamentos a crear apps.",
+    courseTitle: "Mapa del curso",
     courseIntro:
-      "Empieza por los fundamentos y aplícalos en interfaces, bases de datos y tu propio proyecto. Abre un capítulo para ver los ejercicios.",
+      "Conoce al equipo de cada zona de la escuela. Abre un capítulo para ver qué aprenderás y qué preguntas responderás.",
     questions: "ejercicios",
     allExercises: "Ver todos los ejercicios",
     fewerExercises: "Ver menos",
@@ -268,12 +340,25 @@ const copy = {
     },
     retrySave: "Intentar de nuevo",
     whyTitle: "¿Por qué aprender aquí?",
+    benefits: [
+      [
+        "Ayuda cuando la necesitas",
+        "Pregúntale al tutor sobre esa línea que te cuesta entender. Sprout también puede dejarte una nota en la pizarra antes de cada reto.",
+      ],
+      [
+        "Un equipo para aprender",
+        "Invita a tus amigos a formar un equipo de estudio. Sigan el progreso de cada integrante y compartan lo que han creado.",
+      ],
+      [
+        "Espacio para tus ideas",
+        "Elige una app que te gustaría crear. Prueba lo que aprendes en tu proyecto y observa qué cambia.",
+      ],
+    ],
     communityTitle: "Crea becas al aprender",
     bitcoinGraphicLabel: "Bitcoin apoyando la educación",
     communityIntro:
       "Robots Building Education conecta la práctica de programación con el apoyo a la educación. Con una cartera de Bitcoin opcional y con fondos, tus respuestas pueden enviar pequeñas contribuciones a un destinatario que tú eliges.",
-    communityTeam:
-      "También puedes formar un equipo, seguir el progreso de tus compañeros y compartir tus avances con la comunidad.",
+    walletNote: "Puedes completar todo el curso sin configurar una cartera.",
     answered: "preguntas respondidas en comunidad",
     countLoading: "Cargando el total…",
     countUnavailable: "Total no disponible por ahora",
@@ -286,7 +371,7 @@ const copy = {
         "No. El tutorial presenta las herramientas y los tipos de ejercicios, y el primer capítulo empieza por los fundamentos de programación. Puedes pedir explicaciones mientras avanzas.",
       ],
       [
-        "¿Para qué aprender si la inteligencia puede escribir código?",
+        "¿Para qué aprender si la IA puede escribir código?",
         "Necesitas entender qué hace el código, detectar errores y decidir qué cambiar. El curso te permite practicar esas decisiones para trabajar mejor con agentes de programación.",
       ],
       [
@@ -299,16 +384,17 @@ const copy = {
       ],
       [
         "¿Cómo vuelvo a iniciar sesión?",
-        "Tu cuenta usa una clave en lugar de una contraseña. Guarda en un lugar privado la clave secreta que recibes durante la configuración. Al volver, usa «Iniciar sesión con clave»; tu nombre de usuario por sí solo no te permite entrar.",
+        "Tu cuenta usa una clave en lugar de una contraseña. Guarda en un lugar privado la clave secreta que recibes durante la configuración. Al volver, usa «Iniciar sesión con clave». Tu nombre de usuario por sí solo no te permite entrar.",
       ],
       [
         "¿Necesito Bitcoin para aprender?",
         "No. Bitcoin es una función opcional y experimental. Nosotros nos encargamos de la cartera y los detalles de los pagos. Para probarla, deposita aproximadamente US$0.10 en Bitcoin escaneando el código QR con una app compatible con Lightning, como Cash App donde esté disponible. Al responder preguntas y progresar, se envían pequeñas cantidades de tu cartera con fondos al destinatario que elijas. Puedes aprender sin hacer un depósito.",
       ],
     ],
-    startTitle: "Empecemos",
-    startIntro: "Solo necesitamos un nombre de usuario para empezar.",
+    startTitle: "¡Únete al equipo!",
+    startIntro: "Elige un nombre de usuario para empezar el tutorial gratis.",
     username: "Tu nombre de usuario",
+    usernameOptional: "Tu nombre de usuario (opcional)",
     placeholder: "Ingresa un nombre de usuario",
     create: "Crear Cuenta",
     signIn: "Iniciar sesión con clave",

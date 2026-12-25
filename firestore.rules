@@ -27,6 +27,12 @@ service cloud.firestore {
     match /patreonRecoveryRateLimits/{document=**} { allow read, write: if false; }
     match /patreonRefreshRateLimits/{document=**} { allow read, write: if false; }
 
+    // Guest Passes are server-only too.
+    match /passProofChallenges/{document=**} { allow read, write: if false; }
+    match /accessGrants/{document=**} { allow read, write: if false; }
+    match /inviteCodes/{document=**} { allow read, write: if false; }
+    match /passRateLimits/{document=**} { allow read, write: if false; }
+
     // Match any document in the 'users' collection
     match /users/{userId} {
 

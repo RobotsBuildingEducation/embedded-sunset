@@ -1,0 +1,1185 @@
+/* The 3D school: the WebGL scene with the whiteboard, bubbles and map on
+   top. Shares the variables and tool styles of school.css. */
+
+.sk3-host {
+  position: absolute;
+  inset: 0;
+}
+
+.sk3-canvas {
+  display: block;
+  touch-action: none;
+}
+
+/* The frame before the 3D school arrives: the same sky, ground and grass
+   the scene opens on, so loading never looks like another app. */
+.sk3-loading,
+.sk3-veil {
+  background: linear-gradient(180deg, #cbbbd8 0%, #e5c9c8 40%, #d8aa7d 56%, #cf9d70 80%, #3e6b58 100%);
+}
+
+.sk3-loading.is-dark,
+.sk3-veil.is-dark {
+  background: linear-gradient(180deg, #141f45 0%, #26305f 40%, #44395a 56%, #3a3150 80%, #12304a 100%);
+}
+
+/* A new account fades from the landing page into the opening scene through
+   that same sky, above the routes and every bar (SceneVeil.jsx). */
+.sk3-veil {
+  position: fixed;
+  inset: 0;
+  z-index: 3000;
+}
+.sk3-veil.is-on {
+  animation: sk3-veil-in 0.6s ease-in-out both;
+}
+.sk3-veil.is-lifting {
+  pointer-events: none;
+  animation: sk3-veil-out 1.1s ease-in-out both;
+}
+@keyframes sk3-veil-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes sk3-veil-out {
+  to {
+    opacity: 0;
+  }
+}
+
+/* The whiteboard (a chalkboard in dark mode). Its position and size match
+   the 3D board's writing area exactly. */
+.sk3-board {
+  /* The size code is read at on this screen. Every density keeps it. */
+  --code-full: 15px;
+  --code: var(--code-full);
+  position: absolute;
+  z-index: 5;
+  box-sizing: border-box;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  container-type: inline-size;
+  --pad: 16px;
+  padding: 12px var(--pad) 14px;
+  border-radius: 3px;
+  /* Keep the middle of the painted frame quiet for questions and editors. */
+  background: radial-gradient(ellipse at 55% 24%, #fffef8, #fff9ec 76%, #f6ead5);
+  color: #20335a;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  animation: sk3-board-in 0.35s ease both;
+  --sk-ink: #22305c;
+  --sk-ink-soft: rgba(34, 48, 92, 0.68);
+  --sk-paper-2: #fffdf5;
+  --sk-line: rgba(34, 48, 92, 0.78);
+  --sk-shadow-ink: rgba(34, 48, 92, 0.85);
+  --sk-shadow: 3px 3px 0 rgba(34, 48, 92, 0.85);
+}
+
+.sk3.is-dark .sk3-board {
+  background: radial-gradient(ellipse at 40% 30%, #233950, #15263e);
+  color: #f4f1e6;
+  --sk-ink: #f4f1e6;
+  --sk-ink-soft: rgba(244, 241, 230, 0.7);
+  --sk-paper-2: #263f58;
+  --sk-line: rgba(244, 241, 230, 0.2);
+  --sk-shadow-ink: rgba(0, 0, 0, 0.5);
+  --sk-shadow: 3px 3px 0 rgba(0, 0, 0, 0.55);
+  --tone-paper: #345270;
+  --tone-screen: #171d36;
+  --tone-bezel: #2b4665;
+  --sk-pencil: rgba(244, 241, 230, 0.25);
+}
+
+@keyframes sk3-board-in {
+  from {
+    opacity: 0;
+  }
+}
+
+.sk3-board .sk-question {
+  margin: 0;
+  line-height: 1.28;
+  color: #20335a;
+  font-size: clamp(16px, 1.55vw, 20.5px);
+}
+
+.sk3.is-dark .sk3-board .sk-question {
+  color: #f4f1e6;
+}
+
+.sk3-board-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+
+/* The code and its answers share a row when the code's longest line leaves
+   room for them. Otherwise the answers go underneath. */
+.sk3-board-body.has-tray.has-code {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+}
+
+.sk3-board-body.has-tray.has-code > .sk3-board-main {
+  flex: 1 1 calc(var(--cols) * 0.605 * var(--code) + 62px);
+}
+
+.sk3-board-body.has-tray.has-code > .sk-tray {
+  flex: 1 1 var(--tray);
+  min-width: 0;
+}
+
+@container (min-width: 520px) {
+  .sk3-board-body.has-tray:not(.has-code) .sk-cells.is-wide:not(.has-code) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+  }
+
+  .sk3-board-body.has-tray:not(.has-code) .sk-rail {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 12px;
+    align-items: start;
+  }
+
+  .sk3-board-body.has-tray:not(.has-code) .sk-yard {
+    border-top: 0;
+    padding-top: 0;
+    border-left: 2px dashed var(--sk-pencil);
+    padding-left: 12px;
+  }
+}
+
+/* Several long implementations share rows before their text gets small. */
+@container (min-width: 640px) {
+  .sk3-board[data-split] :is(.sk-cells, .sk-lanterns).has-code.has-code {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
+
+/* On a phone the width goes to the code, not to the frames around it. */
+@container (max-width: 479px) {
+  .sk3-board :is(.sk-slab, .code-editor-shell) {
+    width: auto;
+    margin: 0 -6px;
+  }
+
+  .sk3-board .sk-tray:has(.has-code) {
+    margin: 0 -6px;
+    padding: 7px;
+  }
+
+  .sk3-board .has-code > button {
+    padding-left: 8px;
+    padding-right: 8px;
+    gap: 8px;
+  }
+
+  .sk3-board .sk-cells-cartridges.has-code > button {
+    margin-left: 9px;
+  }
+
+  .sk3-board .has-code .sk-cell-key {
+    width: 22px;
+    height: 22px;
+    font-size: 11.5px;
+  }
+
+  .sk3-board .sk-line {
+    gap: 8px;
+    padding-left: 8px;
+    padding-right: 8px;
+  }
+
+  .sk3-board .sk-slab.has-tags .sk-line {
+    padding: 4px 8px;
+  }
+
+  .sk3-board .sk-slab.has-tags .sk-line.is-ruler {
+    padding-top: 0;
+    padding-bottom: 0;
+  }
+
+  /* A chosen line is lit from edge to edge; the torch would take its room. */
+  .sk3-board .sk-tag {
+    display: none;
+  }
+
+  .sk3-board .sk-part {
+    gap: 6px;
+    padding: 5px;
+  }
+
+  .sk3-board .sk-grip {
+    gap: 2px;
+    padding: 8px 2px;
+  }
+
+  .sk3-board .sk-part-slot {
+    width: 9px;
+    text-align: center;
+  }
+}
+
+.sk3-board-main {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+@media (max-width: 479px) {
+  .sk3-board {
+    --code-full: 14px;
+    --pad: 10px;
+  }
+}
+
+@media (max-width: 349px) {
+  .sk3-board {
+    --code-full: 13px;
+  }
+}
+
+/* More below: the board fades out at its bottom edge until it is scrolled to
+   the end (Stage3D.jsx). */
+.sk3-board::after {
+  content: "";
+  position: sticky;
+  z-index: 3;
+  bottom: -20px;
+  flex: none;
+  height: 44px;
+  margin: -54px calc(-1 * var(--pad)) 0;
+  background: linear-gradient(to top, #fbf1df 30%, transparent);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+
+.sk3-board[data-more]::after {
+  opacity: 1;
+}
+
+.sk3.is-dark .sk3-board::after {
+  background: linear-gradient(to top, #15263e 30%, transparent);
+}
+
+/* Automatic density steps when a dense question would otherwise overflow.
+   They take space from between things. Letters stay the size they are easy to
+   read at, and a question that still doesn't fit scrolls. */
+.sk3-board[data-fit="compact"] {
+  --code: min(14px, var(--code-full));
+  --code-line: 1.5;
+  --code-pad: 8px;
+  gap: 8px;
+}
+
+.sk3-board[data-fit="compact"] .sk3-board-body {
+  gap: 8px;
+}
+
+.sk3-board[data-fit="compact"] .sk3-board-main {
+  gap: 8px;
+}
+
+.sk3-board[data-fit="compact"] .sk-question {
+  font-size: clamp(15.5px, 1.35vw, 17px);
+  line-height: 1.26;
+}
+
+.sk3-board[data-fit="compact"] .sk-tray {
+  padding: 8px;
+}
+
+.sk3-board[data-fit="compact"] .sk-slab-head {
+  padding: 2px 10px;
+}
+
+.sk3-board[data-fit="compact"] .sk-slab-body {
+  padding: 7px 0;
+}
+
+.sk3-board[data-fit="compact"] .sk-cells,
+.sk3-board[data-fit="compact"] .sk-lanterns {
+  gap: 6px;
+}
+
+.sk3-board[data-fit="compact"] .sk-cell,
+.sk3-board[data-fit="compact"] .sk-lantern {
+  min-height: 40px;
+  padding: 6px 10px;
+  gap: 8px;
+  font-size: 14px;
+  line-height: 1.3;
+}
+
+.sk3-board[data-fit="compact"] .sk-cell-key {
+  width: 24px;
+  height: 24px;
+  font-size: 12px;
+}
+
+.sk3-board[data-fit="compact"] .sk-plug,
+.sk3-board[data-fit="compact"] .sk-socket,
+.sk3-board[data-fit="compact"] .sk-car {
+  min-height: 40px;
+  padding: 6px 10px;
+  font-size: 14px;
+}
+
+.sk3-board[data-fit="compact"] .sk-part {
+  padding: 4px 7px;
+}
+
+.sk3-board[data-fit="tight"] {
+  --code: min(14px, var(--code-full));
+  --code-line: 1.45;
+  --code-pad: 6px;
+  padding-top: 8px;
+  gap: 6px;
+}
+
+.sk3-board[data-fit="tight"] .sk3-board-body,
+.sk3-board[data-fit="tight"] .sk3-board-main {
+  gap: 6px;
+}
+
+.sk3-board[data-fit="tight"] .sk-question {
+  font-size: clamp(15px, 1.2vw, 16px);
+  line-height: 1.24;
+}
+
+.sk3-board[data-fit="tight"] .sk-tray {
+  padding: 6px;
+  border-radius: 12px;
+}
+
+.sk3-board[data-fit="tight"] .sk-slab-head {
+  padding: 1px 10px;
+}
+
+.sk3-board[data-fit="tight"] .sk-slab-body {
+  padding: 5px 0;
+}
+
+.sk3-board[data-fit="tight"] .sk-cells,
+.sk3-board[data-fit="tight"] .sk-lanterns,
+.sk3-board[data-fit="tight"] .sk-bay-col,
+.sk3-board[data-fit="tight"] .sk-cars,
+.sk3-board[data-fit="tight"] .sk-yard-cars,
+.sk3-board[data-fit="tight"] .sk-parts {
+  gap: 5px;
+}
+
+.sk3-board[data-fit="tight"] .sk-cell,
+.sk3-board[data-fit="tight"] .sk-lantern {
+  min-height: 38px;
+  padding: 5px 8px;
+  gap: 8px;
+  font-size: 14px;
+  line-height: 1.25;
+}
+
+.sk3-board[data-fit="tight"] .sk-cell-key {
+  width: 24px;
+  height: 24px;
+  font-size: 12px;
+}
+
+.sk3-board[data-fit="tight"] .sk-plug,
+.sk3-board[data-fit="tight"] .sk-socket,
+.sk3-board[data-fit="tight"] .sk-car {
+  min-height: 38px;
+  padding: 5px 8px;
+  font-size: 14px;
+}
+
+.sk3-board[data-fit="tight"] .sk-part {
+  padding: 3px 6px;
+}
+
+.sk3-board[data-fit="tight"] .sk-device-hint {
+  display: none;
+}
+
+.sk3-board .sk-tray {
+  border-color: rgba(31, 58, 138, 0.25);
+}
+
+.sk3.is-jam .sk3-board {
+  animation: sk-shake 0.4s ease-in-out 1;
+}
+
+/* Leaving reverses arriving: the writing fades off the blank 3D easel
+   before it slides away (BOARD_FADE_MS in Stage3D.jsx). */
+.sk3 .sk3-board.is-leaving {
+  pointer-events: none;
+  animation: sk3-board-out 0.24s ease both;
+}
+
+/* Kept for the learner while they look around the school. */
+.sk3-board.is-away {
+  visibility: hidden;
+  animation: none;
+}
+
+@keyframes sk3-board-out {
+  to {
+    opacity: 0;
+  }
+}
+
+/* What the station just did with the answer. */
+.sk3-caption {
+  position: absolute;
+  z-index: 6;
+  top: 70px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  max-width: min(520px, calc(100vw - 150px));
+  padding: 8px 18px 10px;
+  border: var(--sk-line-bold) solid var(--sk-line);
+  border-radius: 14px;
+  background: var(--sk-paper-2);
+  box-shadow: var(--sk-shadow);
+  text-align: center;
+  animation: sk-pop 0.45s cubic-bezier(0.3, 1.5, 0.5, 1) both;
+}
+
+/* Keep the airspace over the load clear between the two HUD controls. */
+@media (min-width: 930px) {
+  .sk3-caption {
+    top: 14px;
+    max-width: min(520px, calc(100vw - 720px));
+  }
+}
+
+.sk3-caption strong {
+  font-size: 18.5px;
+}
+
+.sk3-caption span {
+  font-size: 15px;
+  color: var(--sk-ink-soft);
+}
+
+.sk3 .sk-tap {
+  background: transparent;
+}
+
+@media (max-width: 719px) {
+  .sk3-board {
+    padding: 12px 12px 18px;
+  }
+
+  .sk3-caption {
+    top: 64px;
+    max-width: calc(100vw - 110px);
+  }
+}
+
+.sk3-brief {
+  position: absolute;
+  z-index: 6;
+  left: 50%;
+  transform: translateX(-50%);
+}
+.sk3-brief {
+  bottom: calc(var(--dock) + 14px);
+  width: min(510px, calc(100vw - 32px));
+  padding: 12px 22px 15px;
+  background: var(--sk-paper-2);
+  border: var(--sk-line-bold) solid var(--sk-line);
+  border-radius: 18px;
+  box-shadow: var(--sk-shadow);
+  font-size: 17px;
+  line-height: 1.38;
+  pointer-events: none;
+}
+.sk3-brief strong {
+  font-size: 15px;
+  color: var(--sk-ink-soft);
+}
+.sk3-brief p {
+  margin: 4px 0 0;
+}
+/* Who is speaking, in that robot's own color. */
+.sk3-speaker {
+  display: inline-block;
+  width: 0.72em;
+  height: 0.72em;
+  margin-right: 0.4em;
+  border: 2px solid var(--sk-line);
+  border-radius: 50%;
+  background: var(--tone);
+}
+/* From the workstation to the building site, and back to the learner. */
+.sk3-wipe {
+  position: absolute;
+  z-index: 5;
+  inset: 0 -30vw;
+  background: #147f86;
+  border: solid #ffc84c;
+  border-width: 0 14px;
+  pointer-events: none;
+  transform: translateX(-130%) skewX(-12deg);
+}
+.sk3-wipe.is-in {
+  animation: sk3-wipe-in 0.26s cubic-bezier(0.5, 0, 0.8, 0.6) both;
+}
+.sk3-wipe.is-out {
+  animation: sk3-wipe-out 0.34s cubic-bezier(0.2, 0.5, 0.4, 1) 0.06s both;
+}
+@keyframes sk3-wipe-in {
+  from {
+    transform: translateX(-130%) skewX(-12deg);
+  }
+  to {
+    transform: translateX(0) skewX(-12deg);
+  }
+}
+@keyframes sk3-wipe-out {
+  from {
+    transform: translateX(0) skewX(-12deg);
+  }
+  to {
+    transform: translateX(130%) skewX(-12deg);
+  }
+}
+.sk3-caption code {
+  font: 700 16px/1.5 var(--sk-mono);
+  color: var(--sk-good);
+}
+.sk3 .sk-hud-actions {
+  margin-left: auto;
+}
+.sk3 .sk-hud-wing {
+  margin-right: auto;
+}
+.sk3 .sk-chip:disabled {
+  opacity: 0.5;
+  pointer-events: none;
+}
+@media (max-width: 719px) {
+  .sk3-brief {
+    font-size: 15px;
+  }
+  .sk3 .sk3-caption {
+    max-width: calc(100vw - 36px);
+    overflow-wrap: anywhere;
+    padding: 5px 12px;
+    width: max-content;
+  }
+  .sk3-caption strong {
+    font-size: 16px;
+  }
+}
+.sk3-caption code {
+  overflow-wrap: anywhere;
+  max-width: 100%;
+}
+@media (prefers-reduced-motion: reduce) {
+  .sk3 *,
+  .sk3 *::before,
+  .sk3 *::after {
+    animation-duration: 0s !important;
+    animation-delay: 0s !important;
+    transition-duration: 0s !important;
+  }
+}
+
+/* Cards appear where they will stay. The fade waits for the last answer's
+   report to close underneath them. */
+.sk3-brief,
+.sk3-story {
+  animation: sk3-board-in 0.2s ease 0.1s both;
+}
+
+/* Keep the action visible while Sprout narrates each camera move. */
+.sk3-story {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: calc(var(--dock) + 14px);
+  width: min(526px, calc(100vw - 32px));
+  z-index: 6;
+  padding: 15px 21px;
+  color: var(--sk-ink);
+  background: var(--sk-paper-2);
+  border: var(--sk-line-bold) solid var(--sk-line);
+  border-radius: 18px 22px 20px 24px;
+  box-shadow: var(--sk-shadow);
+}
+.sk3-story.is-title {
+  width: max-content;
+  max-width: calc(100vw - 36px);
+}
+.sk3-story .sk-wingbadge {
+  padding: 2px;
+  box-shadow: none;
+  border: 0;
+}
+.sk3-dialogue {
+  font-size: clamp(16.5px, 1.9vw, 19px);
+  line-height: 1.4;
+}
+.sk3-dialogue p {
+  margin: 5px 0;
+  min-height: 2.4em;
+}
+.sk3-dialogue strong {
+  font-size: 0.82em;
+  color: var(--sk-ink-soft);
+}
+.sk3-story .sk-bubble-actions {
+  margin-top: 12px;
+  gap: 26px;
+}
+.sk3-story .sk-primary {
+  flex-shrink: 0;
+}
+.sk3-checklist summary {
+  cursor: pointer;
+}
+.sk3-checklist ol {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 0;
+  width: 100%;
+  padding: 14px 16px 14px 46px;
+  max-height: 31vh;
+  overflow: auto;
+  border-radius: 16px;
+  background: var(--sk-paper-2);
+  border: var(--sk-line-w) solid var(--sk-line);
+}
+.sk3 .sk-hud-wing[hidden] {
+  display: none;
+}
+@media (max-height: 520px) {
+  .sk3-story {
+    bottom: calc(var(--dock) + 8px);
+    left: 14px;
+    transform: none;
+    width: min(380px, 55vw);
+    padding: 9px 12px;
+  }
+  .sk3-story .sk-bubble-actions {
+    margin-top: 4px;
+  }
+}
+.sk3-drawing {
+  text-align: center;
+  margin: auto auto 0;
+  width: min(100%, 538px);
+  padding: 15px;
+  border: 2px dashed currentColor;
+  border-radius: 12px;
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  font-size: 16px;
+}
+.sk3-drawing strong {
+  font-size: 21px;
+}
+.sk3-drawing svg {
+  width: 100%;
+  max-height: 19vh;
+}
+.sk3-drawing + .sk3-board-body {
+  flex: 0 0 auto;
+  margin: 8px auto auto;
+  max-width: 538px;
+  width: 100%;
+  text-align: center;
+}
+.sk3-drawing + .sk3-board-body .sk3-board-main {
+  align-items: center;
+}
+
+/* ------------------------------------------------------- Sprout's note */
+
+/* Adaptive learning: the tutor's note for this question, taped to the board
+   below the question, like the classic view's note under the question. No
+   outline; paper, tape and a soft shadow set it apart. */
+.sk-note {
+  position: relative;
+  margin-top: 6px;
+  padding: 20px 18px 14px;
+  border-radius: 4px 4px 18px 4px;
+  background: #fff3b8;
+  color: #2a2433;
+  box-shadow: 0 1px 0 rgba(42, 36, 51, 0.08), 0 12px 24px -14px rgba(42, 36, 51, 0.5);
+  rotate: -0.35deg;
+  animation: sk-note-land 0.6s cubic-bezier(0.3, 1.4, 0.5, 1) both;
+}
+
+.sk-stage.is-dark .sk-note {
+  background: #2f4b40;
+  color: #f4f1e6;
+  box-shadow: inset 4px 0 0 #f1d66a, 0 14px 26px -14px rgba(0, 0, 0, 0.75);
+}
+
+.sk-note-tape {
+  position: absolute;
+  top: -8px;
+  left: 50%;
+  width: 64px;
+  height: 18px;
+  translate: -50% 0;
+  rotate: -3deg;
+  background: rgba(255, 255, 255, 0.5);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
+}
+
+.sk-stage.is-dark .sk-note-tape {
+  background: rgba(241, 214, 106, 0.55);
+}
+
+.sk-note header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+
+.sk-note header strong {
+  font-size: 17.5px;
+  line-height: 1.1;
+}
+
+.sk-note-face svg {
+  display: block;
+  width: 62px;
+  height: auto;
+}
+
+.sk-note-body {
+  font-size: 16px;
+  line-height: 1.5;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.sk-note-body > :first-child {
+  margin-top: 0;
+}
+
+.sk-note-body > :last-child {
+  margin-bottom: 0;
+}
+
+.sk-note.is-writing {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 18px;
+  opacity: 0.96;
+}
+
+.sk-note-line {
+  flex: 1;
+  font-size: 15px;
+  line-height: 1.25;
+}
+
+.sk-note.is-nudge {
+  animation: sk-note-nudge 0.5s ease-in-out 2;
+}
+
+.sk-note-scribble {
+  display: flex;
+  gap: 5px;
+  width: 70px;
+  height: 14px;
+  align-items: center;
+}
+
+.sk-note-scribble i {
+  height: 3px;
+  flex: 1;
+  border-radius: 3px;
+  background: currentColor;
+  opacity: 0.5;
+  transform-origin: 0 50%;
+  animation: sk-note-write 1.5s ease-in-out infinite;
+}
+
+.sk-note-scribble i:nth-child(2) {
+  animation-delay: 0.25s;
+}
+
+.sk-note-scribble i:nth-child(3) {
+  animation-delay: 0.5s;
+}
+
+@keyframes sk-note-land {
+  from {
+    opacity: 0;
+    translate: 0 -14px;
+    rotate: 3deg;
+  }
+}
+
+@keyframes sk-note-nudge {
+  0%,
+  100% {
+    rotate: -0.35deg;
+  }
+  30% {
+    rotate: -2.5deg;
+  }
+  65% {
+    rotate: 2deg;
+  }
+}
+
+@keyframes sk-note-write {
+  0% {
+    transform: scaleX(0.1);
+  }
+  60%,
+  100% {
+    transform: scaleX(1);
+  }
+}
+
+/* ------------------------------------------------------------ check-ins */
+
+.sk-checkin {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.sk-checkin-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.sk-checkin-head > div {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+}
+
+.sk-checkin-head strong {
+  font-size: 21px;
+  line-height: 1.05;
+}
+
+.sk-checkin-step {
+  font-size: 13px;
+  color: var(--sk-ink-soft);
+}
+
+.sk-checkin-icon {
+  width: 46px;
+  height: 46px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  padding: 3px;
+  border: var(--sk-line-w) solid var(--sk-line);
+  border-radius: 14px 18px 15px 19px / 18px 14px 19px 15px;
+  background: var(--tone-yellow);
+  color: #2a2433;
+}
+
+.sk-checkin.is-radio .sk-checkin-icon {
+  background: var(--tone-cyan);
+}
+
+.sk-checkin.is-fund .sk-checkin-icon {
+  background: var(--tone-orange);
+}
+
+.sk-checkin-face svg {
+  display: block;
+  width: 70px;
+  height: auto;
+}
+
+.sk-checkin-line {
+  margin: 0;
+  font-size: clamp(16px, 1.85vw, 18px);
+  line-height: 1.4;
+}
+
+.sk-checkin-choices {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.sk-checkin-choices .sk-chip {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0;
+  padding: 6px 10px;
+  text-align: left;
+  line-height: 1.1;
+}
+
+.sk-checkin-choices .sk-chip strong {
+  font-size: 15px;
+}
+
+.sk-checkin-choices .sk-chip span {
+  font-size: 13px;
+  color: var(--sk-ink-soft);
+}
+
+.sk-checkin-choices .sk-chip[aria-checked="true"] {
+  background: var(--sk-highlight);
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 var(--sk-shadow-ink);
+}
+
+.sk-checkin-choices .sk-chip[aria-checked="true"] strong::before {
+  content: "✓ ";
+}
+
+.sk-checkin-goals {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 15px;
+}
+
+.sk-checkin-goals > span {
+  flex: 1;
+}
+
+.sk-checkin-goals .sk-chip {
+  min-height: 34px;
+  min-width: 38px;
+  justify-content: center;
+  padding: 0 8px;
+  font-size: 18.5px;
+  line-height: 1;
+}
+
+.sk-checkin-goals .sk-chip:disabled {
+  opacity: 0.4;
+}
+
+.sk-checkin-goals output {
+  min-width: 34px;
+  text-align: center;
+  font-size: 22px;
+  font-weight: 600;
+}
+
+.sk-checkin-note {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--sk-ink-soft);
+}
+
+.sk-checkin-note.is-good {
+  color: var(--sk-good);
+  font-weight: 600;
+}
+
+.sk-checkin-do {
+  align-self: flex-start;
+  background: var(--sk-highlight);
+  font-size: 16px;
+}
+
+.sk-checkin.is-idea .sk-checkin-icon {
+  background: var(--tone-green);
+}
+
+.sk-checkin-input {
+  width: 100%;
+  min-height: 48px;
+  padding: 8px 12px;
+  border: var(--sk-line-bold, 2.5px) solid var(--sk-line);
+  border-radius: 12px 14px 12px 15px / 14px 12px 15px 12px;
+  background: var(--sk-paper-2, #fff);
+  color: var(--sk-ink);
+  font: inherit;
+  font-size: 16px;
+  outline: none;
+}
+
+.sk-checkin-input:focus {
+  box-shadow: 0 0 0 3px var(--sk-highlight);
+}
+
+.sk3-story.has-idea-code {
+  width: min(640px, calc(100vw - 24px));
+  max-height: calc(100dvh - var(--dock) - 86px);
+  overflow-y: auto;
+}
+
+.sk-idea-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: stretch;
+}
+
+.sk-idea-row .sk-checkin-input {
+  flex: 1 1 220px;
+}
+
+.sk-idea-build {
+  white-space: nowrap;
+  min-height: 48px;
+  align-self: stretch;
+}
+
+.sk-idea-build:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.sk-idea-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--sk-ink-soft);
+}
+
+.sk-idea-status.is-inline {
+  margin-left: auto;
+  font-size: 13px;
+}
+
+.sk-idea-pulse {
+  width: 9px;
+  height: 9px;
+  border-radius: 999px;
+  background: var(--tone-green, #2ea86f);
+  animation: sk-idea-pulse 1.1s ease-in-out infinite;
+}
+
+@keyframes sk-idea-pulse {
+  0%, 100% {
+    opacity: 0.35;
+    transform: scale(0.85);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.15);
+  }
+}
+
+.sk-checkin-note.is-error {
+  color: #c53030;
+  font-weight: 600;
+}
+
+.sk-idea-output {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.sk-idea-tabs {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.sk-idea-tabs .sk-chip {
+  min-height: 32px;
+  padding: 0 12px;
+  font-size: 13.5px;
+}
+
+.sk-idea-tabs .sk-chip.is-active {
+  background: var(--sk-highlight);
+  font-weight: 700;
+}
+
+.sk-idea-preview {
+  max-height: min(280px, 38dvh);
+  overflow: auto;
+  padding: 12px;
+  border: var(--sk-line-bold, 2.5px) solid var(--sk-line);
+  border-radius: 14px;
+  background: #fff;
+  color: #1a202c;
+}
+
+.sk-idea-iframe {
+  width: 100%;
+  height: min(250px, 34dvh);
+  border: 0;
+  background: #fff;
+}
+
+.sk-idea-code {
+  max-height: min(260px, 35dvh);
+  overflow: auto;
+  border-radius: 12px;
+}
+
+.sk-idea-live-error {
+  margin-top: 8px;
+  padding: 8px;
+  font-size: 12px;
+  color: #c53030;
+  background: #fff5f5;
+  border-radius: 8px;
+  white-space: pre-wrap;
+}
+
+.sk-jump-wrap {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.sk-jump-btn {
+  max-width: min(360px, 100%);
+  border-radius: 12px;
+}
+
+.sk-jump-label {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (max-width: 719px) {
+  .sk-checkin-head strong {
+    font-size: 18.5px;
+  }
+  .sk-checkin-face {
+    display: none;
+  }
+  .sk-checkin-choices .sk-chip {
+    padding: 5px 7px;
+  }
+  .sk-checkin-choices .sk-chip strong {
+    font-size: 13px;
+  }
+  .sk-checkin-choices .sk-chip span {
+    font-size: 13px;
+  }
+}

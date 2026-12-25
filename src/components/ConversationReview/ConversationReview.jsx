@@ -7,6 +7,7 @@ const ConversationReview = ({
   onSubmit,
   step,
   onBuildReady,
+  renderTypedInput,
 }) => {
   return (
     <PreConversation
@@ -15,6 +16,7 @@ const ConversationReview = ({
       userLanguage={userLanguage}
       onSubmit={onSubmit}
       onBuildReady={onBuildReady}
+      renderTypedInput={renderTypedInput}
     />
   );
 };
