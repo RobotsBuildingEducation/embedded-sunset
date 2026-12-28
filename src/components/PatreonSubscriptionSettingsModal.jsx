@@ -14,7 +14,7 @@ import {
 } from "../utils/patreonOAuthReturn.js";
 import { useThemeStore } from "../useThemeStore.jsx";
 
-const checkoutUrl = import.meta.env.VITE_PATREON_CHECKOUT_URL || "https://subscribe.piyali.app/";
+const checkoutUrl = import.meta.env.VITE_PATREON_CHECKOUT_URL || "https://subscribe.piyali.app/membership";
 
 export default function PatreonSubscriptionSettingsModal({
   isOpen,

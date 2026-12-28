@@ -1321,10 +1321,10 @@ reverse(head) {
       //   <br />
       //   {/* <a
       //     style={{ textDecoration: "underline" }}
-      //     href="https://subscribe.piyali.app/"
+      //     href="https://subscribe.piyali.app/membership"
       //     target="_blank"
       //   >
-      //     https://subscribe.piyali.app/
+      //     https://subscribe.piyali.app/membership
       //   </a> */}
       // </div>
     ),
@@ -1698,7 +1698,7 @@ reverse(head) {
             color: "#63b3ed",
             fontWeight: "bold",
           }}
-          href="https://subscribe.piyali.app/"
+          href="https://subscribe.piyali.app/membership"
           target="_blank"
         >
           Register and subscribe as a member
@@ -3221,10 +3221,10 @@ Las Estructuras de Datos y Algoritmos es una materia que a menudo intimida a los
         <br />
         {/* <a
           style={{ textDecoration: "underline" }}
-          href="https://subscribe.piyali.app/"
+          href="https://subscribe.piyali.app/membership"
           target="_blank"
         >
-          https://subscribe.piyali.app/
+          https://subscribe.piyali.app/membership
         </a> */}
       </div>
     ),
@@ -4725,10 +4725,10 @@ reverse(head) {
       //   <br />
       //   {/* <a
       //     style={{ textDecoration: "underline" }}
-      //     href="https://subscribe.piyali.app/"
+      //     href="https://subscribe.piyali.app/membership"
       //     target="_blank"
       //   >
-      //     https://subscribe.piyali.app/
+      //     https://subscribe.piyali.app/membership
       //   </a> */}
       // </div>
     ),
@@ -5083,7 +5083,7 @@ reverse(head) {
             color: "#63b3ed",
             fontWeight: "bold",
           }}
-          href="https://subscribe.piyali.app/"
+          href="https://subscribe.piyali.app/membership"
           target="_blank"
         >
           Register and subscribe as a member
@@ -6360,10 +6360,10 @@ reverse(head) {
       //   <br />
       //   {/* <a
       //     style={{ textDecoration: "underline" }}
-      //     href="https://subscribe.piyali.app/"
+      //     href="https://subscribe.piyali.app/membership"
       //     target="_blank"
       //   >
-      //     https://subscribe.piyali.app/
+      //     https://subscribe.piyali.app/membership
       //   </a> */}
       // </div>
     ),
@@ -6718,7 +6718,7 @@ reverse(head) {
             color: "#63b3ed",
             fontWeight: "bold",
           }}
-          href="https://subscribe.piyali.app/"
+          href="https://subscribe.piyali.app/membership"
           target="_blank"
         >
           Register and subscribe as a member
@@ -8011,10 +8011,10 @@ reverse(head) {
       //   <br />
       //   {/* <a
       //     style={{ textDecoration: "underline" }}
-      //     href="https://subscribe.piyali.app/"
+      //     href="https://subscribe.piyali.app/membership"
       //     target="_blank"
       //   >
-      //     https://subscribe.piyali.app/
+      //     https://subscribe.piyali.app/membership
       //   </a> */}
       // </div>
     ),
@@ -8369,7 +8369,7 @@ reverse(head) {
             color: "#63b3ed",
             fontWeight: "bold",
           }}
-          href="https://subscribe.piyali.app/"
+          href="https://subscribe.piyali.app/membership"
           target="_blank"
         >
           Register and subscribe as a member
@@ -9660,10 +9660,10 @@ reverse(head) {
       //   <br />
       //   {/* <a
       //     style={{ textDecoration: "underline" }}
-      //     href="https://subscribe.piyali.app/"
+      //     href="https://subscribe.piyali.app/membership"
       //     target="_blank"
       //   >
-      //     https://subscribe.piyali.app/
+      //     https://subscribe.piyali.app/membership
       //   </a> */}
       // </div>
     ),
@@ -10018,7 +10018,7 @@ reverse(head) {
             color: "#63b3ed",
             fontWeight: "bold",
           }}
-          href="https://subscribe.piyali.app/"
+          href="https://subscribe.piyali.app/membership"
           target="_blank"
         >
           Register and subscribe as a member

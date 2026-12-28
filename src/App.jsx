@@ -6891,7 +6891,7 @@ const PasscodePage = ({ isOldAccount, userLanguage }) => {
       activeAccent: "purple.500",
       shadow: "#6b46c1",
       cta: copy.annualCta,
-      href: "https://subscribe.piyali.app/",
+      href: "https://subscribe.piyali.app/membership",
     },
     {
       title: copy.monthlyTitle,
@@ -6901,7 +6901,7 @@ const PasscodePage = ({ isOldAccount, userLanguage }) => {
       activeAccent: "orange.600",
       shadow: "#b7791f",
       cta: copy.monthlyCta,
-      href: "https://subscribe.piyali.app/",
+      href: "https://subscribe.piyali.app/membership",
     },
     {
       title: copy.appsOnlyTitle,

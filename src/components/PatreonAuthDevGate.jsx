@@ -24,7 +24,7 @@ import {
   rememberPatreonPageReturn,
 } from "../utils/patreonOAuthReturn.js";
 
-const checkoutUrl = import.meta.env.VITE_PATREON_CHECKOUT_URL || "https://subscribe.piyali.app/";
+const checkoutUrl = import.meta.env.VITE_PATREON_CHECKOUT_URL || "https://subscribe.piyali.app/membership";
 
 function normalizedStatusError(error) {
   const value = String(error?.payload?.error || error?.message || "");

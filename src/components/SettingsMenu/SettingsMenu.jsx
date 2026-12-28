@@ -907,11 +907,11 @@ const SettingsMenu = ({
                   _hover={{ opacity: 0.98, transform: "translateY(-1px)" }}
                   _active={{ opacity: 0.95, transform: "translateY(0)" }}
                   onMouseDown={() =>
-                    window.open("https://subscribe.piyali.app/")
+                    window.open("https://subscribe.piyali.app/membership")
                   }
                   onKeyDown={(e) => {
                     if (e.key === "Enter" || e.key === " ") {
-                      window.open("https://subscribe.piyali.app/");
+                      window.open("https://subscribe.piyali.app/membership");
                     }
                   }}
                 >
