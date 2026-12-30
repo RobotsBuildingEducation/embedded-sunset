@@ -9,6 +9,7 @@ import NDK, {
   NDKKind,
   NDKEvent,
 } from "@nostr-dev-kit/ndk";
+import { isNsecSecretKey } from "../utils/nostrKeyInput.js";
 
 const ndk = new NDK({
   explicitRelayUrls: [
@@ -215,8 +216,14 @@ export const useSharedNostr = (initialNpub, initialNsec) => {
     [nostrPrivKey, nostrPubKey],
   );
 
-  const auth = async (nsec) => {
+  const auth = async (secretKey) => {
     try {
+      // Pasted keys often bring a space along.
+      const nsec = String(secretKey || "").trim();
+      // A public key (npub) decodes too, and would quietly open a different
+      // account that anyone could get into.
+      if (!isNsecSecretKey(nsec)) throw new Error("Invalid secret key");
+
       // Decode nsec to hex
       const { words: nsecWords } = bech32.decode(nsec);
       const hexNsec = Buffer.from(bech32.fromWords(nsecWords)).toString("hex");

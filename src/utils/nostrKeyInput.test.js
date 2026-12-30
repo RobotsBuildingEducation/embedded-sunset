@@ -10,6 +10,10 @@ test("detects a valid nsec secret key", () => {
   assert.equal(isNsecSecretKey(`  ${nsec}  `), true);
 });
 
+test("a public key is not a secret key, so it cannot sign anyone in", () => {
+  assert.equal(isNsecSecretKey(nip19.npubEncode("01".repeat(32))), false);
+});
+
 test("does not mistake ordinary usernames for secret keys", () => {
   assert.equal(isNsecSecretKey("alice"), false);
   assert.equal(isNsecSecretKey("nsecurity"), false);
