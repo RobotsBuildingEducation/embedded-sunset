@@ -1739,6 +1739,7 @@ reverse(head) {
     "lockout.message":
       "We've gotten the problem wrong 5 times in a row! Let's slow down, take a quick 15 minute break and rethink our strategy.",
     "ai.error": "Error formatting AI response",
+    "ai.checkFailed": "We couldn't check your answer. Please try again.",
     "label.new": "New!",
     confirm: "Confirm",
     cancel: "Cancel",
@@ -2905,6 +2906,8 @@ Las Estructuras de Datos y Algoritmos es una materia que a menudo intimida a los
     cancel: "Cancelar",
     "label.new": "¡Nuevo!",
     "ai.error": "Error al formatear la respuesta de la IA",
+    "ai.checkFailed":
+      "No pudimos revisar tu respuesta. Inténtalo de nuevo.",
     "lockout.message":
       "¡Nos hemos equivocado en el problema 5 veces seguidas! Tomémonos un descanso de 15 minutos para calmarnos y replantear nuestra estrategia.",
     "lockout.attempts": "Intentos incorrectos",
@@ -5111,6 +5114,7 @@ reverse(head) {
     "lockout.message":
       "We've gotten the problem wrong 5 times in a row! Let's slow down, take a quick 15 minute break and rethink our strategy.",
     "ai.error": "Error formatting AI response",
+    "ai.checkFailed": "We couldn't check your answer. Please try again.",
     "label.new": "New!",
     confirm: "Confirm",
     cancel: "Cancel",
@@ -6762,6 +6766,7 @@ reverse(head) {
     "lockout.message":
       "We've gotten the problem wrong 5 times in a row! Let's slow down, take a quick 15 minute break and rethink our strategy.",
     "ai.error": "Error formatting AI response",
+    "ai.checkFailed": "We couldn't check your answer. Please try again.",
     "label.new": "New!",
     confirm: "Confirm",
     cancel: "Cancel",
@@ -8413,6 +8418,7 @@ reverse(head) {
     "lockout.message":
       "We've gotten the problem wrong 5 times in a row! Let's slow down, take a quick 15 minute break and rethink our strategy.",
     "ai.error": "Error formatting AI response",
+    "ai.checkFailed": "We couldn't check your answer. Please try again.",
     "label.new": "New!",
     confirm: "Confirm",
     cancel: "Cancel",
@@ -10062,6 +10068,7 @@ reverse(head) {
     "lockout.message":
       "We've gotten the problem wrong 5 times in a row! Let's slow down, take a quick 15 minute break and rethink our strategy.",
     "ai.error": "Error formatting AI response",
+    "ai.checkFailed": "We couldn't check your answer. Please try again.",
     "label.new": "New!",
     confirm: "Confirm",
     cancel: "Cancel",

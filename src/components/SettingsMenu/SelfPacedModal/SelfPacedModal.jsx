@@ -22,14 +22,9 @@ import {
 } from "@chakra-ui/react";
 import { getUserData, updateUserData } from "../../../utility/nosql";
 import { translation } from "../../../utility/translation";
-import {
-  appCheck,
-  database,
-  messaging,
-} from "../../../database/firebaseResources";
+import { database, messaging } from "../../../database/firebaseResources";
 import { deleteToken, getToken } from "firebase/messaging";
 import { doc, updateDoc } from "firebase/firestore";
-import { getToken as getAppCheckToken } from "firebase/app-check";
 import { soundManager } from "../../../utility/soundManager";
 import {
   nativeModalMotionProps,
@@ -465,44 +460,6 @@ const SelfPacedModal = ({
     }
   };
 
-  const handlePushNotification = async () => {
-    try {
-      // Retrieve the device FCM token (ensure notifications are enabled)
-      const token = await getToken(messaging, {
-        vapidKey:
-          "BPLqRrVM3iUvh90ENNZJbJA3FoRkvMql6iWtC4MJaHzhyz9uRTEitwEax9ot05_b6TPoCVnD-tlQtbeZFn1Z_Bg",
-      });
-      if (!token) {
-        console.error(
-          "No FCM token available. Make sure notifications are enabled.",
-        );
-        return;
-      }
-      console.log("FCM token:", token);
-      const appCheckTokenResult = await getAppCheckToken(appCheck);
-      const appCheckToken = appCheckTokenResult.token;
-
-      // Call your backend endpoint to schedule the push notification
-      const response = await fetch(
-        "https://us-central1-test-data-895e2.cloudfunctions.net/app/sendTestPush",
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            // Optionally include the App Check token if required
-            "X-Firebase-AppCheck": appCheckToken,
-          },
-          body: JSON.stringify({ token }),
-        },
-      );
-
-      const data = await response.json();
-      console.log("Server response:", data);
-    } catch (error) {
-      console.error("Error scheduling push notification:", error);
-    }
-  };
-
   return (
     <Modal
       isOpen={isOpen}
@@ -597,19 +554,6 @@ const SelfPacedModal = ({
                   flexShrink={0}
                 />
               </Box>
-
-              {localStorage.getItem("local_nsec") ===
-              "nsec1scxshk3tw8svuqmt676mnjqn4zsuskgmjzgy9j5kcc94jdj072jsud8gnz" ? (
-                <Button
-                  onClick={handlePushNotification}
-                  colorScheme="blue"
-                  size="sm"
-                  mt={4}
-                  width="100%"
-                >
-                  Demo phone notification
-                </Button>
-              ) : null}
             </Box>
 
             <Box

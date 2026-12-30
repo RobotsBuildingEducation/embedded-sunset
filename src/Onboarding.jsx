@@ -40,7 +40,7 @@ import { database, messaging } from "./database/firebaseResources";
 import { isUnsupportedBrowser } from "./utility/browser";
 
 import { doc, getDoc, updateDoc } from "firebase/firestore";
-import { getToken } from "firebase/messaging";
+import { deleteToken, getToken } from "firebase/messaging";
 
 import { LuPuzzle } from "react-icons/lu";
 import { FaBitcoin } from "react-icons/fa";

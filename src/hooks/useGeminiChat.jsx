@@ -365,6 +365,8 @@ export const useGeminiGradingChatCompletion = () => {
       );
       return finalContent;
     } catch (error) {
+      // The learner has already moved on from this answer.
+      if (!isCurrentStream()) return;
       console.error("Error grading with Gemini:", error);
       throw error;
     } finally {

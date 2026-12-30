@@ -3464,9 +3464,17 @@ ${GENERATED_REACT_RUNTIME_REQUIREMENTS}
 
   const feedbackRef = useRef(null);
 
+  // The check itself failed (no connection, or a reply we can't read), so the
+  // answer is neither right nor wrong. Let the learner send it again.
+  const reportCheckFailed = () => {
+    setIsSending(false);
+    showAlert("warning", translation[userLanguage]["ai.checkFailed"]);
+    setTimeout(hideAlert, 4000);
+  };
+
   const submitQuestionGradingPrompt = (messages, ...options) => {
     if (!isAILearningMode) {
-      return submitGradingPrompt(messages, ...options);
+      return submitGradingPrompt(messages, ...options).catch(reportCheckFailed);
     }
 
     const summaryInstruction = `
@@ -3484,7 +3492,9 @@ In addition to the grading fields already requested, return updatedLearningSumma
         : message,
     );
 
-    return submitGradingPrompt(enhancedMessages, ...options);
+    return submitGradingPrompt(enhancedMessages, ...options).catch(
+      reportCheckFailed,
+    );
   };
 
   // Handle answer submission
@@ -4049,16 +4059,8 @@ In addition to the grading fields already requested, return updatedLearningSumma
           // console.log("JSONxyz", jsonResponse);
           applyGrade(jsonResponse);
         }
-      } catch (error) {
-        // console.log("JSON");
-        // console.log("error", error);
-        // console.log("error", { error });
-        showAlert("warning", translation[userLanguage]["ai.error"]);
-        const delay = (ms) =>
-          new Promise((resolve) => setTimeout(resolve, 4000));
-        delay().then(() => {
-          hideAlert();
-        });
+      } catch {
+        reportCheckFailed();
       }
     }
   }, [gradingMessages]);
@@ -4096,6 +4098,8 @@ In addition to the grading fields already requested, return updatedLearningSumma
     setEducationalContent([]);
     setIsCorrect(null);
     resetGradingMessages();
+    // A check still running for the last question is dropped, not waited for.
+    setIsSending(false);
     hasShownDailyGoalCelebrationRef.current = false;
   }, [step]);
 
