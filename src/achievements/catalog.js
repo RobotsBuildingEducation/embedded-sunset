@@ -4,7 +4,7 @@ import { ACHIEVEMENT_SLOTS } from "./slots.js";
 import { achievementOrbTheme } from "./orbThemes.js";
 import { proficiencyIndex, tutorLevelFromCompletions } from "./proficiencyCompletion.js";
 
-export const CATALOG_VERSION = 8;
+export const CATALOG_VERSION = 9;
 export const TIERS = ["beginner", "intermediate", "advanced", "completion"];
 export const ACHIEVEMENT_LOCALES = ["en", "es", "pt", "it", "fr", "de", "ja", "hi", "ar", "zh"];
 

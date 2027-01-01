@@ -1,6 +1,6 @@
 # Learning completion requirements
 
-104 active awards, catalog v8. Numbers are permanent protocol slots; retired slots remain reserved. See README.md for evidence and synchronization details.
+118 active awards, catalog v9. Numbers are permanent protocol slots; retired slots remain reserved. See README.md for evidence and synchronization details.
 
 Proficiency awards include completion at higher levels in the same category. Placement alone does not count.
 
@@ -110,3 +110,17 @@ Proficiency awards include completion at higher levels in the same category. Pla
 | 263 | Robots Building Education | Backend Rewind · Chapter 4 | Watch the Chapter 4 review and complete its checklist. |
 | 264 | Robots Building Education | App Maker · Chapter 5 | Complete Chapter 5. |
 | 265 | Robots Building Education | App Inspection · Chapter 5 | Watch the Chapter 5 review and complete its checklist. |
+| 266 | Piyali | Grammar Guru · Pre-A1 | Complete all grammar cards at Pre-A1 or higher. |
+| 267 | Piyali | Grammar Guru · A1 | Complete all grammar cards at A1 or higher. |
+| 268 | Piyali | Grammar Guru · A2 | Complete all grammar cards at A2 or higher. |
+| 269 | Piyali | Grammar Guru · B1 | Complete all grammar cards at B1 or higher. |
+| 270 | Piyali | Grammar Guru · B2 | Complete all grammar cards at B2 or higher. |
+| 271 | Piyali | Grammar Guru · C1 | Complete all grammar cards at C1 or higher. |
+| 272 | Piyali | Grammar Guru · C2 | Complete all grammar cards at C2 or higher. |
+| 273 | Piyali | Sentence Builder · 5 | Complete 5 grammar cards. |
+| 274 | Piyali | Sentence Builder · 10 | Complete 10 grammar cards. |
+| 275 | Piyali | Sentence Builder · 20 | Complete 20 grammar cards. |
+| 276 | Piyali | Sentence Builder · 25 | Complete 25 grammar cards. |
+| 277 | Piyali | Sentence Builder · 50 | Complete 50 grammar cards. |
+| 278 | Piyali | Sentence Builder · 100 | Complete 100 grammar cards. |
+| 279 | Piyali | Sentence Builder · 200 | Complete 200 grammar cards. |

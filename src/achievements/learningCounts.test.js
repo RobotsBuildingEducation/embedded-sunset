@@ -11,7 +11,7 @@ test("new ladders unlock at each exact threshold independently of the other trac
   assert.deepEqual(LESSON_COUNT_THRESHOLDS, [5, 10, 20, 25, 50, 100, 200]);
   assert.deepEqual(QUESTION_COUNT_THRESHOLDS, [10, 20, 50, 100]);
   for (const [source, metric, targets] of [
-    ...["tutor_lessons", "skill_tree_lessons", "flashcards_completed"].map(metric => ["nosabos", metric, LESSON_COUNT_THRESHOLDS]),
+    ...["tutor_lessons", "skill_tree_lessons", "flashcards_completed", "grammar_cards"].map(metric => ["nosabos", metric, LESSON_COUNT_THRESHOLDS]),
     ["robotsbuildingeducation", "solved_questions", QUESTION_COUNT_THRESHOLDS],
   ]) {
     assert.deepEqual(Object.values(ACHIEVEMENTS).filter(item => item.requirement.metric === metric).map(item => item.target), targets);
@@ -32,10 +32,11 @@ test("saved Piyali completions sum proficiency levels separately for each track"
     tutor: { levels: { pre_a1: { completed: 4, total: 10 }, a1: { completed: 21, total: 40 } } },
     skillTree: { levels: { b2: { completed: 50, total: 60 } } },
     flashcards: { levels: { c2: { completed: 200, total: 200 } } },
+    grammar: { levels: { pre_a1: { completed: 6, total: 90 }, a1: { completed: 1, total: 136 } } },
   };
-  assert.deepEqual(learningCompletionCounters(summary), { tutor_lessons: 25, skill_tree_lessons: 50, flashcards_completed: 200 });
+  assert.deepEqual(learningCompletionCounters(summary), { tutor_lessons: 25, skill_tree_lessons: 50, flashcards_completed: 200, grammar_cards: 7 });
   summary.migration = { complete: false };
-  assert.deepEqual(learningCompletionCounters(summary), { tutor_lessons: 0, skill_tree_lessons: 0, flashcards_completed: 0 });
+  assert.deepEqual(learningCompletionCounters(summary), { tutor_lessons: 0, skill_tree_lessons: 0, flashcards_completed: 0, grammar_cards: 0 });
   for (const stats of [null, { completed: 5 }, { completed: 5, total: 0 }, { completed: -1, total: 10 }, { completed: 4.5, total: 10 }, { completed: Infinity, total: 10 }, { completed: "10", total: 20 }]) {
     assert.equal(learningCompletionCounters({ tutor: { levels: { a1: stats } } }).tutor_lessons, 0);
   }

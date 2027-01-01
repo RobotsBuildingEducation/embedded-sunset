@@ -1,6 +1,6 @@
 # Achievement wiring audit
 
-Catalog: **104 active awards: 75 Piyali, 28 Robots, 1 shared**.
+Catalog: **118 active awards: 89 Piyali, 28 Robots, 1 shared**.
 
 This is a reproducible automated integration audit, using isolated accounts and
 transaction/listener fixtures. It does not complete work on real user accounts
@@ -16,8 +16,8 @@ second persistence adapter. Existing recovery suites also cover offline retries,
 storage failures, device unions and one-time historical catch-up.
 
 Proficiency completion is cumulative within its category: a complete higher
-level grants earlier level awards. C2 completion in all three tracks in one
-language qualifies for full-course completion. Placement and partial work do
+level grants earlier level awards. C2 completion in Lessons, Tutor and flashcards
+in one language qualifies for full-course completion. Placement and partial work do
 not qualify. The cumulative proficiency suite also checks existing-award
 recovery, test exclusion, duplicate feedback and unchanged actual task counts.
 
@@ -162,3 +162,17 @@ this generated checklist is not itself a test runner or a live service check.
 | Robots | Backend Rewind · Chapter 4<br>`robots_chapter_4_review` | Watch the Chapter 4 review and complete its checklist. | LectureModal: 90% timeline / summary / practice → reviewCompletionEvents → awardRobotsProgress | Covered |
 | Robots | App Maker · Chapter 5<br>`robots_chapter_5_complete` | Complete Chapter 5. | App: completed course step → awardRobotsProgress → codingCourseEvidence | Covered |
 | Robots | App Inspection · Chapter 5<br>`robots_chapter_5_review` | Watch the Chapter 5 review and complete its checklist. | LectureModal: 90% timeline / summary / practice → reviewCompletionEvents → awardRobotsProgress | Covered |
+| Piyali | Grammar Guru · Pre-A1<br>`piyali_grammar_complete_pre_a1` | Complete all grammar cards at Pre-A1 or higher. | Saved profile/courseProgress/questDays → usePiyaliAchievements → piyaliCompletionProof | Covered |
+| Piyali | Grammar Guru · A1<br>`piyali_grammar_complete_a1` | Complete all grammar cards at A1 or higher. | Saved profile/courseProgress/questDays → usePiyaliAchievements → piyaliCompletionProof | Covered |
+| Piyali | Grammar Guru · A2<br>`piyali_grammar_complete_a2` | Complete all grammar cards at A2 or higher. | Saved profile/courseProgress/questDays → usePiyaliAchievements → piyaliCompletionProof | Covered |
+| Piyali | Grammar Guru · B1<br>`piyali_grammar_complete_b1` | Complete all grammar cards at B1 or higher. | Saved profile/courseProgress/questDays → usePiyaliAchievements → piyaliCompletionProof | Covered |
+| Piyali | Grammar Guru · B2<br>`piyali_grammar_complete_b2` | Complete all grammar cards at B2 or higher. | Saved profile/courseProgress/questDays → usePiyaliAchievements → piyaliCompletionProof | Covered |
+| Piyali | Grammar Guru · C1<br>`piyali_grammar_complete_c1` | Complete all grammar cards at C1 or higher. | Saved profile/courseProgress/questDays → usePiyaliAchievements → piyaliCompletionProof | Covered |
+| Piyali | Grammar Guru · C2<br>`piyali_grammar_complete_c2` | Complete all grammar cards at C2 or higher. | Saved profile/courseProgress/questDays → usePiyaliAchievements → piyaliCompletionProof | Covered |
+| Piyali | Sentence Builder · 5<br>`nosabos_grammar_cards_5` | Complete 5 grammar cards. | Saved profile/courseProgress/questDays → usePiyaliAchievements → piyaliCompletionProof | Covered |
+| Piyali | Sentence Builder · 10<br>`nosabos_grammar_cards_10` | Complete 10 grammar cards. | Saved profile/courseProgress/questDays → usePiyaliAchievements → piyaliCompletionProof | Covered |
+| Piyali | Sentence Builder · 20<br>`nosabos_grammar_cards_20` | Complete 20 grammar cards. | Saved profile/courseProgress/questDays → usePiyaliAchievements → piyaliCompletionProof | Covered |
+| Piyali | Sentence Builder · 25<br>`nosabos_grammar_cards_25` | Complete 25 grammar cards. | Saved profile/courseProgress/questDays → usePiyaliAchievements → piyaliCompletionProof | Covered |
+| Piyali | Sentence Builder · 50<br>`nosabos_grammar_cards_50` | Complete 50 grammar cards. | Saved profile/courseProgress/questDays → usePiyaliAchievements → piyaliCompletionProof | Covered |
+| Piyali | Sentence Builder · 100<br>`nosabos_grammar_cards_100` | Complete 100 grammar cards. | Saved profile/courseProgress/questDays → usePiyaliAchievements → piyaliCompletionProof | Covered |
+| Piyali | Sentence Builder · 200<br>`nosabos_grammar_cards_200` | Complete 200 grammar cards. | Saved profile/courseProgress/questDays → usePiyaliAchievements → piyaliCompletionProof | Covered |

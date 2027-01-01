@@ -2,7 +2,7 @@ import { TIERS, TUTOR_LEVELS } from "./catalog.js";
 
 // Presentation order is independent of permanent protocol IDs and slot numbers.
 export const TRANSCRIPT_CATEGORIES = [
-  "tutor", "skillTree", "flashcards", "conversations", "goals", "repairs",
+  "tutor", "skillTree", "flashcards", "grammar", "conversations", "goals", "repairs",
   "phonics", "immersion", "chapters", "reviews", "questions", "courseCompletion",
 ];
 
@@ -10,6 +10,7 @@ const METRIC_CATEGORIES = {
   tutorEarnedLevel: "tutor", tutor: "tutor", tutor_lessons: "tutor",
   skillTree: "skillTree", skill_tree_lessons: "skillTree",
   flashcards: "flashcards", flashcards_completed: "flashcards",
+  grammar: "grammar", grammar_cards: "grammar",
   conversation_goals: "conversations", goals: "goals", repairs: "repairs",
   phonics_cards: "phonics", phonics_decks: "phonics",
   immersion_checklists: "immersion", immersion_tasks: "immersion",
@@ -23,6 +24,7 @@ const CATEGORY_SERIES = {
   tutor: ["tutor:level_set", "tutorEarnedLevel:level", "tutor_lessons:counter"],
   skillTree: ["skillTree:level_set", "skill_tree_lessons:counter"],
   flashcards: ["flashcards:level_set", "flashcards_completed:counter"],
+  grammar: ["grammar:level_set", "grammar_cards:counter"],
   conversations: ["conversation_goals:counter"],
   goals: ["goals:level_counter"],
   repairs: ["repairs:level_counter"],

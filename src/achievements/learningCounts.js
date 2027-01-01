@@ -6,7 +6,7 @@ export const QUESTION_COUNT_THRESHOLDS = [10, 20, 50, 100];
 // Compact summaries already count unique completed curriculum IDs per level.
 // Count one language at a time and ignore empty, partial or malformed totals.
 export function learningCompletionCounters(summary) {
-  const modes = { tutor: "tutor_lessons", skillTree: "skill_tree_lessons", flashcards: "flashcards_completed" };
+  const modes = { tutor: "tutor_lessons", skillTree: "skill_tree_lessons", flashcards: "flashcards_completed", grammar: "grammar_cards" };
   return Object.fromEntries(Object.entries(modes).map(([mode, metric]) => [metric,
     summary?.migration?.complete === false ? 0 : LEVEL_KEYS.reduce((sum, key) => {
       const stats = summary?.[mode]?.levels?.[key];

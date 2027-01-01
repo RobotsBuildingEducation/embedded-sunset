@@ -7,7 +7,7 @@ import { earnedProgressionIds, levelKey, meetsProgressionRequirement } from "./p
 import { tutorLevelFromCompletions } from "./proficiencyCompletion.js";
 import { unlockStore } from "./unlockStore.js";
 
-const metrics = ["tutor", "skillTree", "flashcards", "goals", "repairs"];
+const metrics = ["tutor", "skillTree", "flashcards", "grammar", "goals", "repairs"];
 const idFor = (metric, level) => `piyali_${metric}_complete_${levelKey(level)}`;
 const evidenceFor = (metric, level, complete = true) => ["goals", "repairs"].includes(metric)
   ? { language: "es", levelCounts: { [metric]: { [levelKey(level)]: complete ? 1 : 0 } } }

@@ -56,4 +56,9 @@ export const PROGRESSION_ACHIEVEMENTS = [
       { type: "chapter_review", metric: "review_checklists", chapter: group, scope: "one_course" },
       number < 2 ? "beginner" : number < 4 ? "intermediate" : "advanced", { chapterNumber: number }),
   ]),
+  // Grammar arrived after the full-course award, which keeps its original tracks.
+  ...PROFICIENCY_LEVELS.map(level => goal(`piyali_grammar_complete_${levelKey(level)}`, piyali, "memory", "grammar", "level",
+    { type: "level_set", metric: "grammar", level, nonempty: true, scope: "one_language", cumulative: true }, levelTier(level), { level })),
+  ...counts(piyali, "memory", "grammar_cards", "grammarCount", LESSON_COUNT_THRESHOLDS, "learningCount",
+    ["beginner", "beginner", "beginner", "intermediate", "intermediate", "advanced", "advanced"]),
 ];

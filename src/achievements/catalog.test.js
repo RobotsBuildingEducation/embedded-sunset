@@ -6,15 +6,15 @@ import { UI_COPY, TUTOR_REACH_COPY, FAMILY_COPY, localizeAchievement } from "./c
 import { PROGRESSION_NAMES, PROGRESSION_TASKS } from "./progressionCopy.js";
 import { ACHIEVEMENT_COLOR_STAGES } from "./orbThemes.js";
 
-test("completion-only catalog has 104 learning awards with reserved permanent slots", () => {
+test("completion-only catalog has 118 learning awards with reserved permanent slots", () => {
   const items = Object.values(ACHIEVEMENTS);
-  assert.equal(items.length, 104);
-  assert.deepEqual(TIERS.map(tier => items.filter(item => item.tier === tier).length), [40,28,35,1]);
-  assert.equal(new Set(items.map(item => item.number)).size, 104);
-  assert.equal(items.filter(item => item.source === "nosabos").length, 75);
+  assert.equal(items.length, 118);
+  assert.deepEqual(TIERS.map(tier => items.filter(item => item.tier === tier).length), [46,32,39,1]);
+  assert.equal(new Set(items.map(item => item.number)).size, 118);
+  assert.equal(items.filter(item => item.source === "nosabos").length, 89);
   assert.equal(items.filter(item => item.source === "robotsbuildingeducation").length, 28);
   assert.ok(items.every(item => item.progression || item.requirement.type === "level" || item.family === "completion"));
-  const allowedMetrics = new Set(["tutor", "skillTree", "flashcards", "goals", "repairs", "phonics_cards", "phonics_decks", "immersion_checklists", "immersion_tasks", "chapters", "review_videos", "review_checklists", "post_course_questions", "tutor_lessons", "skill_tree_lessons", "flashcards_completed", "solved_questions", "conversation_goals", "tutorEarnedLevel"]);
+  const allowedMetrics = new Set(["tutor", "skillTree", "flashcards", "grammar", "grammar_cards", "goals", "repairs", "phonics_cards", "phonics_decks", "immersion_checklists", "immersion_tasks", "chapters", "review_videos", "review_checklists", "post_course_questions", "tutor_lessons", "skill_tree_lessons", "flashcards_completed", "solved_questions", "conversation_goals", "tutorEarnedLevel"]);
   assert.ok(items.every(item => !item.requirement.metric || allowedMetrics.has(item.requirement.metric)));
   for (const id of ["conversation_turns_beginner", "conversation_repairs_beginner", "rhythm_collection_v4", "discovery_collection_v4", "explained_fixes_advanced_v3", "nosabos_session_timers_1", "nosabos_spent_sats_1000", "piyali_pet_first_unlock", "robotsbuildingeducation_calendar_streak_3"]) assert.equal(ACHIEVEMENTS[id], undefined);
 });
@@ -60,7 +60,7 @@ test("legacy and unknown IDs are preserved by transport but do not inflate colle
 
 test("all rewards use distinct deterministic /orbing presets", () => {
   const items = Object.values(ACHIEVEMENTS);
-  assert.equal(new Set(items.map(item => JSON.stringify([item.orb.palette,item.orb.state,item.orb.mood,item.orb.reaction]))).size,104);
+  assert.equal(new Set(items.map(item => JSON.stringify([item.orb.palette,item.orb.state,item.orb.mood,item.orb.reaction]))).size,118);
   for (const {orb} of items) {
     assert.ok([...PLAYGROUND_PALETTES, ...ACHIEVEMENT_COLOR_STAGES].some(p=>p.id===orb.palette));
     assert.ok(PLAYGROUND_FLOW[orb.state]);

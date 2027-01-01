@@ -45,7 +45,7 @@ test("category headings are localized for every supported transcript language", 
   for (const locale of ACHIEVEMENT_LOCALES) {
     const localized = groupTranscriptAchievements(Object.values(ACHIEVEMENTS).map(item => localizeAchievement(item, locale))).flatMap(group => group.items);
     const original = groupTranscriptAchievements(Object.values(ACHIEVEMENTS)).flatMap(group => group.items);
-    assert.equal(localized.length, 104);
+    assert.equal(localized.length, 118);
     assert.deepEqual(localized.map(item => item.id), original.map(item => item.id));
   }
 });
@@ -81,6 +81,10 @@ test("achievement series stay together across difficulty tiers", () => {
   assert.deepEqual(select("flashcards").map(item => item.id), [
     ...["pre_a1", "a1", "a2", "b1", "b2", "c1", "c2"].map(level => `piyali_flashcards_complete_${level}`),
     ...[5, 10, 20, 25, 50, 100, 200].map(target => `nosabos_flashcards_completed_${target}`),
+  ]);
+  assert.deepEqual(select("grammar").map(item => item.id), [
+    ...["pre_a1", "a1", "a2", "b1", "b2", "c1", "c2"].map(level => `piyali_grammar_complete_${level}`),
+    ...[5, 10, 20, 25, 50, 100, 200].map(target => `nosabos_grammar_cards_${target}`),
   ]);
   assert.deepEqual(select("immersion").map(item => item.id), [
     ...[1, 10, 30].map(target => `nosabos_immersion_checklists_${target}`),
